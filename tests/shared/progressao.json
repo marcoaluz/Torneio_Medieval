@@ -1,0 +1,156 @@
+{
+ "versao": 1,
+ "descricao": "RegraProgressao (treino por faixa e recompensa de nivel), conta feita em Python.",
+ "faixas": [
+  [
+   0,
+   3
+  ],
+  [
+   50,
+   2
+  ],
+  [
+   75,
+   1
+  ]
+ ],
+ "recompensa_nivel": {
+  "ouro_base": 20,
+  "ouro_por_nivel": 10,
+  "fragmentos_base": 2,
+  "niveis_por_fragmento": 4,
+  "baus": {
+   "5": "ferro",
+   "10": "ouro"
+  }
+ },
+ "treino": [
+  {
+   "valor": 0,
+   "esperado": 3
+  },
+  {
+   "valor": 1,
+   "esperado": 3
+  },
+  {
+   "valor": 30,
+   "esperado": 3
+  },
+  {
+   "valor": 49,
+   "esperado": 3
+  },
+  {
+   "valor": 50,
+   "esperado": 2
+  },
+  {
+   "valor": 51,
+   "esperado": 2
+  },
+  {
+   "valor": 74,
+   "esperado": 2
+  },
+  {
+   "valor": 75,
+   "esperado": 1
+  },
+  {
+   "valor": 76,
+   "esperado": 1
+  },
+  {
+   "valor": 99,
+   "esperado": 1
+  },
+  {
+   "valor": 100,
+   "esperado": 1
+  }
+ ],
+ "niveis": [
+  {
+   "nivel": 1,
+   "esperado": {
+    "ouro": 0,
+    "fragmentos": 0,
+    "bau": ""
+   }
+  },
+  {
+   "nivel": 2,
+   "esperado": {
+    "ouro": 40,
+    "fragmentos": 2,
+    "bau": ""
+   }
+  },
+  {
+   "nivel": 3,
+   "esperado": {
+    "ouro": 50,
+    "fragmentos": 2,
+    "bau": ""
+   }
+  },
+  {
+   "nivel": 4,
+   "esperado": {
+    "ouro": 60,
+    "fragmentos": 3,
+    "bau": ""
+   }
+  },
+  {
+   "nivel": 5,
+   "esperado": {
+    "ouro": 70,
+    "fragmentos": 3,
+    "bau": "ferro"
+   }
+  },
+  {
+   "nivel": 9,
+   "esperado": {
+    "ouro": 110,
+    "fragmentos": 4,
+    "bau": ""
+   }
+  },
+  {
+   "nivel": 10,
+   "esperado": {
+    "ouro": 120,
+    "fragmentos": 4,
+    "bau": "ouro"
+   }
+  },
+  {
+   "nivel": 11,
+   "esperado": {
+    "ouro": 130,
+    "fragmentos": 4,
+    "bau": ""
+   }
+  },
+  {
+   "nivel": 20,
+   "esperado": {
+    "ouro": 220,
+    "fragmentos": 7,
+    "bau": ""
+   }
+  },
+  {
+   "nivel": 21,
+   "esperado": {
+    "ouro": 230,
+    "fragmentos": 7,
+    "bau": ""
+   }
+  }
+ ]
+}

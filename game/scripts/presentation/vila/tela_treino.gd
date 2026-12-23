@@ -122,7 +122,7 @@ func _montar_estabulo() -> void:
 		caixa.add_child(Ui.barra(_jog.folego_cavalo(id), maximo, "%s %d/%d" % [tr("CAVALO_FOLEGO_AGORA"), _jog.folego_cavalo(id), maximo], "BarraAzul", 26))
 		if treinavel:
 			var custo := Ui.linha(6)
-			custo.add_child(Ui.rotulo(tr("TREINO_CADA").format({"ganho": int(cfg["ganho_pontos"])}), "Suave", false))
+			custo.add_child(Ui.rotulo(tr("TREINO_CADA"), "Suave", false))
 			custo.add_child(Ui.chip("ouro", str(_jog.custo_treino()), "Erro" if _jog.ouro() < _jog.custo_treino() else ""))
 			custo.add_child(Ui.chip("relogio", Vila.formatar_tempo(_jog.duracao_timer(_jog.duracao_treino()))))
 			caixa.add_child(custo)
@@ -137,7 +137,7 @@ func _montar_estabulo() -> void:
 			(b.get_node("Texto") as Label).name = "Valor_" + a
 			col.add_child(b)
 			if treinavel:
-				var mais := Ui.botao("+%d" % int(cfg["ganho_pontos"]), "BotaoVerde", "", func(): _mostrar(_jog.treinar_cavalo(id, a)))
+				var mais := Ui.botao("+%d" % maxi(1, _jog.ganho_treino(int(c["atributos"][a]))), "BotaoVerde", "", func(): _mostrar(_jog.treinar_cavalo(id, a)))
 				mais.disabled = int(c["atributos"][a]) >= teto or _jog.ouro() < _jog.custo_treino()
 				linha.add_child(mais)
 		if por_cavalo.has(id):

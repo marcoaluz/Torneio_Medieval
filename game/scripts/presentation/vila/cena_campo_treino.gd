@@ -306,12 +306,12 @@ func _atualizar_botao() -> void:
 	_treinar.disabled = false
 	if not t.is_empty():
 		if ServicoTempo.pronto(int(t["termina_em"])):
-			_treinar.text = tr("TREINO_CONCLUIR_ATRIBUTO").format({"atributo": nome, "ganho": int(cfg["ganho_pontos"])})
+			_treinar.text = tr("TREINO_CONCLUIR_ATRIBUTO").format({"atributo": nome, "ganho": _jog.ganho_treino(int(_jog.cavaleiro()["atributos"][atributo]))})
 		else:
 			_treinar.text = tr("TREINO_EM_ANDAMENTO").format({"tempo": Vila.formatar_tempo(ServicoTempo.restante(int(t["termina_em"])))})
 			_treinar.disabled = true
 	else:
-		_treinar.text = tr("TREINO_TREINAR_ATRIBUTO").format({"atributo": nome, "ganho": int(cfg["ganho_pontos"]),
+		_treinar.text = tr("TREINO_TREINAR_ATRIBUTO").format({"atributo": nome, "ganho": _jog.ganho_treino(int(_jog.cavaleiro()["atributos"][atributo])),
 			"ouro": _jog.custo_treino(), "tempo": Vila.formatar_tempo(_jog.duracao_timer(_jog.duracao_treino()))})
 		if int(_jog.cavaleiro()["atributos"][atributo]) >= int(cfg["teto_atributo"]):
 			_treinar.text = tr("ERRO_ATRIBUTO_NO_TETO")
@@ -326,7 +326,7 @@ func _atualizar_botao() -> void:
 func _ao_treinar() -> void:
 	var t := _treino_de(atributo)
 	var r: Dictionary
-	var ganho := int(Balanceamento.ler("treino")["ganho_pontos"])
+	var ganho := _jog.ganho_treino(int(_jog.cavaleiro()["atributos"][atributo]))
 	if not t.is_empty():
 		r = _jog.concluir_timer(t["id"])
 		if r["ok"]:

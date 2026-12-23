@@ -122,7 +122,7 @@ func _espaco(bau: Dictionary) -> PanelContainer:
 		b.disabled = ocupado
 		v.add_child(b)
 	if _jog.chaves() > 0:
-		v.add_child(_largo(Ui.botao(tr("BAUS_USAR_CHAVE"), "BotaoOuro", "chave", func(): abrir_bau(id, true))))
+		v.add_child(_largo(Ui.botao(tr("BAUS_USAR_CHAVE"), "", "chave", func(): abrir_bau(id, true))))
 	return c
 
 func _largo(b: Button) -> Button:

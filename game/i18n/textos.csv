@@ -283,7 +283,6 @@ PVE_AUTOMATICO,Automático,Auto
 PVE_VOLTAR,Voltar,Back
 PVE_JUSTA_LIVRE,Justa de treino,Practice joust
 PVE_RECOMPENSA_TORNEIO,Prêmio do torneio: {ouro} ouro e {xp} XP,Tournament prize: {ouro} gold and {xp} XP
-PVE_RECOMPENSA,+{ouro} ouro · +{xp} XP,+{ouro} gold · +{xp} XP
 PVE_SUBIU_NIVEL,Você chegou ao nível {nivel}!,You reached level {nivel}!
 PVE_TORNEIO_VENCIDO,Torneio vencido!,Tournament won!
 PVE_TOQUE_PARA_VOLTAR,Toque para voltar à vila,Tap to return to the village
@@ -408,7 +407,6 @@ PVE_REGIAO_PROXIMA,▶,▶
 PVE_REGIAO_BLOQUEADA,Vença o último torneio da região anterior,Win the last tournament of the previous region
 PVE_OPCIONAL,desafio,challenge
 PVE_CHANCE_PERDIDA,chance perdida,chance lost
-PVE_PROJETO_GANHO,Projeto ganho: conjunto {conjunto}!,Blueprint won: {conjunto} set!
 PVE_REGIAO_LIBERADA,Nova região: {regiao}!,New region: {regiao}!
 DESAFIO_UMA_CHANCE,"Uma chance só: perdeu, acabou",One chance only: lose and it's over
 DESAFIO_CAVALO_EMPRESTADO,Cavalo emprestado,Borrowed horse
@@ -471,7 +469,6 @@ BAUS_NOVA,nova!,new!
 BAUS_GANHOU,+{ouro} ouro  ·  +{fragmentos} fragmentos,+{ouro} gold  ·  +{fragmentos} shards
 BAUS_CONTINUAR,Continuar,Continue
 VILA_BAUS,Baús {n}/{max},Chests {n}/{max}
-PVE_BAU_GANHO,Você ganhou: {bau}!,You won: {bau}!
 PVE_BAU_CHEIO,Espaços de baú cheios: +{ouro} ouro no lugar do {bau},Chest slots full: +{ouro} gold instead of the {bau}
 ERRO_BAU_INEXISTENTE,Esse baú não existe.,That chest does not exist.
 ERRO_BAU_JA_ABRINDO,Esse baú já está abrindo.,That chest is already unlocking.
@@ -513,7 +510,6 @@ ERRO_TETO_ARMEIRO,Melhore o armeiro para subir mais esta peça.,Upgrade the armo
 ERRO_NIVEL_MAXIMO,A peça já está no nível máximo.,The piece is already at max level.
 ERRO_PECA_EM_USO,Essa peça está no conserto.,That piece is being repaired.
 EQUIP_NIVEL,Melhoria +{n},Upgrade +{n}
-PVE_MATERIAIS,Materiais: {lista},Materials: {lista}
 MATERIAL_OURO_MOEDAS,ouro,gold
 ITEM_CAPARACAO_VIGIA,Caparação da vigia,Sentinel's caparison
 FORJA_FORNO_LIVRE,O forno está livre.,The furnace is free.
@@ -1280,7 +1276,7 @@ PVE_VER,Ver,View
 PVE_PREMIO,Prêmio por vencer todos:,Prize for beating them all:
 PVE_NEMESIS_CURTO,Nêmesis,Nemesis
 TREINO_VAGAS,{usadas}/{vagas},{usadas}/{vagas}
-TREINO_CADA,Treino +{ganho}:,Training +{ganho}:
+TREINO_CADA,Cada treino:,Each training:
 CAVALO_FOLEGO_AGORA,Fôlego,Stamina
 PERFIL_TITULO_TELA,Casa senhorial,Manor house
 PERFIL_XP_BARRA,{xp}/{total} XP para o nível {nivel},{xp}/{total} XP to level {nivel}
@@ -1295,3 +1291,10 @@ COMPASSO_PERDIDO,Perdeu a batida,Missed the beat
 UI_MAIS_XP,+{n} XP,+{n} XP
 CRIACAO_ABA_CAVALEIRO,Cavaleiro,Knight
 CRIACAO_ABA_CASA,Casa e cavalo,House and horse
+NIVEL_TITULO,Nível {nivel}!,Level {nivel}!
+NIVEL_RECOMPENSA,Recompensa do nível,Level reward
+NIVEL_ABRIU,Agora você tem,Now available
+NIVEL_PREDIO,Novo na vila: {predio},New in the village: {predio}
+NIVEL_TORNEIOS,Torneios novos: {n},New tournaments: {n}
+NIVEL_HABILIDADE,2º espaço de habilidade,2nd ability slot
+NIVEL_SEGUIR,Seguir,Continue

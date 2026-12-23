@@ -30,6 +30,7 @@ func _ready() -> void:
 func abrir(qual := "diarias") -> void:
 	aba = qual
 	_mensagem.text = ""
+	_mensagem.visible = _mensagem.text != ""
 	visible = true
 	montar()
 
@@ -173,6 +174,8 @@ func texto_recompensa(r: Dictionary) -> String:
 func _resposta(r: Dictionary) -> void:
 	if not r["ok"]:
 		_mensagem.text = tr("ERRO_" + str(r["erro"]).to_upper())
+		_mensagem.visible = _mensagem.text != ""
 	else:
 		_mensagem.text = texto_recompensa(r.get("recompensa", {}))
+		_mensagem.visible = _mensagem.text != ""
 	montar()

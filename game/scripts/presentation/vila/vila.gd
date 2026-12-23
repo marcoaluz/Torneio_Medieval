@@ -82,6 +82,7 @@ var _ficha_volta_dos_equipamentos := false
 @onready var tela_loja: TelaLoja = $Interface/TelaLoja
 @onready var tela_social: TelaSocial = $Interface/TelaSocial
 @onready var _botao_social: Button = $Interface/Topo/Botoes/Social
+var tela_nivel: TelaNivel
 @onready var janela_oferta: JanelaOferta = $Interface/JanelaOferta
 @onready var _botao_baus: Button = $Interface/Topo/Botoes/Baus
 
@@ -143,6 +144,9 @@ func _ready() -> void:
 	add_child(paineis)
 	paineis.configurar($Interface)
 	paineis.todos_fechados.connect(atualizar)
+	tela_nivel = TelaNivel.new()
+	$Interface.add_child(tela_nivel)
+	paineis.registrar(tela_nivel)
 	_jog.mudou.connect(func(_s): atualizar(); vida.atualizar())
 	vida.configurar(self, _jog)
 	cena_historia.terminou.connect(_ao_terminar_cena)
@@ -298,6 +302,7 @@ func atualizar() -> void:
 	_atualizar_topo()
 	_atualizar_justar()
 	# Oferta nova (GDD: janela que fecha com um toque, sem bloquear).
+	_festejar_nivel.call_deferred()
 	if not janela_oferta.visible and (paineis == null or paineis.nenhum_aberto()):
 		var of := _jog.oferta_nova()
 		if not of.is_empty():
@@ -465,6 +470,15 @@ func predio_em(ponto: Vector2) -> String:
 	return achado
 
 ## Toca a próxima cena de história pendente (3.22), se houver.
+## Subiu de nível (na justa, numa missão...): a festa espera a vila ficar livre.
+func _festejar_nivel() -> void:
+	if tela_nivel == null or _jog.niveis_a_festejar.is_empty() or not paineis.nenhum_aberto() or _jog.proxima_cena() != "":
+		return
+	var niveis := _jog.niveis_a_festejar.duplicate()
+	_jog.niveis_a_festejar.clear()
+	janela_oferta.fechar()
+	tela_nivel.festejar(niveis)
+
 func tocar_historia() -> void:
 	var id := _jog.proxima_cena()
 	if id != "" and not cena_historia.visible:

@@ -21,12 +21,13 @@ static func variar_status(status: Dictionary, pct: int, semente: int) -> Diction
 		res[k] = maxi(0, v + _div(v * d, 100))
 	return res
 
-## Status com o nível de melhoria: v + v * nivel * pct / 100.
+## Status com o nível de melhoria: v + v * nivel * pct / 100, arredondado para
+## CIMA (toda melhoria tem que aparecer no número, mesmo em peça fraca).
 static func status_com_nivel(status: Dictionary, nivel: int, pct: int) -> Dictionary:
 	var res := {}
 	for k: String in status:
 		var v := int(status[k])
-		res[k] = v + _div(v * nivel * pct, 100)
+		res[k] = v + _div(v * nivel * pct + 99, 100)
 	return res
 
 ## Tentativa de melhoria do nível `nivel` para o seguinte: sucesso com a

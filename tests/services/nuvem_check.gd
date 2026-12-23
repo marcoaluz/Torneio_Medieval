@@ -134,14 +134,14 @@ func _initialize() -> void:
 	await nuvem.entrar()
 	var bb := await nuvem.baixar_balanceamento()
 	_checa("baixa o balanceamento ativo (3 tabelas)", bb["ok"] and int(bb["tabelas"]) == 3 and FileAccess.file_exists(cache))
-	var ganho_antes := int(Balanceamento.ler("treino")["ganho_pontos"])
+	var ganho_antes := int(Balanceamento.ler("treino")["teto_atributo"])
 	var aplicadas := Balanceamento.aplicar_cache_remoto(true, cache)
 	_checa("aplica so as tabelas conhecidas e de esquema nao mais antigo (%d)" % aplicadas,
-		aplicadas == 1 and int(Balanceamento.ler("treino")["ganho_pontos"]) == 7)
+		aplicadas == 1 and int(Balanceamento.ler("treino")["teto_atributo"]) == 7)
 	_checa("tabela remota incompleta guarda as chaves do pacote",
 		Balanceamento.ler("treino").has("folego_cavalo") and Balanceamento.ler("treino").has("duracao_por_nivel"))
 	Balanceamento.esquecer("treino")
-	_checa("esquecer volta ao pacote", int(Balanceamento.ler("treino")["ganho_pontos"]) == ganho_antes)
+	_checa("esquecer volta ao pacote", int(Balanceamento.ler("treino")["teto_atributo"]) == ganho_antes)
 	_checa("sem cache nao faz nada", Balanceamento.aplicar_cache_remoto(true, "user://teste_nuvem/nao_existe.json") == 0)
 	_checa("em headless nao aplica sozinho", Balanceamento.aplicar_cache_remoto(false, cache) == 0)
 	DirAccess.remove_absolute(cache)
@@ -166,7 +166,7 @@ func _falso(metodo: int, url: String, cabecalhos: PackedStringArray, corpo: Stri
 			if not _tokens.has(token):
 				return {"codigo": 401, "corpo": "{}"}
 			return {"codigo": 200, "corpo": JSON.stringify([
-				{"nome": "treino", "versao": 3, "dados": {"versao": 1, "ganho_pontos": 7}},
+				{"nome": "treino", "versao": 3, "dados": {"versao": 1, "teto_atributo": 7}},
 				{"nome": "tabela_que_nao_existe", "versao": 1, "dados": {"versao": 1}},
 				{"nome": "vila", "versao": 2, "dados": {"versao": 0, "predios": {}}}])}
 		"/auth/v1/signup":

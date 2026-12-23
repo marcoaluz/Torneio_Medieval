@@ -28,12 +28,12 @@ export function variar_status(status: Dados, pct: number, semente: number): Reco
   return res;
 }
 
-/** Status com o nível de melhoria: v + v * nivel * pct / 100. */
+/** Status com o nível de melhoria: v + v * nivel * pct / 100, arredondado para cima. */
 export function status_com_nivel(status: Dados, nivel: number, pct: number): Record<string, number> {
   const res: Record<string, number> = {};
   for (const k of Object.keys(status)) {
     const v = Math.trunc(status[k]);
-    res[k] = v + _div(v * nivel * pct, 100);
+    res[k] = v + _div(v * nivel * pct + 99, 100);
   }
   return res;
 }

@@ -341,6 +341,11 @@ func _xp(n: int) -> void:
 	var tab: Array = d["progressao"]["xp_por_nivel"]
 	while nivel < tab.size() and xp >= int(tab[nivel]):
 		nivel += 1
+		var rec := RegraProgressao.recompensa_nivel(nivel, d["progressao"].get("recompensa_nivel", {}))
+		ouro += int(rec["ouro"])
+		fragmentos += int(rec["fragmentos"])
+		if rec["bau"] != "":
+			_ganhar_bau(rec["bau"])
 	for alvo in [5, 10, 15, 20]:
 		if nivel >= alvo:
 			_marco("nivel_%d" % alvo)
@@ -618,7 +623,7 @@ func _avancar(seg: int) -> void:
 		tr["resta"] -= seg
 		if tr["resta"] <= 0:
 			var i: int = tr["atrib"]
-			atrib[i] = mini(int(t["teto_atributo"]), atrib[i] + int(t["ganho_pontos"]))
+			atrib[i] = mini(int(t["teto_atributo"]), atrib[i] + RegraProgressao.ganho_treino(atrib[i], t["ganho_por_faixa"]))
 			treinos.erase(tr)
 	if not obra.is_empty():
 		obra["resta"] -= seg

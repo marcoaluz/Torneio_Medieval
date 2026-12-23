@@ -39,18 +39,18 @@ func _initialize() -> void:
 
 	# Passe
 	var xp_nivel := int(eco["passe"]["xp_nivel"]) if eco["passe"].has("xp_nivel") else int(eco["passe"]["xp_por_nivel"])
-	for i in xp_nivel / int(eco["passe"]["xp_por_justa"]) * 15:
+	for i in xp_nivel / int(eco["passe"]["xp_por_justa"]) * 20:
 		jog.registrar_justa({"equipamento_final": {}, "gasta_folego": false})
 	var p := jog.passe()
-	_checa("passe: justas sobem o nivel (%d)" % p["nivel"], int(p["nivel"]) == 15)
+	_checa("passe: justas sobem o nivel (%d)" % p["nivel"], int(p["nivel"]) == 20)
 	_checa("premium bloqueado sem compra", jog.resgatar_passe(1, "premium")["erro"] == "passe_sem_premium")
 	var ouro0 := jog.ouro()
 	_checa("resgata a gratis", jog.resgatar_passe(1, "gratis")["ok"] and jog.ouro() == ouro0 + int(eco["passe"]["gratis"]["ouro_por_nivel"]))
 	_checa("nao resgata duas vezes", jog.resgatar_passe(1, "gratis")["erro"] == "ja_resgatada")
-	_checa("nivel acima do atual bloqueado", jog.resgatar_passe(16, "gratis")["erro"] == "nivel_do_passe_bloqueado")
+	_checa("nivel acima do atual bloqueado", jog.resgatar_passe(21, "gratis")["erro"] == "nivel_do_passe_bloqueado")
 	jog.comprar("passe_premium")
-	var r15 := jog.resgatar_passe(15, "premium")
-	_checa("premium do nivel 15 da um projeto (%s)" % r15.get("recompensa", {}).get("projeto", ""), r15["ok"] and r15["recompensa"].has("projeto"))
+	var r20 := jog.resgatar_passe(20, "premium")
+	_checa("premium do nivel 20 da um projeto (%s)" % r20.get("recompensa", {}).get("projeto", ""), r20["ok"] and r20["recompensa"].has("projeto"))
 	jog.estado["liga"]["temporada"] = 2
 	_checa("temporada nova zera o passe", int(jog.passe()["nivel"]) == 0 and not jog.passe()["premium"])
 

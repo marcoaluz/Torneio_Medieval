@@ -119,7 +119,7 @@ func _ready() -> void:
 		var aba := OS.get_environment("TM_ABA") if OS.get_environment("TM_ABA") != "" else "diarias"
 		tm.abrir.call_deferred(aba)
 		return
-	if tela == "perfil":
+	if tela in ["perfil", "nivel"]:
 		# Perfil na casa senhorial: nível 12, 47 justas (31 vitórias), título, liga e renome.
 		jog.estado["criado_em"] = int(jog.estado["criado_em"]) - 200000
 		jog.estado["tutorial"]["concluido"] = true
@@ -135,9 +135,12 @@ func _ready() -> void:
 		jog.estado["metas"]["titulo"] = "o_inquebravel"
 		if OS.get_environment("TM_ORDEM") == "1":
 			jog.criar_ordem("Ordem da Rosa")
+		if tela == "nivel":
+			jog.niveis_a_festejar.assign([4, 5])
 		var vp: Vila = load("res://game/scenes/village/vila.tscn").instantiate()
 		add_child(vp)
-		(func(): vp.tocar_predio("casa_senhorial")).call_deferred()
+		if tela == "perfil":
+			(func(): vp.tocar_predio("casa_senhorial")).call_deferred()
 		return
 	if tela in ["ficha", "duelo", "trofeus"]:
 		# Campeões: ficha do adversário (TM_RIVAL, padrão o rei; TM_REVANCHE=1 a da

@@ -41,7 +41,7 @@ func montar() -> void:
 		_lista.add_child(c)
 		var l := Ui.linha(12)
 		c.add_child(l)
-		l.add_child(Ui.quadro(ArteUi.textura("icone_raio" if ofensiva else "icone_ordem"), "lendario" if ofensiva else "raro"))
+		l.add_child(Ui.quadro(ArteUi.textura("icone_raio" if ofensiva else "icone_escudo"), "lendario" if ofensiva else "raro"))
 		var meio := Ui.coluna(2)
 		l.add_child(meio)
 		meio.add_child(Ui.rotulo(tr("HABILIDADE_" + h.to_upper()), "Destaque"))

@@ -10,6 +10,7 @@ import * as Forja from "../../functions/_shared/regra/forja.ts";
 import * as Bau from "../../functions/_shared/regra/bau.ts";
 import * as Liga from "../../functions/_shared/regra/liga.ts";
 import * as Pve from "../../functions/_shared/regra/pve.ts";
+import * as Progressao from "../../functions/_shared/regra/progressao.ts";
 import * as Ordem from "../../functions/_shared/regra/ordem.ts";
 import { carregar_casos, carregar_dados, normalizar } from "./comum.ts";
 
@@ -74,6 +75,16 @@ describe("forja", () => {
   test("tabela de chances do jogo = a dos casos", () => {
     const eco = carregar_dados("balance/economia.json");
     assert.deepEqual(eco["melhoria"]["chance_sucesso_pct"], dados["melhoria"]["chance_sucesso_pct"]);
+  });
+});
+
+describe("progressao", () => {
+  const d = carregar_casos("progressao");
+  test("ganho do treino por faixa", () => {
+    for (const c of d["treino"]) assert.equal(Progressao.ganho_treino(c["valor"], d["faixas"]), c["esperado"]);
+  });
+  test("recompensa de nivel", () => {
+    for (const c of d["niveis"]) assert.deepEqual(Progressao.recompensa_nivel(c["nivel"], d["recompensa_nivel"]), c["esperado"]);
   });
 });
 

@@ -73,11 +73,25 @@ func _mudou(c: Control) -> void:
 					_pilha.append(p)
 		_escondendo = false
 		_pilha.erase(c)
+		_entrar(c)
 		# Painel visível mais acima: o fundo fica sempre abaixo de todos.
 	else:
 		_pilha.erase(c)
 		_depois.call_deferred()
 	fundo.visible = not abertos().is_empty()
+
+## Entrada do painel: aparece em `ENTRADA_S`, crescendo de leve a partir do meio.
+const ENTRADA_S := 0.14
+func _entrar(c: Control) -> void:
+	if c.has_meta("entrada") and (c.get_meta("entrada") as Tween).is_valid():
+		(c.get_meta("entrada") as Tween).kill()
+	c.pivot_offset = c.size * 0.5
+	c.modulate.a = 0.0
+	c.scale = Vector2(0.96, 0.96)
+	var t := c.create_tween().set_parallel()
+	t.tween_property(c, "modulate:a", 1.0, ENTRADA_S)
+	t.tween_property(c, "scale", Vector2.ONE, ENTRADA_S).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	c.set_meta("entrada", t)
 
 ## Fechou o de cima: o que ele escondeu volta, a não ser que outro tenha
 ## aberto no lugar (aí a pilha é de outra conversa e se descarta).

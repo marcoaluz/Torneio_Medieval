@@ -128,6 +128,7 @@ func _passada(vila: Vila, jog: ServicoJogador, vista: Vector2i) -> void:
 		"ficha do adversario": func(): vila.preparar_luta(jog.rival_para_justa("dama_elvira_sangue_real"), Callable(), func(): pass),
 		"ficha da revanche": func(): vila.pedir_revanche("campeao_valdemar"),
 		"duelo do campeao": func(): vila.duelo().mostrar(jog.rival_para_justa("sir_baltasar_escudo_ouro")),
+		"festa de nivel": func(): vila.tela_nivel.festejar([4, 5, 15]),
 		"estante de trofeus": func():
 			vila.tela_perfil.abrir()
 			vila.tela_perfil.aba = "trofeus"
@@ -145,6 +146,25 @@ func _passada(vila: Vila, jog: ServicoJogador, vista: Vector2i) -> void:
 		_varrer(rotulo + " " + nome, tela)
 		tela.visible = false
 		await _quadros(1)
+
+	# Telas de fora da vila (início do jogo e história).
+	vila.visible = false
+	vila.get_node("Interface").visible = false
+	for cena: String in ["tela_titulo", "criacao_personagem", "editor_brasao", "tela_bau", "tela_privacidade"]:
+		var t: Control = load("res://game/scenes/ui/%s.tscn" % cena).instantiate()
+		root.add_child(t)
+		await _quadros(3)
+		var quadro := t.get_node_or_null("Quadro") as Control
+		_checa("%s %s: cabe na vista" % [rotulo, cena], VISTA.grow(1).encloses(quadro.get_global_rect() if quadro else t.get_global_rect()))
+		_varrer(rotulo + " " + cena, t)
+		if t is CriacaoPersonagem:
+			t._mudar_aba("casa")
+			await _quadros(2)
+			_varrer(rotulo + " " + cena + " casa", t)
+		t.queue_free()
+		await _quadros(1)
+	vila.visible = true
+	vila.get_node("Interface").visible = true
 
 ## A tela visível por cima da vila (filha de Interface, nome Tela*).
 func _tela_aberta(vila: Vila) -> Control:

@@ -9,6 +9,7 @@ import { Aleatorio } from "../regra/aleatorio.ts";
 import * as Conjuntos from "../regra/conjuntos.ts";
 import * as Forja from "../regra/forja.ts";
 import * as Bau from "../regra/bau.ts";
+import * as Progressao from "../regra/progressao.ts";
 import * as Liga from "../regra/liga.ts";
 import {
   clampi, concluir, copiar, cavalo, cavalo_ativo, da_curva, dia_atual, div, equipado, erro, ESPACOS_REGRA, gastar_materiais,
@@ -332,7 +333,7 @@ export function concluir_timer(s: Servico, id: string): Resultado {
         break;
       case "treino_cavaleiro": {
         const a = s.estado["cavaleiro"]["atributos"];
-        a[t["atributo"]] = Math.min(inteiro(a[t["atributo"]]) + inteiro(tr_cfg["ganho_pontos"]), inteiro(tr_cfg["teto_atributo"]));
+        a[t["atributo"]] = Math.min(inteiro(a[t["atributo"]]) + Progressao.ganho_treino(inteiro(a[t["atributo"]]), tr_cfg["ganho_por_faixa"]), inteiro(tr_cfg["teto_atributo"]));
         break;
       }
       case "conserto": {
@@ -345,7 +346,7 @@ export function concluir_timer(s: Servico, id: string): Resultado {
         for (const c of s.estado["cavalos"]) {
           if (c["id"] === t["cavalo"]) {
             const ac = c["atributos"];
-            ac[t["atributo"]] = Math.min(inteiro(ac[t["atributo"]]) + inteiro(tr_cfg["ganho_pontos"]), inteiro(tr_cfg["teto_atributo"]));
+            ac[t["atributo"]] = Math.min(inteiro(ac[t["atributo"]]) + Progressao.ganho_treino(inteiro(ac[t["atributo"]]), tr_cfg["ganho_por_faixa"]), inteiro(tr_cfg["teto_atributo"]));
           }
         }
         break;
@@ -512,7 +513,7 @@ export function consertar(s: Servico, id: string): Resultado {
 
 // -------------------------------------------------------------- progresso
 
-/** Ganha ouro e XP; sobe de nível pela tabela de progressao.json. Devolve os níveis ganhos. */
+/** Ganha ouro e XP; sobe de nível pela tabela de progressao.json, com a recompensa de cada nível. Devolve os níveis ganhos. */
 export function ganhar(s: Servico, ouro_ganho: number, xp_ganho: number): number[] {
   s.estado["inventario"]["ouro"] = ouro(s) + Math.max(ouro_ganho, 0);
   const cav = s.estado["cavaleiro"];
@@ -522,6 +523,11 @@ export function ganhar(s: Servico, ouro_ganho: number, xp_ganho: number): number
   while (inteiro(cav["nivel"]) < tabela.length && inteiro(cav["xp"]) >= inteiro(tabela[inteiro(cav["nivel"])])) {
     cav["nivel"] = inteiro(cav["nivel"]) + 1;
     novos.push(inteiro(cav["nivel"]));
+    const rec = Progressao.recompensa_nivel(inteiro(cav["nivel"]), s.bal("progressao")["recompensa_nivel"]);
+    s.estado["inventario"]["ouro"] = ouro(s) + rec.ouro;
+    const mats = s.estado["inventario"]["materiais"];
+    mats["fragmentos"] = inteiro(mats["fragmentos"] ?? 0) + rec.fragmentos;
+    if (rec.bau !== "") guardar_bau(s, rec.bau);
   }
   return novos;
 }

@@ -24,6 +24,14 @@
 		16900,
 		18800
 	],
+	"recompensa_nivel": {
+		"_nota": "Ganho ao CHEGAR a cada nivel (regra RegraProgressao): ouro = ouro_base + ouro_por_nivel x nivel; fragmentos = fragmentos_base + nivel / niveis_por_fragmento; bau nos niveis marcados. O jogador sente cada nivel, nao so quando abre um predio.",
+		"ouro_base": 20,
+		"ouro_por_nivel": 10,
+		"fragmentos_base": 2,
+		"niveis_por_fragmento": 4,
+		"baus": { "4": "ferro", "7": "ferro", "10": "ouro", "13": "ferro", "15": "ouro", "18": "ouro", "20": "real" }
+	},
 	"habilidades": {
 		"_nota": "GDD: 1 espaco no comeco; o segundo libera numa liga alta (ou no nivel, enquanto nao ha liga). No maximo uma por grupo (ofensiva, defensiva). base = as que todo cavaleiro conhece; as de conjunto exigem o conjunto completo equipado.",
 		"base": [

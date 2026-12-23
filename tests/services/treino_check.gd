@@ -47,7 +47,7 @@ func _initialize() -> void:
 	_checa("treino nao impede melhoria do predio", jog.pode_melhorar("campo_treino")["ok"])
 	var forca0 := int(jog.cavaleiro()["atributos"]["forca"])
 	ServicoTempo.deslocamento = 31
-	_checa("concluir treino da +2", jog.concluir_timer(t["id"])["ok"] and int(jog.cavaleiro()["atributos"]["forca"]) == forca0 + int(cfg["ganho_pontos"]))
+	_checa("concluir treino da o ganho da faixa", jog.concluir_timer(t["id"])["ok"] and int(jog.cavaleiro()["atributos"]["forca"]) == forca0 + jog.ganho_treino(forca0))
 	ServicoTempo.deslocamento = 0
 	jog.estado["cavaleiro"]["atributos"]["equilibrio"] = 100
 	_checa("atributo no teto nao treina", jog.treinar_cavaleiro("equilibrio")["erro"] in ["atributo_no_teto", "sem_vaga"])
@@ -139,7 +139,7 @@ func _initialize() -> void:
 	botao.pressed.emit()
 	await process_frame
 	ServicoTempo.deslocamento = 0
-	_checa("concluir soma o ganho", int(jog.cavaleiro()["atributos"]["precisao"]) == antes + int(Balanceamento.ler("treino")["ganho_pontos"]))
+	_checa("concluir soma o ganho", int(jog.cavaleiro()["atributos"]["precisao"]) == antes + jog.ganho_treino(antes))
 	_checa("botao de habilidades continua no campo", tela._habilidades.visible)
 
 	for arq in ["jogador.json", "jogador.json.bak"]:

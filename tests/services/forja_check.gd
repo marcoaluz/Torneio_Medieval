@@ -83,7 +83,7 @@ func _initialize() -> void:
 				falhas = -999
 	_checa("depois do +5 pode falhar sem perder a peca (%d falhas)" % falhas, falhas > 0 and jog.item(elmo_id).size() > 0)
 	_checa("chegou ao +10", int(jog.item(elmo_id)["nivel"]) == 10 and jog.pode_melhorar_peca(elmo_id)["erro"] == "nivel_maximo")
-	var esperado := base + base * 10 * int(eco["forja"]["bonus_status_por_nivel_pct"]) / 100
+	var esperado := int(RegraForja.status_com_nivel({"defesa": base}, 10, int(eco["forja"]["bonus_status_por_nivel_pct"]))["defesa"])
 	_checa("status do +10 (%d)" % esperado, int(jog.status_do_item(elmo_id)["defesa"]) == esperado)
 	_checa("o lado da justa usa a melhoria", int(jog.lado_para_justa()["equipamento"]["elmo"]["defesa"]) == esperado)
 	var pt_id: String = jog.estado["equipamento"]["peitoral"]

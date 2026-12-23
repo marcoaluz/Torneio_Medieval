@@ -390,7 +390,7 @@ func _cmd_concluir_timer(id: String) -> Dictionary:
 				estado["vila"]["predios"][t["alvo"]]["nivel"] = int(t["nivel_novo"])
 			"treino_cavaleiro":
 				var a: Dictionary = estado["cavaleiro"]["atributos"]
-				a[t["atributo"]] = mini(int(a[t["atributo"]]) + int(tr_cfg["ganho_pontos"]), int(tr_cfg["teto_atributo"]))
+				a[t["atributo"]] = mini(int(a[t["atributo"]]) + ganho_treino(int(a[t["atributo"]])), int(tr_cfg["teto_atributo"]))
 			"conserto":
 				var maximo := int(Balanceamento.ler("itens")["modelos"][item(t["item"])["modelo"]]["durabilidade_max"])
 				for it: Dictionary in estado["inventario"]["itens"]:
@@ -400,7 +400,7 @@ func _cmd_concluir_timer(id: String) -> Dictionary:
 				for c: Dictionary in estado["cavalos"]:
 					if c["id"] == t["cavalo"]:
 						var ac: Dictionary = c["atributos"]
-						ac[t["atributo"]] = mini(int(ac[t["atributo"]]) + int(tr_cfg["ganho_pontos"]), int(tr_cfg["teto_atributo"]))
+						ac[t["atributo"]] = mini(int(ac[t["atributo"]]) + ganho_treino(int(ac[t["atributo"]])), int(tr_cfg["teto_atributo"]))
 			"forja":
 				extra = _entregar_forja(t["modelo"])
 			"fundicao":
@@ -426,6 +426,10 @@ func treinos_em(predio: String) -> Array:
 	return timers_do_predio(predio).filter(func(t): return str(t["tipo"]).begins_with("treino_"))
 
 ## Duração e custo do treino pelo nível do cavaleiro (curva dos dados).
+## Pontos que o próximo treino de um atributo dá, pelo valor que ele tem.
+func ganho_treino(valor: int) -> int:
+	return RegraProgressao.ganho_treino(valor, Balanceamento.ler("treino")["ganho_por_faixa"])
+
 func duracao_treino() -> int:
 	return _da_curva(Balanceamento.ler("treino")["duracao_por_nivel"])
 
@@ -583,7 +587,15 @@ func _cmd_consertar(id: String) -> Dictionary:
 
 # ---------------------------------------------------------------- progresso
 
-## Ganha ouro e XP; sobe de nível pela tabela de progressao.json.
+## Níveis ganhos que a vila ainda não festejou (só na memória).
+var niveis_a_festejar: Array[int] = []
+
+## O que se ganha ao chegar ao nível n: {ouro, fragmentos, bau}.
+func recompensa_nivel(n: int) -> Dictionary:
+	return RegraProgressao.recompensa_nivel(n, Balanceamento.ler("progressao").get("recompensa_nivel", {}))
+
+## Ganha ouro e XP; sobe de nível pela tabela de progressao.json e entrega a
+## recompensa de cada nível novo (ouro, fragmentos e, em alguns, um baú).
 ## Devolve os níveis ganhos (vazio se nenhum).
 func _ganhar(ouro_ganho: int, xp_ganho: int) -> Array[int]:
 	estado["inventario"]["ouro"] = ouro() + maxi(ouro_ganho, 0)
@@ -594,6 +606,13 @@ func _ganhar(ouro_ganho: int, xp_ganho: int) -> Array[int]:
 	while int(cav["nivel"]) < tabela.size() and int(cav["xp"]) >= int(tabela[int(cav["nivel"])]):
 		cav["nivel"] = int(cav["nivel"]) + 1
 		novos.append(int(cav["nivel"]))
+		var rec := recompensa_nivel(int(cav["nivel"]))
+		estado["inventario"]["ouro"] = ouro() + int(rec["ouro"])
+		var mats: Dictionary = estado["inventario"]["materiais"]
+		mats["fragmentos"] = int(mats.get("fragmentos", 0)) + int(rec["fragmentos"])
+		if rec["bau"] != "":
+			_guardar_bau(rec["bau"])
+	niveis_a_festejar.append_array(novos)
 	return novos
 
 ## XP que falta para o próximo nível (0 no nível máximo).

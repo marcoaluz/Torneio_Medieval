@@ -34,11 +34,12 @@
 		{ "nome": "dragao", "raridade": "epico" },
 		{ "nome": "rei_sol", "raridade": "lendario" }
 	],
+	"_nota_regioes": "2026-12-23: torneios do condado (110 -> 150), ducado (170 -> 220) e reino (260 -> 320) pagam mais ouro: pagavam menos que a Grande Feira e o condado era o muro de quem nao paga. O mesmo aumento esta em pve.json > torneios.",
 	"regioes": [
 		{ "nome": "feiras", "ouro_torneio": 60, "xp_torneio": 40, "torneios": 5, "disputas": 4, "nivel_minimo": 2, "poder_inicial": 32, "poder_final": 66, "ouro_vitoria": 16, "xp_vitoria": 14, "projeto_campeao": "vigia" },
-		{ "nome": "condado", "ouro_torneio": 110, "xp_torneio": 70, "torneios": 6, "disputas": 4, "nivel_minimo": 5, "poder_inicial": 66, "poder_final": 106, "ouro_vitoria": 26, "xp_vitoria": 22, "projeto_campeao": "ferro_negro" },
-		{ "nome": "ducado", "ouro_torneio": 170, "xp_torneio": 110, "torneios": 6, "disputas": 5, "nivel_minimo": 8, "poder_inicial": 106, "poder_final": 126, "ouro_vitoria": 40, "xp_vitoria": 32, "projeto_campeao": "guarda_real" },
-		{ "nome": "reino", "ouro_torneio": 260, "xp_torneio": 160, "torneios": 7, "disputas": 5, "nivel_minimo": 10, "poder_inicial": 126, "poder_final": 144, "ouro_vitoria": 60, "xp_vitoria": 45, "projeto_campeao": "dragao" },
+		{ "nome": "condado", "ouro_torneio": 150, "xp_torneio": 70, "torneios": 6, "disputas": 4, "nivel_minimo": 5, "poder_inicial": 66, "poder_final": 106, "ouro_vitoria": 26, "xp_vitoria": 22, "projeto_campeao": "ferro_negro" },
+		{ "nome": "ducado", "ouro_torneio": 220, "xp_torneio": 110, "torneios": 6, "disputas": 5, "nivel_minimo": 8, "poder_inicial": 106, "poder_final": 126, "ouro_vitoria": 40, "xp_vitoria": 32, "projeto_campeao": "guarda_real" },
+		{ "nome": "reino", "ouro_torneio": 320, "xp_torneio": 160, "torneios": 7, "disputas": 5, "nivel_minimo": 10, "poder_inicial": 126, "poder_final": 144, "ouro_vitoria": 60, "xp_vitoria": 45, "projeto_campeao": "dragao" },
 		{ "nome": "grande_torneio", "ouro_torneio": 380, "xp_torneio": 230, "torneios": 8, "disputas": 5, "nivel_minimo": 12, "poder_inicial": 144, "poder_final": 160, "ouro_vitoria": 90, "xp_vitoria": 60, "projeto_campeao": "rei_sol" }
 	],
 	"ligas": {
@@ -89,7 +90,7 @@
 		"custo_lingotes": [0, 0, 1, 1, 2, 2, 3, 4, 5, 6]
 	},
 	"forja": {
-		"_nota": "Forja (GDD Forja, 3.15). Ferreiro: funde lingote_por_sucata sucatas em 1 lingote de ferro e aco_por_ferro lingotes de ferro em 1 de aco, fundir_segundos_por_lingote cada (fila propria, vagas_fundicao). Armeiro: cria a peca de um conjunto cujo projeto o jogador tem, com a receita da raridade do conjunto (materiais, ouro, tempo; fila vagas_forja) e variacao de +-variacao_status_pct em cada status. Cada nivel de melhoria soma bonus_status_por_nivel_pct do status base. sucata_por_vitoria e so da simulacao (no jogo vem de pve.json > regioes > materiais_vitoria).",
+		"_nota": "Forja (GDD Forja, 3.15). Ferreiro: funde lingote_por_sucata sucatas em 1 lingote de ferro e aco_por_ferro lingotes de ferro em 1 de aco, fundir_segundos_por_lingote cada (fila propria, vagas_fundicao). Armeiro: cria a peca de um conjunto cujo projeto o jogador tem, com a receita da raridade do conjunto (materiais, ouro, tempo; fila vagas_forja) e variacao de +-variacao_status_pct em cada status. Cada nivel de melhoria soma bonus_status_por_nivel_pct do status base, arredondado para cima (era 5% para baixo: em peca fraca o +1 nao mudava nenhum numero). sucata_por_vitoria e so da simulacao (no jogo vem de pve.json > regioes > materiais_vitoria).",
 		"lingote_por_sucata": 4,
 		"aco_por_ferro": 3,
 		"fundir_segundos_por_lingote": 60,
@@ -99,12 +100,12 @@
 		"receitas": {
 			"comum": { "materiais": { "lingote_ferro": 3 }, "ouro": 40, "segundos": 600 },
 			"incomum": { "materiais": { "lingote_ferro": 8, "couro": 2 }, "ouro": 120, "segundos": 3600 },
-			"raro": { "materiais": { "lingote_ferro": 10, "lingote_aco": 1, "couro": 3 }, "ouro": 300, "segundos": 7200 },
+			"raro": { "materiais": { "lingote_ferro": 10, "lingote_aco": 1, "couro": 3 }, "ouro": 280, "segundos": 7200 },
 			"epico": { "materiais": { "lingote_aco": 6, "couro": 4, "tecido_nobre": 2, "ornamento": 1 }, "ouro": 700, "segundos": 14400 },
 			"lendario": { "materiais": { "lingote_aco": 12, "tecido_nobre": 4, "ornamento": 3 }, "ouro": 1500, "segundos": 28800 }
 		},
 		"variacao_status_pct": 10,
-		"bonus_status_por_nivel_pct": 5
+		"bonus_status_por_nivel_pct": 10
 	},
 
 	"vila_crescimento_poder": 1,
@@ -114,7 +115,7 @@
 		"xp_por_nivel": 120,
 		"niveis": 30,
 		"gratis": { "ouro_por_nivel": 30, "bau_ferro_a_cada": 6 },
-		"premium": { "ouro_por_nivel": 50, "bau_ferro_a_cada": 5, "bau_ouro_a_cada": 15, "fragmentos_por_nivel": 3, "projeto_nos_niveis": [15, 30] }
+		"premium": { "ouro_por_nivel": 40, "bau_ferro_a_cada": 5, "bau_ouro_a_cada": 15, "fragmentos_por_nivel": 3, "projeto_nos_niveis": [20, 30] }
 	},
 	"anuncios": { "limite_dia": 5, "cortar_minutos": 30, "dobrar_vitoria": 2, "bau_madeira_extra": 1 },
 	"missoes": { "ouro_dia": 60, "fragmentos_dia": 3, "chave_semana": 1 },
@@ -126,11 +127,11 @@
 		"limiar_pve": 0.45,
 		"reserva_ouro": 40,
 		"anuncios_uso": { "bau_madeira_extra": 1, "dobrar_vitoria": 2, "cortar_timer": 2 },
-		"_nota_metas": "PROPOSTA (confirmar com o design): ritmo desejado (dia em que o marco chega). gratis = jogador gratis de 15 min/dia; pagante = VIP + passe. Ausente = nao precisa chegar em 90 dias. A simulacao compara as medianas com estas metas (tolerancia em %).",
+		"_nota_metas": "PROPOSTA (confirmar com o design): ritmo desejado (dia em que o marco chega). gratis = jogador gratis de 15 min/dia; pagante = VIP + passe. Ausente = nao precisa chegar em 90 dias. 2026-12-23: o primeiro conjunto incomum vem cedo de proposito (primeira vitoria da colecao) e o ritmo do pagante acompanha o do gratis, que ficou mais rapido (cerca de 1,6x, e nao 2x). A simulacao compara as medianas com estas metas (tolerancia em %).",
 		"tolerancia_pct": 25,
 		"metas": {
-			"gratis": { "regiao_condado": 7, "regiao_ducado": 25, "regiao_reino": 50, "regiao_grande_torneio": 80, "liga_prata": 9, "liga_ouro": 20, "liga_platina": 45, "conjunto_incomum": 15, "conjunto_raro": 45, "nivel_10": 25, "nivel_15": 60 },
-			"pagante": { "regiao_condado": 6, "regiao_ducado": 18, "regiao_reino": 38, "regiao_grande_torneio": 60, "liga_prata": 9, "liga_ouro": 15, "liga_platina": 35, "liga_diamante": 60, "conjunto_incomum": 10, "conjunto_raro": 25, "nivel_10": 22, "nivel_15": 50 }
+			"gratis": { "regiao_condado": 7, "regiao_ducado": 25, "regiao_reino": 50, "regiao_grande_torneio": 80, "liga_prata": 9, "liga_ouro": 20, "liga_platina": 45, "conjunto_incomum": 10, "conjunto_raro": 45, "nivel_10": 25, "nivel_15": 60 },
+			"pagante": { "regiao_condado": 5, "regiao_ducado": 14, "regiao_reino": 28, "regiao_grande_torneio": 55, "liga_prata": 9, "liga_ouro": 15, "liga_platina": 35, "liga_diamante": 70, "conjunto_incomum": 8, "conjunto_raro": 25, "nivel_10": 22, "nivel_15": 50 }
 		}
 	}
 }
