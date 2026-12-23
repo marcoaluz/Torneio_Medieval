@@ -68,9 +68,8 @@ func _initialize() -> void:
 	tela.abrir()
 	await process_frame
 	var dados: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(ServicoNotificacoes.DADOS))
-	# As quatro primeiras chaves não são de notificação: canhoto, vibração, bateria (3.24/3.25) e
-	# anúncios personalizados (3.9).
-	var chaves: Array = tela.get_node("Coluna/Rolagem/Lista").get_children().filter(func(c): return c is CheckButton).slice(4)
+	# Só as chaves de notificação (a tela tem outras: canhoto, vibração, bateria, anúncios).
+	var chaves: Array = tela.get_node("Coluna/Rolagem/Lista").find_children("*", "CheckButton", true, false).filter(func(c): return c.has_meta("notificacao"))
 	_checa("uma chave por tipo e a geral (%d)" % chaves.size(), chaves.size() == dados["ordem"].size() + 1)
 	(chaves[2] as CheckButton).button_pressed = false
 	_checa("a chave muda a preferencia", not jog.notificacao_ligada(dados["ordem"][1]))

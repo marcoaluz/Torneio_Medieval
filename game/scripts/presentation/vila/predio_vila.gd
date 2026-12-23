@@ -21,11 +21,19 @@ var nivel := 1:
 var bloqueado := false:
 	set(v):
 		bloqueado = v
+		_marcas()
 		queue_redraw()
 var pronto := false:
 	set(v):
 		pronto = v
-		queue_redraw()
+		_marcas()
+
+## Há ouro e nível para melhorar agora: seta verde ao lado do nome.
+var pode_melhorar := false:
+	set(v):
+		if v != pode_melhorar:
+			pode_melhorar = v
+			_marcas()
 
 ## Estandarte com o brasão da ordem (só a sede da ordem): mastro ao lado da porta,
 ## travessa e pano com o brasão desenhado pelo GeradorBrasao. Fica escondido sem
@@ -51,19 +59,66 @@ func configurar(n: String, dados: Dictionary) -> void:
 		_sprite.texture = load(arte)
 		_sprite.hframes = estagios
 	_texto_nome()
-	_nome.position = Vector2(-80, tamanho.y * 0.5 + 2)
-	_balao.position = Vector2(-60, -tamanho.y * 0.5 - 30)
+	_vestir_rotulos()
+
+## Nome e balão em etiquetas do tema (legíveis sobre o chão e os aldeões),
+## centradas no prédio; o selo "!" e a seta de melhoria vão no canto da etiqueta.
+func _vestir_rotulos() -> void:
+	var tema: Theme = load("res://game/scenes/ui/tema_jogo.tres")
+	for l: Label in [_nome, _balao]:
+		l.theme = tema
+		var caixa := ArteUi.caixa("chip", Vector2(8, 0), -1, false, true)
+		if caixa:
+			caixa.content_margin_bottom = 2
+			l.add_theme_stylebox_override("normal", caixa)
+		l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		l.offset_left = 0.0
+		l.offset_right = 0.0
+	_nome.offset_top = tamanho.y * 0.5 + 2
+	_nome.offset_bottom = _nome.offset_top
+	_balao.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_balao.offset_top = -tamanho.y * 0.5 - 4
+	_balao.offset_bottom = _balao.offset_top
+	_selo = Ui.selo("!")
+	_selo.theme = tema
+	_selo.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_selo.offset_top = -14
+	_selo.offset_left = -10
+	_selo.offset_right = 14
+	_nome.add_child(_selo)
+	_seta = Ui.icone("melhorar", 24)
+	_seta.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_seta.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	_seta.offset_left = 2
+	_seta.offset_right = 26
+	_seta.offset_top = -13
+	_seta.offset_bottom = 11
+	_nome.add_child(_seta)
+	_marcas()
+
+var _selo: Control
+var _seta: Control
+
+func _marcas() -> void:
+	if _selo:
+		_selo.visible = pronto
+		_seta.visible = pode_melhorar and not pronto and not bloqueado
+
+## Quadro do estágio atual, para o painel do prédio.
+func figura() -> Texture2D:
+	if _sprite.texture == null:
+		return null
+	var a := AtlasTexture.new()
+	a.atlas = _sprite.texture
+	var w := _sprite.texture.get_width() / estagios
+	a.region = Rect2(estagio() * w, 0, w, _sprite.texture.get_height())
+	return a
 
 ## Tamanho dos textos do prédio (nome e balão do timer) em px do mapa: a vila
 ## é vista com zoom, então o tamanho lido na tela é `px` vezes o zoom.
 func ajustar_rotulos(px: int) -> void:
 	for l: Label in [$Nome, $Balao]:
 		l.add_theme_font_size_override("font_size", px)
-	$Nome.offset_left = -100.0
-	$Nome.offset_right = 100.0
-	$Nome.custom_minimum_size.y = px + 6
-	_nome.position = Vector2(-100, tamanho.y * 0.5 + 2)
-	_balao.position = Vector2(-60, -tamanho.y * 0.5 - 30 - (px - 13))
 
 func _texto_nome() -> void:
 	if _nome:
@@ -129,6 +184,10 @@ func mostrar_timer(texto: String) -> void:
 	_balao.text = texto
 	_balao.visible = texto != ""
 
+## Prédio ainda fechado: cadeado no meio e o nível que abre no balão.
+func mostrar_cadeado(texto: String) -> void:
+	mostrar_timer(texto)
+
 func retangulo() -> Rect2:
 	return Rect2(position - tamanho * 0.5, tamanho)
 
@@ -175,13 +234,6 @@ func _draw() -> void:
 
 func _desenhar_marcas() -> void:
 	if bloqueado:
-		var c := Vector2(0, -6)
-		draw_arc(c + Vector2(0, -6), 6, PI, TAU, 12, Color(0.85, 0.82, 0.75), 2)
-		draw_rect(Rect2(c.x - 8, c.y - 6, 16, 13), Color(0.85, 0.82, 0.75))
-		draw_rect(Rect2(c.x - 1, c.y - 2, 2, 5), Color(0.2, 0.18, 0.16))
-	if pronto:
-		var p := Vector2(tamanho.x * 0.45, -tamanho.y * 0.6)
-		draw_circle(p, 11, Color(1, 0.85, 0.35))
-		draw_circle(p, 11, Color(0.3, 0.2, 0.1), false, 2)
-		draw_rect(Rect2(p.x - 2, p.y - 7, 4, 9), Color(0.25, 0.15, 0.05))
-		draw_rect(Rect2(p.x - 2, p.y + 4, 4, 3), Color(0.25, 0.15, 0.05))
+		var c := ArteUi.textura("icone_cadeado")
+		if c:
+			draw_texture_rect(c, Rect2(-20, -26, 40, 40), false)

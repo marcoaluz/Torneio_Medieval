@@ -1,77 +1,60 @@
 class_name RetratoRival
 extends Control
-## Retrato de um rival (ficha do adversário, duelo do campeão, estante de
-## troféus). Com arte, mostra game/art/sprites/retratos/{id}_{expressao}.png
-## (cai em {id}_neutro); sem arte, o provisório: quadro com a cor principal
-## da casa, borda na secundária, o brasão e a inicial do nome. A lista do que
-## falta desenhar está em docs/ARTE_PENDENTE.md.
+## Retrato de um rival (ficha do adversário, duelo do campeão). Com arte,
+## mostra game/art/sprites/retratos/{id}_{expressao}.png (cai em
+## {id}_neutro); sem arte, a cabeça e os ombros dele vestidos com as peças que
+## usa (RetratoCabeca), sobre o campo na cor da casa com o brasão atrás. A
+## lista do que falta desenhar está em docs/ARTE_PENDENTE.md.
 
 const PASTA := "res://game/art/sprites/retratos/%s_%s.png"
 
 var _fundo: ColorRect
 var _borda: ReferenceRect
-var _inicial: Label
 var _brasao: TextureRect
 var _sprite: TextureRect
+var _cabeca: RetratoCabeca
 
 func _init() -> void:
 	custom_minimum_size = Vector2(128, 128)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	clip_contents = true
 	_fundo = ColorRect.new()
-	_fundo.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_fundo)
-	_brasao = TextureRect.new()
-	_brasao.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_brasao.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_brasao.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_brasao.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_brasao.offset_left = 24
-	_brasao.offset_right = -24
-	_brasao.offset_top = 14
-	_brasao.offset_bottom = -34
-	_brasao.modulate = Color(1, 1, 1, 0.55)
-	_brasao.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_brasao)
-	_inicial = Label.new()
-	_inicial.theme_type_variation = &"Titulo"
-	_inicial.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_inicial.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_inicial.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_inicial.offset_bottom = -4
-	_inicial.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
-	_inicial.add_theme_constant_override("outline_size", 6)
-	add_child(_inicial)
-	_sprite = TextureRect.new()
-	_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_sprite.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	_sprite.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	_sprite.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_sprite.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_sprite)
+	_brasao = _imagem()
+	_brasao.modulate = Color(1, 1, 1, 0.4)
+	_cabeca = RetratoCabeca.new()
+	_sprite = _imagem()
 	_borda = ReferenceRect.new()
 	_borda.editor_only = false
 	_borda.border_width = 3.0
-	_borda.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_borda.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_borda)
+	for c: Control in [_fundo, _brasao, _cabeca, _sprite, _borda]:
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		c.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(c)
 
-## Mostra o rival: `id` do retrato (pve.json > rivais > retrato, ou o id do
-## rival), expressão (neutro, debochado, derrotado...), casa
-## {principal, secundaria}, brasão (definição do GeradorBrasao) e nome.
-func mostrar(id: String, expressao: String, casa: Dictionary, brasao: Dictionary, nome: String, espelhar := false) -> void:
+func _imagem() -> TextureRect:
+	var t := TextureRect.new()
+	t.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	return t
+
+## Mostra o rival `rv` (como rival_para_justa) com a expressão (neutro,
+## debochado, derrotado...). `espelhar`: olha para a esquerda.
+func mostrar(rv: Dictionary, expressao: String, espelhar := false) -> void:
 	var pal: Dictionary = Balanceamento.ler_json(CamadasPersonagem.PALETAS)["cores_casa"]
-	var c1 := Color(str(pal.get(casa.get("principal", ""), "4a3a2a")))
-	var c2 := Color(str(pal.get(casa.get("secundaria", ""), "b08a3a")))
-	_fundo.color = c1.darkened(0.15)
-	_borda.border_color = c2
-	_inicial.text = nome.substr(0, 1).to_upper() if nome != "" else "?"
-	_brasao.texture = GeradorBrasao.textura(brasao, Vector2i(36, 46)) if not brasao.is_empty() else null
-	var tex := arte(id, expressao)
+	var casa: Dictionary = rv.get("casa", {})
+	_fundo.color = Color(str(pal.get(casa.get("principal", ""), "4a3a2a"))).darkened(0.35)
+	_borda.border_color = Color(str(pal.get(casa.get("secundaria", ""), "b08a3a")))
+	var brasao: Dictionary = rv.get("brasao", {})
+	_brasao.texture = GeradorBrasao.textura(brasao, Vector2i(48, 60)) if not brasao.is_empty() else null
+	var tex := arte(str(rv.get("retrato", rv.get("id", ""))), expressao)
 	_sprite.texture = tex
 	_sprite.flip_h = espelhar
-	_inicial.visible = tex == null
-	_brasao.visible = tex == null and not brasao.is_empty()
+	_brasao.visible = tex == null
+	_cabeca.visible = tex == null
+	_cabeca.flip_h = espelhar
+	if tex == null:
+		_cabeca.vestir_com.call_deferred(AparenciaRival.pecas(rv), AparenciaRival.casa(rv))  # as camadas só se montam dentro da árvore
 
 ## Textura do retrato ({id}_{expressao}, senão {id}_neutro), ou null se ainda
 ## não há arte.
@@ -82,6 +65,6 @@ static func arte(id: String, expressao: String) -> Texture2D:
 			return load(caminho)
 	return null
 
-## Tem arte própria (não o provisório)?
+## Tem arte própria (não a cabeça montada com as peças)?
 func tem_arte() -> bool:
 	return _sprite.texture != null

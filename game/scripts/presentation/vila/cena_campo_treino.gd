@@ -262,9 +262,7 @@ func atualizar() -> void:
 func _montar_cartoes() -> void:
 	if _cartoes == null:
 		return
-	for c in _cartoes.get_children():
-		_cartoes.remove_child(c)  # já fora: os novos usam o mesmo nome
-		c.queue_free()
+	Ui.limpar(_cartoes)
 	var cfg := Balanceamento.ler("treino")
 	var teto := int(cfg["teto_atributo"])
 	var atr: Dictionary = _jog.cavaleiro()["atributos"]
@@ -272,56 +270,33 @@ func _montar_cartoes() -> void:
 		var b := Button.new()
 		b.name = a
 		b.focus_mode = Control.FOCUS_NONE
-		b.toggle_mode = true
-		b.button_pressed = a == atributo
-		b.custom_minimum_size = Vector2(0, 166)
-		b.self_modulate = Color.WHITE if a == atributo else Color(0.7, 0.7, 0.7)  # o escolhido salta à vista
+		b.mouse_filter = Control.MOUSE_FILTER_PASS
+		b.custom_minimum_size = Vector2(0, 110)
+		var caixa := get_theme_stylebox("panel", "CartaoDestaque" if a == atributo else "Cartao")
+		for estado in ["normal", "hover", "pressed", "disabled"]:
+			b.add_theme_stylebox_override(estado, caixa)
 		b.pressed.connect(func(): escolher(a))
-		var linha := HBoxContainer.new()
+		var linha := Ui.linha(10)
 		linha.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 10)
-		linha.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		linha.add_theme_constant_override("separation", 10)
 		b.add_child(linha)
-		var icone := TextureRect.new()
-		icone.texture = load(PASTA + ALVO_ARTE[a] + ".png") if ResourceLoader.exists(PASTA + ALVO_ARTE[a] + ".png") else null
-		icone.custom_minimum_size = Vector2(64, 64)
-		icone.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icone.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icone.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		icone.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		linha.add_child(icone)
-		var col := VBoxContainer.new()
-		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		col.alignment = BoxContainer.ALIGNMENT_CENTER
-		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_theme_constant_override("separation", 1)
+		var tex: Texture2D = load(PASTA + ALVO_ARTE[a] + ".png") if ResourceLoader.exists(PASTA + ALVO_ARTE[a] + ".png") else null
+		linha.add_child(Ui.quadro(tex, "vazio", 72))
+		var col := Ui.coluna(3)
 		linha.add_child(col)
-		var topo := Label.new()
-		topo.text = "%s   %d / %d" % [tr("ATRIBUTO_" + a.to_upper()), int(atr[a]), teto]
-		topo.add_theme_font_size_override("font_size", 28)
-		topo.add_theme_color_override("font_color", Color(1, 0.88, 0.55) if a == atributo else Color(0.95, 0.9, 0.8))
-		topo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var topo := Ui.linha(6)
 		col.add_child(topo)
-		var barra := ProgressBar.new()
-		barra.max_value = teto
-		barra.value = int(atr[a])
-		barra.show_percentage = false
-		barra.custom_minimum_size = Vector2(0, 12)
-		barra.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_child(barra)
-		var desc := Label.new()
+		topo.add_child(Ui.icone(Ui.ICONES[a]))
+		topo.add_child(Ui.rotulo(tr("ATRIBUTO_" + a.to_upper()), "Destaque" if a == atributo else "", false))
+		col.add_child(Ui.barra(int(atr[a]), teto, "%d / %d" % [int(atr[a]), teto], "", 26))
 		var t := _treino_de(a)
 		if t.is_empty():
-			desc.text = tr("TREINO_DESC_" + a.to_upper())
+			col.add_child(Ui.rotulo(tr("TREINO_DESC_" + a.to_upper()), "Suave"))
 		elif ServicoTempo.pronto(int(t["termina_em"])):
-			desc.text = tr("TREINO_PRONTO_CARTAO")
-			desc.add_theme_color_override("font_color", Color(0.7, 0.95, 0.6))
+			col.add_child(Ui.rotulo(tr("TREINO_PRONTO_CARTAO"), "Certo"))
 		else:
-			desc.text = tr("TREINO_EM_ANDAMENTO").format({"tempo": Vila.formatar_tempo(ServicoTempo.restante(int(t["termina_em"])))})
-			desc.add_theme_color_override("font_color", Color(1, 0.8, 0.45))
-		desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		desc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		col.add_child(desc)
+			col.add_child(Ui.rotulo(tr("TREINO_EM_ANDAMENTO").format({"tempo": Vila.formatar_tempo(ServicoTempo.restante(int(t["termina_em"])))}), "Destaque"))
+		for no: Control in linha.find_children("*", "Control", true, false) + [linha]:
+			no.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_cartoes.add_child(b)
 
 func _atualizar_botao() -> void:

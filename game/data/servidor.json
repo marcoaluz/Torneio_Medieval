@@ -1,8 +1,8 @@
 {
 	"versao": 1,
 	"_nota": "Servidor (Supabase). url = https://<ref>.supabase.co; chave_publica = a chave publicavel do projeto (pode ir no app; NUNCA a de servico). Vazio = jogo so com save local (offline). Ver docs/NUVEM.md.",
-	"url": "https://zhecikwngzhqajlpydrp.supabase.co",
-	"chave_publica": "sb_publishable_seEdeSg0Fb94EdnpsRAlhQ_Lka02ARe",
+	"url": "https://yndjkvigevrxgvzktmqu.supabase.co",
+	"chave_publica": "sb_publishable_Q4HBAifnkUD7dEaJMfUtwA_CzR_40dV",
 	"envio_atraso_s": 5,
 	"tentativas": 3,
 	"_nota_usar_acao": "true = o servidor e o dono da economia (Edge Function acao, fila de acoes; docs/SERVIDOR.md). So ligar depois de publicar as funcoes e aplicar economia_so_servidor.",

@@ -39,7 +39,7 @@ var fila: Array = []
 ## Ações recusadas pelo servidor nesta sessão (o estado dele já desfez o efeito).
 var recusadas := 0
 var estado := "desligado"
-## {access_token, refresh_token, expira_em, usuario, anonimo, revisao, pendente}
+## {projeto, access_token, refresh_token, expira_em, usuario, anonimo, revisao, pendente}
 var sessao := {}
 
 var _cfg: Dictionary
@@ -54,12 +54,20 @@ func _ready() -> void:
 	_cfg = _ler(CONFIG)
 	if not transporte.is_valid():
 		transporte = _http
-	sessao = _ler(caminho_sessao)
+	sessao = sessao_do_projeto(_ler(caminho_sessao), str(_cfg.get("url", "")))
 	carregar_fila()
 	_jog = get_node_or_null("/root/Jogador")
 	if _jog:
 		_jog.mudou.connect(func(_s): agendar_envio())
 		_jog.acao_feita.connect(enfileirar)
+
+## A sessão só vale no projeto que a criou: trocado o banco (url em
+## servidor.json), usuário, token e revisão do antigo não existem no novo. A
+## conta nasce de novo e o save deste aparelho sobe para ela (pendente).
+static func sessao_do_projeto(guardada: Dictionary, url: String) -> Dictionary:
+	if guardada.is_empty() or str(guardada.get("projeto", "")) == url:
+		return guardada
+	return {"pendente": true}
 
 func configurado() -> bool:
 	return str(_cfg.get("url", "")) != "" and str(_cfg.get("chave_publica", "")) != ""
@@ -432,6 +440,7 @@ func _guardar_sessao(resp: Dictionary) -> Dictionary:
 		_mudar("erro")
 		return {"ok": false, "erro": "nuvem_resposta"}
 	var usuario: Dictionary = d.get("user", {})
+	sessao["projeto"] = str(_cfg.get("url", ""))
 	sessao["access_token"] = d["access_token"]
 	sessao["refresh_token"] = d.get("refresh_token", sessao.get("refresh_token", ""))
 	sessao["expira_em"] = ServicoTempo.agora() + int(d.get("expires_in", 3600))

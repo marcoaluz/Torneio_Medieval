@@ -11,7 +11,7 @@ extends Node
 signal todos_fechados
 
 ## Filhos de Interface que não são painéis.
-const FORA := [&"Topo", &"Letreiro", &"Fundo", &"JanelaOferta"]
+const FORA := [&"Topo", &"Justar", &"Letreiro", &"Fundo", &"JanelaOferta"]
 const COR_FUNDO := Color(0.03, 0.02, 0.03, 0.78)
 
 var fundo: ColorRect

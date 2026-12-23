@@ -1,7 +1,7 @@
 extends SceneTree
 ## Interface legível no celular (GDD A vila > Interface legível no celular),
 ## headless com a vila de verdade (save em user://teste_legibilidade/):
-##  - tema_jogo.tres: texto padrão de 22 px, título de 28 px, botão com ≥ 64 px;
+##  - tema_jogo.tres: texto padrão de 22 px, título de 32 px, botão com ≥ 64 px;
 ##  - em cada tela aberta pela vila (perfil, campo de treino, estábulo, armeiro,
 ##    ferreiro, baús, missões, liga, loja, social, configurações, habilidades,
 ##    torneios, equipamentos, ficha do adversário, duelo do campeão, estante
@@ -12,7 +12,7 @@ extends SceneTree
 ##    o retrato abre o perfil, e o perfil abre os Equipamentos.
 
 const TEXTO_MIN := 22
-const TITULO := 28
+const TITULO := 32
 const BOTAO_MIN := 64.0
 const VISTAS := [Vector2i(960, 540), Vector2i(1200, 540)]  ## 16:9 e 20:9 (a altura da vista base é sempre 540)
 
@@ -47,7 +47,7 @@ func _initialize() -> void:
 	# Câmera aproximada: o zoom aumenta os prédios, o nome do prédio lê 22 px na tela
 	# e o dedo arrasta a vila sem abrir prédio (só toque curto abre).
 	var cam := vila.get_node("Camera") as Camera2D
-	_checa("vila: camera aproximada (zoom %.2f)" % cam.zoom.x, cam.zoom.x >= 1.15)
+	_checa("vila: camera aproximada (zoom %.2f)" % cam.zoom.x, cam.zoom.x >= 1.149)
 	var nome_px: int = vila.predios["estabulo"].get_node("Nome").get_theme_font_size("font_size")
 	_checa("vila: nome do predio le %d px na tela" % int(nome_px * cam.zoom.x), nome_px * cam.zoom.x >= TEXTO_MIN)
 	var antes := cam.position

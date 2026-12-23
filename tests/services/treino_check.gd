@@ -4,6 +4,7 @@ extends SceneTree
 var _falhas := 0
 
 func _initialize() -> void:
+	TranslationServer.set_locale("pt_BR")
 	await process_frame
 	var jog: ServicoJogador = root.get_node("Jogador")
 	DirAccess.make_dir_recursive_absolute("user://teste_treino/")
@@ -86,7 +87,7 @@ func _initialize() -> void:
 	root.add_child(tela)
 	await process_frame
 	tela.abrir("estabulo")
-	_checa("tela do estabulo lista os cavalos", tela._lista.get_child_count() >= 4)
+	_checa("tela do estabulo: um cartao por cavalo", tela._lista.get_child_count() == jog.cavalos().size())
 	tela.abrir("campo_treino")
 	await process_frame
 	_checa("tela do campo lista os atributos", tela._lista.get_child_count() == 3)

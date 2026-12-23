@@ -9,18 +9,15 @@ extends PanelContainer
 
 var _jog: ServicoJogador
 
-@onready var _titulo: Label = $Coluna/Titulo
+@onready var _cab: CabecalhoTela = $Coluna/Cabecalho
 @onready var _info: Label = $Coluna/Info
 @onready var _lista: VBoxContainer = $Coluna/Rolagem/Lista
 @onready var _erro: Label = $Coluna/Erro
-@onready var _fechar: Button = $Coluna/Fechar
 
 func _ready() -> void:
 	_jog = get_node("/root/Jogador")
 	visible = false
-	_titulo.text = tr("HABS_TITULO")
-	_fechar.text = tr("PAINEL_FECHAR")
-	_fechar.pressed.connect(func(): visible = false)
+	_cab.fechar.connect(func(): visible = false)
 	_jog.mudou.connect(func(_s): if visible: montar())
 
 func abrir() -> void:
@@ -29,50 +26,60 @@ func abrir() -> void:
 	montar()
 
 func montar() -> void:
-	for c in _lista.get_children():
-		c.queue_free()
-	var cfg: Dictionary = Balanceamento.carregar("progressao")["habilidades"]
+	_cab.titulo = tr("HABS_TITULO")
+	_erro.visible = _erro.text != ""
+	Ui.limpar(_lista)
+	var cfg: Dictionary = Balanceamento.ler("progressao")["habilidades"]
 	var em_uso := _jog.habilidades_em_uso()
 	_info.text = tr("HABS_ESPACOS").format({"usados": em_uso.size(), "espacos": _jog.espacos_habilidade(),
 		"nivel": int(cfg["segundo_espaco_nivel"]), "liga": tr("LIGA_" + str(cfg["segundo_espaco_liga"]).to_upper())})
-	var defs: Dictionary = Balanceamento.carregar("impacto")["habilidades"]
+	var defs: Dictionary = Balanceamento.ler("impacto")["habilidades"]
 	for h: String in _jog.habilidades_conhecidas():
-		var linha := HBoxContainer.new()
-		var l := Label.new()
-		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.text = "%s · %s\n%s" % [tr("HABILIDADE_" + h.to_upper()), tr("HABS_GRUPO_" + str(defs[h]["grupo"]).to_upper()), descricao(h)]
-		if em_uso.has(h):
-			l.add_theme_color_override("font_color", Color(1, 0.88, 0.55))
-		linha.add_child(l)
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.text = tr("HABS_TIRAR") if em_uso.has(h) else tr("HABS_USAR")
-		b.pressed.connect(func(): alternar(h))
-		linha.add_child(b)
-		_lista.add_child(linha)
-	var t := Label.new()
-	t.text = tr("HABS_CONJUNTOS")
-	t.add_theme_color_override("font_color", Color(1, 0.88, 0.55))
-	_lista.add_child(t)
+		var usando := em_uso.has(h)
+		var ofensiva := str(defs[h]["grupo"]) == "ofensiva"
+		var c := Ui.cartao("Destaque" if usando else "")
+		_lista.add_child(c)
+		var l := Ui.linha(12)
+		c.add_child(l)
+		l.add_child(Ui.quadro(ArteUi.textura("icone_raio" if ofensiva else "icone_ordem"), "lendario" if ofensiva else "raro"))
+		var meio := Ui.coluna(2)
+		l.add_child(meio)
+		meio.add_child(Ui.rotulo(tr("HABILIDADE_" + h.to_upper()), "Destaque"))
+		meio.add_child(Ui.rotulo(tr("HABS_GRUPO_" + str(defs[h]["grupo"]).to_upper()), "Suave"))
+		meio.add_child(Ui.rotulo(descricao(h)))
+		var b := Ui.botao(tr("HABS_TIRAR") if usando else tr("HABS_USAR"), "" if usando else "BotaoVerde", "", func(): alternar(h))
+		b.custom_minimum_size.x = 120
+		l.add_child(b)
+	_lista.add_child(Ui.secao(tr("HABS_CONJUNTOS"), "projeto"))
 	var ef := _jog.efeito_conjuntos()
-	var conjs: Dictionary = Balanceamento.carregar("itens")["conjuntos"]
+	var conjs: Dictionary = Balanceamento.ler("itens")["conjuntos"]
 	for c: String in conjs:
 		if c.begins_with("_"):
 			continue
+		var n := int(ef["contagem"].get(c, 0))
+		var total := int(ef["total"].get(c, 0))
 		var bonus: Array[String] = []
 		for k: String in conjs[c].get("bonus_2", {}):
 			bonus.append("+%d %s" % [int(conjs[c]["bonus_2"][k]), tr("ATRIBUTO_" + k.to_upper())])
 		var hab := str(conjs[c].get("habilidade", ""))
-		var lc := Label.new()
-		lc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		lc.text = tr("HABS_CONJUNTO_LINHA").format({"conjunto": tr("CONJUNTO_" + c.to_upper()), "n": int(ef["contagem"].get(c, 0)),
-			"total": int(ef["total"].get(c, 0)), "bonus": ", ".join(bonus), "habilidade": tr("HABILIDADE_" + hab.to_upper()) if hab != "" else "—"})
-		_lista.add_child(lc)
+		var cart := Ui.cartao("Destaque" if total > 0 and n >= total else ("" if n > 0 else "Apagado"))
+		_lista.add_child(cart)
+		var l := Ui.linha(12)
+		cart.add_child(l)
+		var esq := Ui.coluna(4)
+		esq.size_flags_stretch_ratio = 0.8
+		l.add_child(esq)
+		esq.add_child(Ui.rotulo(tr("CONJUNTO_" + c.to_upper()), "Destaque" if n > 0 else "Suave"))
+		esq.add_child(Ui.barra(n, total, "%d/%d" % [n, total], "BarraVerde" if n >= total else ""))
+		var dir := Ui.coluna(2)
+		l.add_child(dir)
+		dir.add_child(Ui.rotulo(tr("HABS_BONUS_2").format({"bonus": ", ".join(bonus)}), "Certo" if n >= 2 else "Suave"))
+		if hab != "":
+			dir.add_child(Ui.rotulo(tr("HABS_BONUS_COMPLETO").format({"habilidade": tr("HABILIDADE_" + hab.to_upper())}), "Certo" if n >= total else "Suave"))
 
 ## Efeito em texto, tirado dos dados (ciclo, derrubada, dano, bloqueio).
 func descricao(h: String) -> String:
-	var d: Dictionary = Balanceamento.carregar("impacto")["habilidades"][h]
+	var d: Dictionary = Balanceamento.ler("impacto")["habilidades"][h]
 	var vence := str(d["vence"])
 	var partes: Array[String] = [tr("HABS_FAMILIA").format({"vence": tr("HABILIDADE_" + vence.to_upper())}) if vence != "" else tr("HABS_SEM_CICLO")]
 	if int(d["derrubada_bonus_milesimos"]) > 0:
@@ -91,7 +98,7 @@ func descricao(h: String) -> String:
 
 ## Usa ou tira: usar troca a do mesmo grupo; sem espaço, sai a mais antiga.
 func alternar(h: String) -> void:
-	var defs: Dictionary = Balanceamento.carregar("impacto")["habilidades"]
+	var defs: Dictionary = Balanceamento.ler("impacto")["habilidades"]
 	var lista := _jog.habilidades_em_uso()
 	if lista.has(h):
 		lista.erase(h)

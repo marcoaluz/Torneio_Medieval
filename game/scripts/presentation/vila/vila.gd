@@ -27,20 +27,23 @@ var _toque_inicio := Vector2.INF  ## onde o dedo apertou (INF = sem dedo)
 var _arrastou := false
 var _arrasto_min := ARRASTO_MIN_PADRAO
 
-@onready var _topo: PanelContainer = $Interface/Topo
-@onready var _topo_nome: Label = $Interface/Topo/Linha/Identidade/Nome
-@onready var _topo_nivel: Label = $Interface/Topo/Linha/Identidade/Nivel
-@onready var _topo_xp: ProgressBar = $Interface/Topo/Linha/Identidade/Xp
-@onready var _topo_retrato: Button = $Interface/Topo/Linha/Retrato
-@onready var _topo_brasao: TextureRect = $Interface/Topo/Linha/Brasao
+@onready var _topo: HBoxContainer = $Interface/Topo
+@onready var _topo_nome: Label = $Interface/Topo/Ficha/Linha/Identidade/Nome
+@onready var _topo_nivel: Label = $Interface/Topo/Ficha/Linha/Identidade/Linha/Nivel
+@onready var _topo_xp: ProgressBar = $Interface/Topo/Ficha/Linha/Identidade/Linha/Xp
+@onready var _topo_retrato: Button = $Interface/Topo/Ficha/Linha/Retrato
+@onready var _topo_brasao: TextureRect = $Interface/Topo/Ficha/Linha/Brasao
+@onready var _justar: Button = $Interface/Justar
+@onready var _justar_titulo: Label = $Interface/Justar/Linha/Coluna/Titulo
+@onready var _justar_contra: Label = $Interface/Justar/Linha/Coluna/Contra
 @onready var _camera: Camera2D = $Camera
 @onready var _painel: PanelContainer = $Interface/Painel
-@onready var _titulo: Label = $Interface/Painel/Coluna/Titulo
-@onready var _nivel: Label = $Interface/Painel/Coluna/Nivel
-@onready var _estado: Label = $Interface/Painel/Coluna/Estado
+@onready var _cab: CabecalhoTela = $Interface/Painel/Coluna/Cabecalho
+@onready var _figura: TextureRect = $Interface/Painel/Coluna/Corpo/Nicho/Figura
+@onready var _nivel: Label = $Interface/Painel/Coluna/Corpo/Coluna/Nivel
+@onready var _estado: Label = $Interface/Painel/Coluna/Corpo/Coluna/Estado
 @onready var _melhorar: Button = $Interface/Painel/Coluna/Botoes/Melhorar
 @onready var _acao: Button = $Interface/Painel/Coluna/Botoes/Acao
-@onready var _fechar: Button = $Interface/Painel/Coluna/Botoes/Fechar
 @onready var _letreiro: Label = $Interface/Letreiro
 @onready var tela_treino: TelaTreino = $Interface/TelaTreino
 @onready var tela_perfil: TelaPerfil = $Interface/TelaPerfil
@@ -72,15 +75,15 @@ var _ficha_volta_dos_equipamentos := false
 @onready var tela_forja: TelaForja = $Interface/TelaForja
 @onready var tela_habilidades: TelaHabilidades = $Interface/TelaHabilidades
 @onready var tela_missoes: TelaMissoes = $Interface/TelaMissoes
-@onready var _botao_missoes: Button = $Interface/Topo/Linha/Missoes
+@onready var _botao_missoes: Button = $Interface/Topo/Botoes/Missoes
 @onready var cena_historia: CenaHistoria = $Interface/CenaHistoria
 @onready var tela_configuracoes: TelaConfiguracoes = $Interface/TelaConfiguracoes
 @onready var tela_liga: TelaLiga = $Interface/TelaLiga
 @onready var tela_loja: TelaLoja = $Interface/TelaLoja
 @onready var tela_social: TelaSocial = $Interface/TelaSocial
-@onready var _botao_social: Button = $Interface/Topo/Linha/Social
+@onready var _botao_social: Button = $Interface/Topo/Botoes/Social
 @onready var janela_oferta: JanelaOferta = $Interface/JanelaOferta
-@onready var _botao_baus: Button = $Interface/Topo/Linha/Baus
+@onready var _botao_baus: Button = $Interface/Topo/Botoes/Baus
 
 ## A vila é a cena principal do som: o que a cena anterior tocava para antes
 ## de os filhos (ambiente, chuva) pedirem o seu.
@@ -105,7 +108,8 @@ func _ready() -> void:
 	_painel.visible = false
 	_letreiro.text = ""
 	_melhorar.pressed.connect(func(): melhorar(aberto))
-	_fechar.pressed.connect(fechar_painel)
+	_cab.fechar.connect(fechar_painel)
+	_justar.pressed.connect(justar_agora)
 	tela_perfil.melhorar_pedido.connect(func(r): if r["ok"]: _registrar_melhoria("casa_senhorial", r))
 	tela_perfil.abrir_equipamentos.connect(func(): tela_perfil.fechar(); tela_equipamentos.abrir())
 	# Antes de justar: a ficha do adversário (e o duelo, se for campeão).
@@ -115,13 +119,11 @@ func _ready() -> void:
 	tela_perfil.pedir_revanche.connect(func(c): tela_perfil.fechar(); pedir_revanche(c))
 	tela_liga.pedir_justa.connect(func(): preparar_luta(_jog.preparar_pvp().get("rival", {}),
 		func(): return _jog.preparar_pvp().get("rival", {}), func(): (get_node("/root/Fluxo") as FluxoTelas).justar_pvp()))
-	_fechar.text = tr("PAINEL_FECHAR")
 	_acao.pressed.connect(func(): fechar_painel(); tela_torneios.abrir(); abrir_justa.emit())
 	_botao_baus.pressed.connect(func(): fechar_painel(); tela_baus.abrir())
 	_topo_retrato.pressed.connect(func(): fechar_painel(); tela_perfil.abrir(); retrato_tocado.emit())
-	_topo_nome.add_theme_font_size_override("font_size", 24)
 	_botao_social.pressed.connect(func(): fechar_painel(); tela_social.abrir())
-	($Interface/Topo/Linha/Config as Button).pressed.connect(func(): fechar_painel(); tela_configuracoes.abrir())
+	($Interface/Topo/Botoes/Config as Button).pressed.connect(func(): fechar_painel(); tela_configuracoes.abrir())
 	_botao_missoes.pressed.connect(func(): fechar_painel(); tela_missoes.abrir("login" if _jog.login_hoje()["pode"] else "diarias"))
 	tela_forja.abrir_equipamentos.connect(func(): tela_equipamentos.abrir())
 	tela_treino.abrir_habilidades.connect(func(): tela_treino.fechar(); tela_habilidades.abrir())
@@ -154,7 +156,7 @@ func _ready() -> void:
 ## vila aberta; o resto é refeito por atualizar().
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
-		_fechar.text = tr("PAINEL_FECHAR")
+		_fixos()
 		atualizar()
 
 ## Som das telas (GDD A vila > Som dos prédios): toda tela aberta por cima da
@@ -218,76 +220,65 @@ func _cores_vivas() -> void:
 			m.set_shader_parameter("forca_telhado", float(ambiente.configuracao()["paleta"].get("forca_telhado", 0.0)))
 		p.get_node("Sprite").material = m
 
-var _recursos := {}  ## ouro/gemas -> Label do número (com ícone ao lado)
-var _avisos := {}  ## botão do topo -> Label do aviso ("!") no canto
+var _recursos := {}  ## ouro/gemas -> Label do número (etiqueta com ícone)
+var _avisos := {}  ## botão do topo -> selo "!" no canto
 
-## Topo da vila (GDD A vila > Interface legível no celular): retrato, brasão,
-## nome, nível com a barra de XP, ouro e gemas, e os quatro botões de ícone
-## (72×72, com o aviso "!" no canto). Moldura da interface desenhada.
+## Topo da vila (GDD A vila > Interface legível no celular): à esquerda a ficha
+## (retrato, brasão, nome, nível com a barra de XP); à direita ouro e gemas e
+## os quatro botões de ícone, com o selo "!" no canto. O meio fica livre para
+## a casa senhorial aparecer.
 func _icones_do_topo() -> void:
-	var moldura := ArteUi.caixa("painel", Vector2(20, 4))
-	if moldura:
-		_topo.add_theme_stylebox_override("panel", moldura)
-	var linha := $Interface/Topo/Linha
-	var caixa := HBoxContainer.new()
-	caixa.name = "Recursos"
-	caixa.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	caixa.add_theme_constant_override("separation", 14)
-	linha.add_child(caixa)
-	linha.move_child(caixa, _botao_missoes.get_index())
-	for par in [["ouro", "icone_ouro", "VILA_OURO_DICA"], ["gemas", "icone_gema", "VILA_GEMAS_DICA"]]:
-		var unidade := HBoxContainer.new()
-		unidade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		unidade.add_theme_constant_override("separation", 4)
-		unidade.tooltip_text = tr(par[2])
-		caixa.add_child(unidade)
-		var ic := TextureRect.new()
-		ic.texture = ArteUi.textura(par[1])
-		ic.custom_minimum_size = Vector2(36, 36)
-		ic.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		ic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		ic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		unidade.add_child(ic)
-		var l := Label.new()
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		l.add_theme_color_override("font_color", Color(1, 0.88, 0.55))
-		l.add_theme_color_override("font_outline_color", Color(0.08, 0.05, 0.04))
-		l.add_theme_constant_override("outline_size", 4)
-		unidade.add_child(l)
-		_recursos[par[0]] = l
-	for b in [[_botao_missoes, "icone_missoes", "VILA_MISSOES"], [_botao_social, "icone_ordem", "VILA_SOCIAL"],
-			[_botao_baus, "icone_bau", "VILA_BAUS"], [$Interface/Topo/Linha/Config as Button, "icone_config", "VILA_CONFIG_DICA"]]:
+	var caixa: VBoxContainer = $Interface/Topo/Recursos
+	for par in [["ouro", "ouro", "VILA_OURO_DICA"], ["gemas", "gema", "VILA_GEMAS_DICA"]]:
+		var c := Ui.chip(par[1], "0")
+		c.name = str(par[0]).capitalize()
+		c.set_meta("dica", par[2])
+		c.size_flags_horizontal = Control.SIZE_SHRINK_END
+		caixa.add_child(c)
+		_recursos[par[0]] = c.find_child("Texto", true, false)
+	for b in [[_botao_missoes, "icone_missoes"], [_botao_social, "icone_ordem"], [_botao_baus, "icone_bau"],
+			[$Interface/Topo/Botoes/Config as Button, "icone_config"]]:
 		var bt: Button = b[0]
 		bt.icon = ArteUi.textura(b[1])
-		bt.expand_icon = true
-		bt.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		bt.add_theme_constant_override("icon_max_width", 40)
-		bt.add_theme_stylebox_override("normal", _botao_compacto(bt, "normal"))
-		bt.add_theme_stylebox_override("hover", _botao_compacto(bt, "hover"))
-		bt.add_theme_stylebox_override("pressed", _botao_compacto(bt, "pressed"))
-		bt.text = ""
-		bt.tooltip_text = tr(b[2]).format({"n": 0, "max": 0}) if b[2] != "VILA_BAUS" else tr("VILA_BAUS_DICA")
-		var aviso := Label.new()
-		aviso.name = "Aviso"
-		aviso.text = "!"
+		var aviso := Ui.marca_aviso()
 		aviso.visible = false
-		aviso.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		aviso.add_theme_color_override("font_color", Color(1, 0.85, 0.3))
-		aviso.add_theme_color_override("font_outline_color", Color(0.45, 0.08, 0.06))
-		aviso.add_theme_constant_override("outline_size", 6)
-		aviso.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-		aviso.position = Vector2(-22, 0)
 		bt.add_child(aviso)
 		_avisos[bt] = aviso
+	_fixos()
 
-## Botão do topo sem a margem larga do tema: o ícone de 40 px cabe nos 72 px.
-func _botao_compacto(bt: Button, estado: String) -> StyleBox:
-	var sb := bt.get_theme_stylebox(estado, "Button").duplicate()
-	for m in ["content_margin_left", "content_margin_right", "content_margin_top", "content_margin_bottom"]:
-		sb.set(m, 8.0)
-	return sb
+## Textos que não mudam com os dados (refeitos ao trocar o idioma).
+func _fixos() -> void:
+	for c in $Interface/Topo/Recursos.get_children():
+		(c as Control).tooltip_text = tr(str(c.get_meta("dica")))
+	_botao_missoes.tooltip_text = tr("VILA_MISSOES")
+	_botao_social.tooltip_text = tr("VILA_SOCIAL")
+	($Interface/Topo/Botoes/Config as Button).tooltip_text = tr("VILA_CONFIG_DICA")
+	_topo_retrato.tooltip_text = tr("VILA_RETRATO_DICA")
+	_justar_titulo.text = tr("VILA_JUSTAR")
+	_chave_justar = ""
+
+var _chave_justar := ""
+
+## Botão principal: a próxima disputa do circuito, com o nome do rival.
+func _atualizar_justar() -> void:
+	_justar.visible = _jog.predio_liberado("arena") and (paineis == null or not janela_oferta.visible)
+	if not _justar.visible:
+		return
+	var d := _jog.proxima_disputa()
+	var chave := str(d.get("rival", "-"))
+	if chave == _chave_justar:
+		return
+	_chave_justar = chave
+	_justar_contra.text = tr("RIVAL_" + chave.to_upper()) if not d.is_empty() else tr("VILA_JUSTAR_LIVRE")
+
+## Abre a chave do torneio certo já com a ficha do próximo adversário (Voltar
+## devolve a chave); com o circuito vencido, abre a lista de torneios.
+func justar_agora() -> void:
+	var d := _jog.proxima_disputa()
+	fechar_painel()
+	tela_torneios.abrir()
+	if not d.is_empty():
+		tela_torneios.mostrar_disputa(d["torneio"], d["indice"])
 
 ## Camera da vila: aproxima (zoom), começa no centro dos prédios e só deixa
 ## ver o que está dentro dos limites do mapa (vila.json > camera).
@@ -305,6 +296,7 @@ func _ajustar_camera(cfg: Dictionary) -> void:
 ## Atualiza prédios e topo a partir dos dados (e o painel aberto).
 func atualizar() -> void:
 	_atualizar_topo()
+	_atualizar_justar()
 	# Oferta nova (GDD: janela que fecha com um toque, sem bloquear).
 	if not janela_oferta.visible and (paineis == null or paineis.nenhum_aberto()):
 		var of := _jog.oferta_nova()
@@ -324,12 +316,16 @@ func atualizar() -> void:
 		var p: PredioVila = predios[nome]
 		p.bloqueado = not _jog.predio_liberado(nome)
 		p.nivel = maxi(_jog.predio_nivel(nome), 1)
+		p.pode_melhorar = not p.bloqueado and _jog.pode_melhorar(nome)["ok"]
 		if nome == "guilda":
 			p.aplicar_brasao(_jog.brasao_da_ordem())  # {} sem ordem: estandarte some
 		# Balão: o timer que termina primeiro; "!" se algum já terminou.
 		var ts := _jog.timers_do_predio(nome)
 		ts.sort_custom(func(a, b): return int(a["termina_em"]) < int(b["termina_em"]))
 		p.pronto = not ts.is_empty() and ServicoTempo.pronto(int(ts[0]["termina_em"]))
+		if p.bloqueado:
+			p.mostrar_cadeado(tr("VILA_ABRE_NIVEL").format({"nivel": int(Balanceamento.ler("vila")["predios"][nome]["libera_nivel"])}))
+			continue
 		p.mostrar_timer("" if ts.is_empty() or p.pronto else formatar_tempo(ServicoTempo.restante(int(ts[0]["termina_em"]))))
 	if aberto != "":
 		_preencher_painel(aberto)
@@ -351,10 +347,12 @@ func _atualizar_topo() -> void:
 	if nivel >= tabela.size():
 		_topo_xp.max_value = 1
 		_topo_xp.value = 1
+		(_topo_xp.get_node("Texto") as Label).text = tr("PERFIL_NIVEL_MAXIMO")
 	else:
 		var base := int(tabela[nivel - 1]) if nivel > 1 else 0
 		_topo_xp.max_value = maxi(int(tabela[nivel]) - base, 1)
 		_topo_xp.value = clampi(int(cav["xp"]) - base, 0, int(_topo_xp.max_value))
+		(_topo_xp.get_node("Texto") as Label).text = tr("VILA_XP").format({"xp": int(_topo_xp.value), "total": int(_topo_xp.max_value)})
 	_recursos["ouro"].text = str(_jog.ouro())
 	_recursos["gemas"].text = str(_jog.gemas())
 	var chave := JSON.stringify([_jog.visual_das_pecas(), _jog.casa(), cav.get("rosto", ""), cav.get("cabelo", ""), cav.get("corpo", "")], "", true)
@@ -363,22 +361,11 @@ func _atualizar_topo() -> void:
 		_retrato.vestir(_jog)
 		_topo_brasao.texture = GeradorBrasao.textura(AparenciaJogador.brasao(_jog), Vector2i(34, 44))
 
-## Retrato e barra de XP (estilo igual ao do perfil).
+## Retrato vivo dentro do botão do topo.
 func _montar_topo() -> void:
 	_retrato = RetratoCabeca.new()
-	_retrato.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_retrato.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 4)
 	_topo_retrato.add_child(_retrato)
-	_topo_retrato.tooltip_text = tr("VILA_RETRATO_DICA")
-	var fundo := StyleBoxFlat.new()
-	fundo.bg_color = Color(0.2, 0.15, 0.11)
-	fundo.set_border_width_all(2)
-	fundo.border_color = Color(0.7, 0.55, 0.3)
-	var cheio := StyleBoxFlat.new()
-	cheio.bg_color = Color(1, 0.88, 0.55).darkened(0.15)
-	_topo_xp.add_theme_stylebox_override("background", fundo)
-	_topo_xp.add_theme_stylebox_override("fill", cheio)
-	for estado in ["normal", "hover", "pressed", "focus"]:
-		_topo_retrato.add_theme_stylebox_override(estado, StyleBoxEmpty.new())
 
 func ficha() -> FichaAdversario:
 	if _ficha == null:
@@ -550,7 +537,8 @@ func _registrar_melhoria(nome: String, r: Dictionary) -> void:
 		m.registrar("predio_melhorado", {"predio": nome, "para_nivel": _jog.predio_nivel(nome) + 1, "ouro": r.get("ouro", 0)})
 
 func _preencher_painel(nome: String) -> void:
-	_titulo.text = tr("PREDIO_" + nome.to_upper())
+	_cab.titulo = tr("PREDIO_" + nome.to_upper())
+	_figura.texture = (predios[nome] as PredioVila).figura()
 	_nivel.text = tr("VILA_NIVEL").format({"nivel": _jog.predio_nivel(nome), "teto": _jog.teto_predio(nome)})
 	var t := _jog.timer_do_predio(nome, "melhoria")
 	var p := _jog.pode_melhorar(nome)

@@ -89,8 +89,8 @@ func _initialize() -> void:
 	await process_frame
 	tela.abrir()
 	await process_frame
-	var botao := tela.get_node_or_null("Coluna/AnuncioBau") as Button
-	_checa("botao do bau gratis por anuncio", botao != null and botao.visible and botao.text.begins_with("▶"))
+	var botao := tela.get_node_or_null("Coluna/Botoes/AnuncioBau") as Button
+	_checa("botao do bau gratis por anuncio", botao != null and botao.visible and botao.text.begins_with(tr("ANUNCIO_VIDEO")))
 	tela.queue_free()
 	ServicoTempo.deslocamento = 0
 

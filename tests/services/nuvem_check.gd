@@ -43,6 +43,13 @@ func _initialize() -> void:
 	var uid: String = nuvem.sessao["usuario"]
 	_checa("envia o save da conta", env["ok"] and _saves.has(uid) and _saves[uid]["dados"]["cavaleiro"]["nome"] == "Isolda")
 	_checa("revisao guardada (1)", int(nuvem.sessao["revisao"]) == 1)
+	var url_atual := str(nuvem._cfg["url"])
+	_checa("sessao guarda o projeto e volta igual no mesmo", nuvem.sessao["projeto"] == url_atual
+		and ServicoNuvem.sessao_do_projeto(nuvem.sessao, url_atual) == nuvem.sessao)
+	_checa("projeto trocado: a sessao antiga e descartada e o save local sobe",
+		ServicoNuvem.sessao_do_projeto(nuvem.sessao, "https://outro.supabase.co") == {"pendente": true}
+		and ServicoNuvem.sessao_do_projeto({"access_token": "x", "revisao": 9}, url_atual) == {"pendente": true}
+		and ServicoNuvem.sessao_do_projeto({}, url_atual) == {})
 	_checa("chave publica e token nos cabecalhos", _chamadas.has("POST /rest/v1/save_jogador"))
 
 	_chamadas.clear()

@@ -1,8 +1,8 @@
 {
  "botao": {
   "tamanho": [
-   104,
-   34
+   48,
+   44
   ],
   "borda": 12
  },
@@ -15,15 +15,15 @@
  },
  "campo": {
   "tamanho": [
-   116,
-   29
+   32,
+   40
   ],
   "borda": 8
  },
  "aba": {
   "tamanho": [
-   76,
-   36
+   40,
+   40
   ],
   "borda": 10
  },
@@ -64,15 +64,15 @@
  },
  "icone_ouro": {
   "tamanho": [
-   24,
-   24
+   26,
+   26
   ],
   "borda": 0
  },
  "icone_gema": {
   "tamanho": [
-   22,
-   22
+   26,
+   26
   ],
   "borda": 0
  },
@@ -85,36 +85,36 @@
  },
  "icone_bau": {
   "tamanho": [
-   24,
-   22
+   28,
+   26
   ],
   "borda": 0
  },
  "icone_config": {
   "tamanho": [
-   26,
+   28,
    26
   ],
   "borda": 0
  },
  "icone_missoes": {
   "tamanho": [
-   22,
-   22
+   28,
+   26
   ],
   "borda": 0
  },
  "icone_ordem": {
   "tamanho": [
-   30,
-   30
+   28,
+   26
   ],
   "borda": 0
  },
  "icone_fragmentos": {
   "tamanho": [
-   28,
-   28
+   26,
+   26
   ],
   "borda": 0
  },
@@ -127,19 +127,404 @@
  },
  "icone_aco": {
   "tamanho": [
-   24,
-   24
+   26,
+   26
   ],
   "borda": 0
  },
  "icone_sucata": {
   "tamanho": [
    28,
-   19
+   26
   ],
   "borda": 0
  },
  "icone_chave": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "botao_verde": {
+  "tamanho": [
+   48,
+   44
+  ],
+  "borda": 12
+ },
+ "botao_ouro": {
+  "tamanho": [
+   48,
+   44
+  ],
+  "borda": 12
+ },
+ "botao_vermelho": {
+  "tamanho": [
+   48,
+   44
+  ],
+  "borda": 12
+ },
+ "cartao": {
+  "tamanho": [
+   40,
+   40
+  ],
+  "borda": 10
+ },
+ "cartao_destaque": {
+  "tamanho": [
+   40,
+   40
+  ],
+  "borda": 10
+ },
+ "cartao_pronto": {
+  "tamanho": [
+   40,
+   40
+  ],
+  "borda": 10
+ },
+ "cartao_apagado": {
+  "tamanho": [
+   40,
+   40
+  ],
+  "borda": 10
+ },
+ "chip": {
+  "tamanho": [
+   28,
+   28
+  ],
+  "borda": 10
+ },
+ "selo": {
+  "tamanho": [
+   28,
+   28
+  ],
+  "borda": 8
+ },
+ "quadro_vazio": {
+  "tamanho": [
+   48,
+   48
+  ],
+  "borda": 10
+ },
+ "quadro_comum": {
+  "tamanho": [
+   48,
+   48
+  ],
+  "borda": 10
+ },
+ "quadro_incomum": {
+  "tamanho": [
+   48,
+   48
+  ],
+  "borda": 10
+ },
+ "quadro_raro": {
+  "tamanho": [
+   48,
+   48
+  ],
+  "borda": 10
+ },
+ "quadro_epico": {
+  "tamanho": [
+   48,
+   48
+  ],
+  "borda": 10
+ },
+ "quadro_lendario": {
+  "tamanho": [
+   48,
+   48
+  ],
+  "borda": 10
+ },
+ "trilho": {
+  "tamanho": [
+   24,
+   18
+  ],
+  "borda": 6
+ },
+ "cheio_ouro": {
+  "tamanho": [
+   24,
+   18
+  ],
+  "borda": 6
+ },
+ "cheio_verde": {
+  "tamanho": [
+   24,
+   18
+  ],
+  "borda": 6
+ },
+ "cheio_azul": {
+  "tamanho": [
+   24,
+   18
+  ],
+  "borda": 6
+ },
+ "cheio_vermelho": {
+  "tamanho": [
+   24,
+   18
+  ],
+  "borda": 6
+ },
+ "faixa": {
+  "tamanho": [
+   120,
+   44
+  ],
+  "borda": 32
+ },
+ "icone_estrela": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_estrela_vazia": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_fechar": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_cadeado": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_xp": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_relogio": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_lancas": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_raio": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_certo": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_couro": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_tecido_nobre": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_ornamento": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_projeto": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_taca": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_coroa": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_bolsa": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_alvo": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_coracao": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_forca": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_equilibrio": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_velocidade": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_folego": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_temperamento": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_martelo": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_mais": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_seta": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "icone_seta_esq": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "chave_ligada": {
+  "tamanho": [
+   64,
+   36
+  ],
+  "borda": 0
+ },
+ "chave_desligada": {
+  "tamanho": [
+   64,
+   36
+  ],
+  "borda": 0
+ },
+ "puxador": {
+  "tamanho": [
+   30,
+   34
+  ],
+  "borda": 0
+ },
+ "icone_escudo": {
+  "tamanho": [
+   26,
+   26
+  ],
+  "borda": 0
+ },
+ "bigorna": {
+  "tamanho": [
+   84,
+   46
+  ],
+  "borda": 0
+ },
+ "martelo": {
+  "tamanho": [
+   30,
+   44
+  ],
+  "borda": 0
+ },
+ "icone_melhorar": {
   "tamanho": [
    26,
    26

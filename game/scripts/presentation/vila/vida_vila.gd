@@ -52,36 +52,36 @@ func _montar() -> void:
 	# Campo de treino
 	var ct: Vector2 = p.call("campo_treino")
 	estafermo = Estafermo.new()
-	estafermo.position = ct + Vector2(0, 88)
+	estafermo.position = ct + Vector2(4, 34)
 	add_child(estafermo)
 	cavaleiro_treino = CAVALEIRO.instantiate()
 	cavaleiro_treino.scale = Vector2(0.38, 0.38)
-	cavaleiro_treino.position = ct + Vector2(-60, 96)
+	cavaleiro_treino.position = ct + Vector2(-44, 32)
 	add_child(cavaleiro_treino)
-	cavaleiro_a_pe = _figura(ct + Vector2(-40, 96), {})
-	mestre_armas = _figura(ct + Vector2(55, 88), {"principal": "verde_floresta", "secundaria": "preto_carvao"}, true)
+	cavaleiro_a_pe = _figura(ct + Vector2(-26, 36), {})
+	mestre_armas = _figura(ct + Vector2(48, 28), {"principal": "verde_floresta", "secundaria": "preto_carvao", "pele": "morena", "cabelo": "grisalho"}, {"peitoral": "couro_batido"})
 	# Estábulo
 	var es: Vector2 = p.call("estabulo")
 	cavalo = CamadasPersonagem.new()
 	cavalo.tamanho = "justa"
 	cavalo.scale = Vector2(0.4, 0.4)
-	cavalo.position = es + Vector2(10, 92)
+	cavalo.position = es + Vector2(84, 92)
 	add_child(cavalo)
 	feno = Feno.new()
-	feno.position = es + Vector2(42, 92)
+	feno.position = es + Vector2(118, 92)
 	add_child(feno)
-	cavalarico = _figura(es + Vector2(-26, 92), {"principal": "preto_carvao", "secundaria": "ouro_velho"}, true)
+	cavalarico = _figura(es + Vector2(112, 92), {"principal": "ouro_velho", "secundaria": "ouro_velho", "pele": "clara", "cabelo": "ruivo"}, {"peitoral": "cota_simples"})
 	# Armeiro e ferreiro
-	armeiro = _figura(p.call("armeiro") + Vector2(-30, 84), {"principal": "azul_real", "secundaria": "prata"}, true)
-	ferreira = _figura(p.call("ferreiro") + Vector2(-26, 82), {"principal": "vermelho_sangue", "secundaria": "preto_carvao"}, true)
+	armeiro = _figura(p.call("armeiro") + Vector2(-74, 78), {"principal": "azul_real", "secundaria": "prata", "pele": "escura", "cabelo": "preto"}, {"peitoral": "brigantina"})
+	ferreira = _figura(p.call("ferreiro") + Vector2(-72, 76), {"principal": "vermelho_sangue", "secundaria": "preto_carvao", "pele": "media", "cabelo": "castanho"}, {"peitoral": "couro_batido", "corpo": "feminino", "cabelo": "2"})
 	var bigorna := Bigorna.new()
-	bigorna.position = p.call("armeiro") + Vector2(-8, 84)
+	bigorna.position = p.call("armeiro") + Vector2(-54, 78)
 	add_child(bigorna)
 	var forja := Bigorna.new()
-	forja.position = p.call("ferreiro") + Vector2(-4, 82)
+	forja.position = p.call("ferreiro") + Vector2(-52, 76)
 	add_child(forja)
 	# Arena e casa senhorial
-	arauto = _figura(p.call("arena") + Vector2(-70, 96), {"principal": "ouro_velho", "secundaria": "vermelho_sangue"}, true)
+	arauto = _figura(p.call("arena") + Vector2(-104, 84), {"principal": "ouro_velho", "secundaria": "vermelho_sangue", "pele": "clara", "cabelo": "loiro"}, {"peitoral": "guarda_real"})
 	var cs: Vector2 = p.call("casa_senhorial")
 	var mastro := Mastro.new()
 	mastro.position = cs + Vector2(64, -20)
@@ -103,16 +103,19 @@ func _montar() -> void:
 		t.position = vila.predios[nome].position + Vector2(vila.predios[nome].tamanho.x * 0.5 + 8, 36)
 		add_child(t)
 
-## Figura a pé (camadas da vila); NPC sem elmo nem escudo.
-func _figura(pos: Vector2, casa: Dictionary, npc := false) -> CamadasPersonagem:
+## Figura a pé (camadas da vila); com `roupa`, é um aldeão: sem elmo nem escudo
+## e cada um com a sua roupa, pele e cabelo.
+func _figura(pos: Vector2, casa: Dictionary, roupa := {}) -> CamadasPersonagem:
 	var f := CamadasPersonagem.new()
 	f.tamanho = "vila"
 	f.position = pos
 	f.scale = Vector2(0.75, 0.75)
 	add_child(f)
-	if npc:
+	if not roupa.is_empty():
 		f.definir_casa(casa)
-		f.vestir({"elmo": "nenhum", "escudo": "nenhum"})
+		var pecas := {"elmo": "nenhum", "escudo": "nenhum"}
+		pecas.merge(roupa)
+		f.vestir(pecas)
 	return f
 
 ## Recalcula quem aparece e o que faz, pelos dados do jogador.
@@ -185,7 +188,7 @@ func _process(delta: float) -> void:
 		var ida := fase < 0.5
 		var k := fase * 2.0 if ida else (1.0 - fase) * 2.0
 		var ct: Vector2 = vila.predios["campo_treino"].position
-		cavaleiro_treino.position = ct + Vector2(lerpf(-70, 70, k), 96)
+		cavaleiro_treino.position = ct + Vector2(lerpf(-56, 60, k), 36)
 		cavaleiro_treino.direcao = 1 if ida else -1
 		if absf(k - 0.5) < 0.03:
 			estafermo.girar()

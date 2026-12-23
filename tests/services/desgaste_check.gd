@@ -85,7 +85,7 @@ func _initialize() -> void:
 	await process_frame
 	tela.abrir_espaco("peitoral")
 	tela.selecionar(peitoral_id)
-	_checa("tela mostra o dano e o conserto", tela._detalhes.text.contains("Rachada") and tela._consertar.text.begins_with("Consertar ("))
+	_checa("tela mostra o dano e o conserto", tela.texto_detalhes().contains("Durabilidade") and tela._consertar.visible and tela._consertar.text.begins_with("Consertar: "))
 	tela._consertar.pressed.emit()
 	_checa("tela manda consertar", not jog.item_em_conserto(peitoral_id).is_empty() and tela._consertar.text.begins_with("No armeiro"))
 

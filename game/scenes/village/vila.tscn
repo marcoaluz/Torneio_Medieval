@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://game/scripts/presentation/vila/vila.gd" id="1"]
 [ext_resource type="Script" path="res://game/scripts/presentation/provisorio/chao_vila_provisorio.gd" id="2"]
@@ -18,6 +18,8 @@
 [ext_resource type="PackedScene" path="res://game/scenes/ui/janela_oferta.tscn" id="17"]
 [ext_resource type="PackedScene" path="res://game/scenes/ui/tela_social.tscn" id="18"]
 [ext_resource type="PackedScene" path="res://game/scenes/village/tela_perfil.tscn" id="19"]
+[ext_resource type="Texture2D" path="res://game/art/ui/icone_lancas.png" id="20"]
+[ext_resource type="Script" path="res://game/scripts/presentation/ui/cabecalho_tela.gd" id="21"]
 
 [node name="Vila" type="Node2D"]
 script = ExtResource("1")
@@ -45,104 +47,207 @@ limit_bottom = 540
 
 [node name="Interface" type="CanvasLayer" parent="."]
 
-[node name="Topo" type="PanelContainer" parent="Interface"]
+[node name="Justar" type="Button" parent="Interface"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -246.0
+offset_top = -92.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+theme = ExtResource("3")
+theme_type_variation = &"BotaoVerde"
+
+[node name="Linha" type="HBoxContainer" parent="Interface/Justar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 2.0
+offset_right = -10.0
+offset_bottom = -8.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icone" type="TextureRect" parent="Interface/Justar/Linha"]
+texture_filter = 1
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("20")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Coluna" type="VBoxContainer" parent="Interface/Justar/Linha"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = -6
+alignment = 1
+
+[node name="Titulo" type="Label" parent="Interface/Justar/Linha/Coluna"]
+layout_mode = 2
+theme_type_variation = &"Titulo"
+
+[node name="Contra" type="Label" parent="Interface/Justar/Linha/Coluna"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0.12, 0.2, 0.06, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Topo" type="HBoxContainer" parent="Interface"]
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 6.0
-offset_top = 4.0
-offset_right = -6.0
-offset_bottom = 40.0
+offset_left = 8.0
+offset_top = 6.0
+offset_right = -8.0
+offset_bottom = 88.0
 grow_horizontal = 2
 mouse_filter = 2
 theme = ExtResource("3")
+theme_override_constants/separation = 8
 
-[node name="Linha" type="HBoxContainer" parent="Interface/Topo"]
+[node name="Ficha" type="PanelContainer" parent="Interface/Topo"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"Cartao"
+
+[node name="Linha" type="HBoxContainer" parent="Interface/Topo/Ficha"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 8
 
-[node name="Retrato" type="Button" parent="Interface/Topo/Linha"]
-custom_minimum_size = Vector2(76, 76)
+[node name="Retrato" type="Button" parent="Interface/Topo/Ficha/Linha"]
+custom_minimum_size = Vector2(68, 68)
 layout_mode = 2
 focus_mode = 0
-flat = true
+theme_type_variation = &"BotaoIcone"
 
-[node name="Brasao" type="TextureRect" parent="Interface/Topo/Linha"]
-custom_minimum_size = Vector2(44, 56)
+[node name="Brasao" type="TextureRect" parent="Interface/Topo/Ficha/Linha"]
+texture_filter = 1
+custom_minimum_size = Vector2(36, 46)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
-texture_filter = 1
 
-[node name="Identidade" type="VBoxContainer" parent="Interface/Topo/Linha"]
-custom_minimum_size = Vector2(150, 0)
+[node name="Identidade" type="VBoxContainer" parent="Interface/Topo/Ficha/Linha"]
+custom_minimum_size = Vector2(196, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Nome" type="Label" parent="Interface/Topo/Ficha/Linha/Identidade"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"Destaque"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="Linha" type="HBoxContainer" parent="Interface/Topo/Ficha/Linha/Identidade"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Nivel" type="Label" parent="Interface/Topo/Ficha/Linha/Identidade/Linha"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Xp" type="ProgressBar" parent="Interface/Topo/Ficha/Linha/Identidade/Linha"]
+custom_minimum_size = Vector2(80, 26)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
 mouse_filter = 2
-theme_override_constants/separation = 2
-
-[node name="Nome" type="Label" parent="Interface/Topo/Linha/Identidade"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.04, 1)
-theme_override_constants/outline_size = 4
-text_overrun_behavior = 3
-
-[node name="Nivel" type="Label" parent="Interface/Topo/Linha/Identidade"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.04, 1)
-theme_override_constants/outline_size = 4
-
-[node name="Xp" type="ProgressBar" parent="Interface/Topo/Linha/Identidade"]
-custom_minimum_size = Vector2(0, 14)
-layout_mode = 2
-mouse_filter = 2
+theme_type_variation = &"BarraAzul"
 show_percentage = false
 
-[node name="Ouro" type="Label" parent="Interface/Topo/Linha"]
-visible = false
-layout_mode = 2
+[node name="Texto" type="Label" parent="Interface/Topo/Ficha/Linha/Identidade/Linha/Xp"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -4.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0.086, 0.047, 0.043, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
 
-[node name="Missoes" type="Button" parent="Interface/Topo/Linha"]
-custom_minimum_size = Vector2(72, 72)
+[node name="Livre" type="Control" parent="Interface/Topo"]
 layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
+size_flags_horizontal = 3
+mouse_filter = 2
 
-[node name="Social" type="Button" parent="Interface/Topo/Linha"]
-custom_minimum_size = Vector2(72, 72)
+[node name="Recursos" type="VBoxContainer" parent="Interface/Topo"]
 layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 2
 
-[node name="Config" type="Button" parent="Interface/Topo/Linha"]
-custom_minimum_size = Vector2(72, 72)
+[node name="Botoes" type="HBoxContainer" parent="Interface/Topo"]
 layout_mode = 2
-size_flags_vertical = 4
-focus_mode = 0
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
 
-[node name="Baus" type="Button" parent="Interface/Topo/Linha"]
-custom_minimum_size = Vector2(72, 72)
+[node name="Missoes" type="Button" parent="Interface/Topo/Botoes"]
+custom_minimum_size = Vector2(70, 70)
 layout_mode = 2
-size_flags_vertical = 4
 focus_mode = 0
+theme_type_variation = &"BotaoIcone"
+icon_alignment = 1
+expand_icon = true
+
+[node name="Baus" type="Button" parent="Interface/Topo/Botoes"]
+custom_minimum_size = Vector2(70, 70)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"BotaoIcone"
+icon_alignment = 1
+expand_icon = true
+
+[node name="Social" type="Button" parent="Interface/Topo/Botoes"]
+custom_minimum_size = Vector2(70, 70)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"BotaoIcone"
+icon_alignment = 1
+expand_icon = true
+
+[node name="Config" type="Button" parent="Interface/Topo/Botoes"]
+custom_minimum_size = Vector2(70, 70)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"BotaoIcone"
+icon_alignment = 1
+expand_icon = true
 
 [node name="Letreiro" type="Label" parent="Interface"]
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 108.0
-offset_bottom = 142.0
+offset_top = 100.0
+offset_bottom = 136.0
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.6, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.06, 0.05, 1)
-theme_override_constants/outline_size = 5
-theme_override_font_sizes/font_size = 22
+theme = ExtResource("3")
+theme_type_variation = &"Destaque"
+theme_override_colors/font_outline_color = Color(0.086, 0.047, 0.043, 1)
+theme_override_constants/outline_size = 10
 horizontal_alignment = 1
 
 [node name="Painel" type="PanelContainer" parent="Interface"]
@@ -151,45 +256,76 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -210.0
-offset_top = -110.0
-offset_right = 210.0
-offset_bottom = 110.0
+offset_left = -320.0
+offset_top = -170.0
+offset_right = 320.0
+offset_bottom = 170.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("3")
+theme_type_variation = &"PainelTela"
 
 [node name="Coluna" type="VBoxContainer" parent="Interface/Painel"]
 layout_mode = 2
+theme_override_constants/separation = 10
 
-[node name="Titulo" type="Label" parent="Interface/Painel/Coluna"]
+[node name="Cabecalho" type="HBoxContainer" parent="Interface/Painel/Coluna"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
-theme_override_font_sizes/font_size = 28
+script = ExtResource("21")
 
-[node name="Nivel" type="Label" parent="Interface/Painel/Coluna"]
+[node name="Corpo" type="HBoxContainer" parent="Interface/Painel/Coluna"]
 layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 14
 
-[node name="Estado" type="Label" parent="Interface/Painel/Coluna"]
-custom_minimum_size = Vector2(0, 60)
+[node name="Nicho" type="Panel" parent="Interface/Painel/Coluna/Corpo"]
+custom_minimum_size = Vector2(230, 170)
+layout_mode = 2
+theme_type_variation = &"Nicho"
+
+[node name="Figura" type="TextureRect" parent="Interface/Painel/Coluna/Corpo/Nicho"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = -4.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Coluna" type="VBoxContainer" parent="Interface/Painel/Coluna/Corpo"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="Nivel" type="Label" parent="Interface/Painel/Coluna/Corpo/Coluna"]
+layout_mode = 2
+theme_type_variation = &"Destaque"
+
+[node name="Estado" type="Label" parent="Interface/Painel/Coluna/Corpo/Coluna"]
 layout_mode = 2
 autowrap_mode = 3
 
 [node name="Botoes" type="HBoxContainer" parent="Interface/Painel/Coluna"]
 layout_mode = 2
+theme_override_constants/separation = 10
 
 [node name="Melhorar" type="Button" parent="Interface/Painel/Coluna/Botoes"]
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
 
 [node name="Acao" type="Button" parent="Interface/Painel/Coluna/Botoes"]
+custom_minimum_size = Vector2(180, 64)
 layout_mode = 2
 focus_mode = 0
-
-[node name="Fechar" type="Button" parent="Interface/Painel/Coluna/Botoes"]
-layout_mode = 2
-focus_mode = 0
+theme_type_variation = &"BotaoVerde"
+icon = ExtResource("20")
 
 [node name="TelaPerfil" parent="Interface" instance=ExtResource("19")]
 visible = false

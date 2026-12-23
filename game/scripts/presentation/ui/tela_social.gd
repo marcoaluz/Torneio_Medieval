@@ -15,7 +15,7 @@ extends PanelContainer
 const CENA_BRASAO := preload("res://game/scenes/ui/editor_brasao.tscn")
 const ABAS := ["ordem", "chat", "amigos", "perfil"]
 const SUBABAS := ["membros", "ajuda", "doacoes", "torneio", "loja", "gerir"]
-const COR_DESTAQUE := Color(1, 0.88, 0.55)
+const COR_DESTAQUE := Ui.OURO
 const MENSAGENS_NA_TELA := 12
 
 var aba := "ordem"
@@ -31,7 +31,7 @@ var _entrada_dono := ""
 var _editor: Control
 var _relogio := 0.0
 
-@onready var _titulo: Label = $Coluna/Titulo
+@onready var _cab: CabecalhoTela = $Coluna/Cabecalho
 @onready var _info: Label = $Coluna/Info
 @onready var _abas: HBoxContainer = $Coluna/Abas
 @onready var _subabas: HBoxContainer = $Coluna/SubAbas
@@ -40,12 +40,11 @@ var _relogio := 0.0
 @onready var _entrada: HBoxContainer = $Coluna/Entrada
 @onready var _campo: LineEdit = $Coluna/Entrada/Campo
 @onready var _acao: Button = $Coluna/Entrada/Acao
-@onready var _fechar: Button = $Coluna/Fechar
 
 func _ready() -> void:
 	_jog = get_node("/root/Jogador")
 	visible = false
-	_fechar.pressed.connect(fechar)
+	_cab.fechar.connect(fechar)
 	_acao.pressed.connect(_enviar_entrada)
 	_campo.text_submitted.connect(func(_t): _enviar_entrada())
 	_jog.mudou.connect(func(_s): if visible and _editor == null: montar())
@@ -79,32 +78,18 @@ func _process(delta: float) -> void:
 # ------------------------------------------------------------------ estrutura
 
 func montar() -> void:
-	_titulo.text = tr("SOCIAL_TITULO")
-	_fechar.text = tr("PAINEL_FECHAR")
-	for c in _abas.get_children():
-		c.queue_free()
-	for a: String in ABAS:
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.toggle_mode = true
-		b.button_pressed = a == aba
-		b.text = tr("SOCIAL_ABA_" + a.to_upper())
-		b.pressed.connect(func(): aba = a; _confirmar = ""; _denunciando = {}; _mensagem.text = ""; montar())
-		_abas.add_child(b)
-	for c in _subabas.get_children():
-		c.queue_free()
-	_subabas.visible = aba == "ordem" and _jog.tem_ordem()
-	if _subabas.visible:
-		for s: String in SUBABAS:
-			var b := Button.new()
-			b.focus_mode = Control.FOCUS_NONE
-			b.toggle_mode = true
-			b.button_pressed = s == sub
-			b.text = tr("ORDEM_SUB_" + s.to_upper())
-			b.pressed.connect(func(): sub = s; _confirmar = ""; montar())
-			_subabas.add_child(b)
-	for c in _lista.get_children():
-		c.queue_free()
+	_cab.titulo = tr("SOCIAL_TITULO")
+	_mensagem.visible = _mensagem.text != ""
+	Ui.abas(_abas, ABAS.map(func(a): return [a, tr("SOCIAL_ABA_" + str(a).to_upper())]), aba,
+		func(a): aba = a; _confirmar = ""; _denunciando = {}; _mensagem.text = ""; montar())
+	_subabas.visible = aba == "chat" or (aba == "ordem" and _jog.tem_ordem())
+	if aba == "ordem" and _jog.tem_ordem():
+		_sub_botoes(SUBABAS, sub, "ORDEM_SUB_", func(s): sub = s; _confirmar = ""; montar())
+	elif aba == "chat":
+		_sub_botoes(["ordem", "global"], canal, "CHAT_CANAL_", func(c): canal = c; _denunciando = {}; montar())
+	else:
+		Ui.limpar(_subabas)
+	Ui.limpar(_lista)
 	_sem_entrada()
 	_info.text = _texto_info()
 	match aba:
@@ -113,12 +98,20 @@ func montar() -> void:
 		"amigos": _montar_amigos()
 		"perfil": _montar_perfil()
 
+## Segunda fila de escolhas (subabas da ordem, canal do chat): botões, o escolhido dourado.
+func _sub_botoes(lista: Array, atual: String, prefixo: String, escolher: Callable) -> void:
+	Ui.limpar(_subabas)
+	for s: String in lista:
+		var b := Ui.botao(tr(prefixo + s.to_upper()), "BotaoOuro" if s == atual else "", "", escolher.bind(s))
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_subabas.add_child(b)
+
 func _texto_info() -> String:
 	if not _jog.tem_ordem():
-		return tr("ORDEM_SEM_ORDEM")
+		return tr("ORDEM_SEM_ORDEM") + "  " + tr("SOCIAL_SIMULADO")
 	var o := _jog.ordem()
 	return tr("ORDEM_CABECALHO").format({"nome": o["nome"], "cargo": tr("CARGO_" + str(o["cargo"]).to_upper()),
-		"membros": (o["membros"] as Array).size(), "max": int(_jog.cfg_ordem()["membros_max"])}) 		+ "  ·  " + tr("ORDEM_MOEDA").format({"moeda": _jog.moeda_ordem()})
+		"membros": (o["membros"] as Array).size(), "max": int(_jog.cfg_ordem()["membros_max"])}) 		+ "  ·  " + tr("ORDEM_MOEDA").format({"moeda": _jog.moeda_ordem()}) + "  " + tr("SOCIAL_SIMULADO")
 
 # ------------------------------------------------------------------- ordem
 
@@ -136,7 +129,6 @@ func _montar_ordem() -> void:
 
 func _montar_sem_ordem() -> void:
 	var cfg := _jog.cfg_ordem()
-	_rotulo(tr("SOCIAL_SIMULADO"))
 	var nivel := int(cfg["nivel_minimo"])
 	if int(_jog.cavaleiro()["nivel"]) < nivel:
 		_rotulo(tr("ORDEM_NIVEL_MINIMO").format({"nivel": nivel}), true)
@@ -152,7 +144,7 @@ func _montar_sem_ordem() -> void:
 	_rotulo(tr("ORDEM_ENTRAR_TITULO"), true)
 	for o: Dictionary in _jog.ordens_para_entrar():
 		var l := _linha()
-		l.add_child(_marca(o["brasao"]))
+		l.add_child(_marca(o["brasao"], Vector2i(36, 46)))
 		var t := _texto(tr("ORDEM_LINHA").format({"nome": o["nome"], "membros": o["membros"], "max": int(cfg["membros_max"]), "poder": o["poder"]}))
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.add_child(t)
@@ -161,12 +153,11 @@ func _montar_sem_ordem() -> void:
 			if r["ok"]:
 				sub = "membros"
 			else:
-				_erro(r))
+				_erro(r), "BotaoVerde")
 		b.disabled = int(_jog.cavaleiro()["nivel"]) < nivel
 
 func _sub_membros() -> void:
 	var o := _jog.ordem()
-	_rotulo(tr("SOCIAL_SIMULADO"))
 	var meu: String = o["cargo"]
 	var ordem_cargos := {"lider": 0, "oficial": 1, "membro": 2}
 	var membros: Array = o["membros"]
@@ -196,7 +187,6 @@ func _sub_membros() -> void:
 
 func _sub_ajuda() -> void:
 	var cfg: Dictionary = _jog.cfg_ordem()["ajuda"]
-	_rotulo(tr("SOCIAL_SIMULADO"))
 	_rotulo(tr("ORDEM_AJUDA_MEUS"), true)
 	var meus := _jog.timers_para_pedir_ajuda()
 	if meus.is_empty():
@@ -232,7 +222,6 @@ func _sub_ajuda() -> void:
 
 func _sub_doacoes() -> void:
 	var cfg: Dictionary = _jog.cfg_ordem()["doacao"]
-	_rotulo(tr("SOCIAL_SIMULADO"))
 	_rotulo(tr("ORDEM_DOACAO_RESTANTE").format({"n": _jog.doacao_restante_hoje(), "max": int(cfg["limite_dia_unidades"])}), true)
 	for p: Dictionary in _jog.pedidos_de_doacao():
 		var l := _linha()
@@ -250,7 +239,6 @@ func _sub_doacoes() -> void:
 
 func _sub_torneio() -> void:
 	var t := _jog.torneio_semana()
-	_rotulo(tr("SOCIAL_SIMULADO"))
 	_rotulo(tr("ORDEM_TORNEIO_TITULO"), true)
 	if not (t["pendente"] as Dictionary).is_empty():
 		var p: Dictionary = t["pendente"]
@@ -298,9 +286,8 @@ func _sub_loja() -> void:
 
 func _sub_gerir() -> void:
 	var o := _jog.ordem()
-	_rotulo(tr("SOCIAL_SIMULADO"))
 	var l := _linha()
-	l.add_child(_marca(o["brasao"]))
+	l.add_child(_marca(o["brasao"], Vector2i(48, 62)))
 	var b_ed := _botao_em(l, tr("ORDEM_EDITAR_BRASAO"), _abrir_editor_brasao)
 	b_ed.disabled = not _jog.pode_na_ordem("editar_brasao")
 	if _jog.pode_na_ordem("editar_nome"):
@@ -352,7 +339,7 @@ func _abrir_editor_brasao() -> void:
 	env.set_anchors_preset(Control.PRESET_FULL_RECT)
 	env.mouse_filter = Control.MOUSE_FILTER_STOP
 	var fundo := ColorRect.new()
-	fundo.color = Color(0.07, 0.06, 0.05, 1)
+	fundo.color = Color("241813")
 	fundo.set_anchors_preset(Control.PRESET_FULL_RECT)
 	fundo.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	env.add_child(fundo)
@@ -364,10 +351,10 @@ func _abrir_editor_brasao() -> void:
 	cancelar.focus_mode = Control.FOCUS_NONE
 	cancelar.text = tr("ORDEM_CANCELAR")
 	cancelar.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	cancelar.offset_left = -130
-	cancelar.offset_top = -44
+	cancelar.offset_left = -200
+	cancelar.offset_top = -80
 	cancelar.offset_right = -16
-	cancelar.offset_bottom = -12
+	cancelar.offset_bottom = -14
 	env.add_child(cancelar)
 	ed.brasao_definido.connect(func(b: Dictionary):
 		var r := _jog.editar_brasao_ordem(b)
@@ -388,16 +375,6 @@ func _fechar_editor() -> void:
 # -------------------------------------------------------------------- chat
 
 func _montar_chat() -> void:
-	var linha := _linha()
-	for c: String in ["ordem", "global"]:
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.toggle_mode = true
-		b.button_pressed = c == canal
-		b.text = tr("CHAT_CANAL_" + c.to_upper())
-		b.pressed.connect(func(): canal = c; _denunciando = {}; montar())
-		linha.add_child(b)
-	_rotulo(tr("SOCIAL_SIMULADO"))
 	if canal == "ordem" and not _jog.tem_ordem():
 		_rotulo(tr("CHAT_SEM_ORDEM"), true)
 		return
@@ -444,7 +421,6 @@ func _montar_chat() -> void:
 # ------------------------------------------------------------------ amigos
 
 func _montar_amigos() -> void:
-	_rotulo(tr("SOCIAL_SIMULADO"))
 	_rotulo(tr("AMIGOS_MEU_CODIGO").format({"codigo": _jog.meu_codigo()}), true)
 	_entrada_com(tr("AMIGOS_PLACEHOLDER"), tr("AMIGOS_ADICIONAR"), func(texto):
 		var r := _jog.adicionar_amigo_por_codigo(texto)
@@ -497,8 +473,6 @@ func _montar_perfil() -> void:
 	if p.is_empty():
 		perfil_id = "voce"
 		p = _jog.perfil_publico("voce")
-	if p["simulado"]:
-		_rotulo(tr("SOCIAL_SIMULADO"))
 	var topo := _linha()
 	_retrato(p, topo)
 	var col := VBoxContainer.new()
@@ -597,46 +571,34 @@ func _enviar_entrada() -> void:
 	if _entrada_acao.is_valid():
 		_entrada_acao.call(_campo.text)
 
+## Um cartão na lista; devolve a linha de dentro.
 func _linha() -> HBoxContainer:
-	var l := HBoxContainer.new()
-	l.add_theme_constant_override("separation", 6)
-	_lista.add_child(l)
+	var c := Ui.cartao()
+	_lista.add_child(c)
+	var l := Ui.linha(8)
+	c.add_child(l)
 	return l
 
 ## Linha que quebra quando não cabe (botões de mensagem rápida, motivos).
 func _linha_fluxo() -> HFlowContainer:
 	var l := HFlowContainer.new()
-	l.add_theme_constant_override("h_separation", 4)
-	l.add_theme_constant_override("v_separation", 3)
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	_lista.add_child(l)
 	return l
 
 func _texto(texto: String) -> Label:
-	var l := Label.new()
-	l.text = texto
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	return l
+	return Ui.rotulo(texto)
 
 func _rotulo(texto: String, destaque := false) -> Label:
-	var l := _texto(texto)
-	if destaque:
-		l.add_theme_color_override("font_color", COR_DESTAQUE)
+	var l := Ui.rotulo(texto, "Destaque" if destaque else "Suave")
 	_lista.add_child(l)
 	return l
 
 func _botao(texto: String, acao: Callable) -> Button:
-	var b := Button.new()
-	b.focus_mode = Control.FOCUS_NONE
-	b.text = texto
-	b.pressed.connect(acao)
-	_lista.add_child(b)
-	return b
+	return _botao_em(_lista, texto, acao)
 
-func _botao_em(pai: Control, texto: String, acao: Callable) -> Button:
-	var b := Button.new()
-	b.focus_mode = Control.FOCUS_NONE
-	b.text = texto
-	b.pressed.connect(acao)
+func _botao_em(pai: Control, texto: String, acao: Callable, variacao := "") -> Button:
+	var b := Ui.botao(texto, variacao, "", acao)
 	pai.add_child(b)
 	return b
 
@@ -646,5 +608,7 @@ func _marca(brasao: Dictionary, tamanho := Vector2i(20, 26)) -> TextureRect:
 	r.texture = GeradorBrasao.textura(brasao, tamanho, true)
 	r.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	r.custom_minimum_size = Vector2(tamanho)
-	r.stretch_mode = TextureRect.STRETCH_KEEP
+	r.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	r.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	r.mouse_filter = Control.MOUSE_FILTER_PASS
 	return r

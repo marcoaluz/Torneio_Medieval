@@ -32,7 +32,7 @@ var _reacao: Tween
 @onready var _pecas: HBoxContainer = $RolagemPecas/Pecas
 
 func _ready() -> void:
-	_espacos = JSON.parse_string(FileAccess.get_file_as_string(TelaEquipamentos.ESPACOS))["cavalo"]
+	_espacos = TelaEquipamentos.espacos_com_peca(JSON.parse_string(FileAccess.get_file_as_string(TelaEquipamentos.ESPACOS))["cavalo"])
 	_base_cavalo = _cavalo.position
 	if ResourceLoader.exists(FUNDO):
 		_fundo.texture = load(FUNDO)
@@ -115,70 +115,38 @@ func _mexer() -> void:
 func reagindo() -> bool:
 	return _reacao != null and _reacao.is_valid() and _reacao.is_running()
 
+## Espaços do cavalo que têm peça no jogo (com um só, a fileira nem aparece).
 func _montar_espacos() -> void:
-	for c in _botoes_espaco.get_children():
-		_botoes_espaco.remove_child(c)  # já fora: os novos usam o mesmo nome
-		c.queue_free()
+	Ui.limpar(_botoes_espaco)
+	_botoes_espaco.visible = _espacos.size() > 1
+	var modelos: Dictionary = Balanceamento.ler("itens")["modelos"]
 	for e: Dictionary in _espacos:
 		var nome: String = e["espaco"]
-		var b := Button.new()
-		b.name = nome
-		b.focus_mode = Control.FOCUS_NONE
-		b.toggle_mode = true
-		b.button_pressed = nome == espaco
-		b.custom_minimum_size = Vector2(64, 66)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.tooltip_text = tr("ESPACO_" + nome.to_upper())
 		var it := _jog.equipado(nome)
-		if not it.is_empty():
-			b.icon = ArteUi.icone_item(it["modelo"])
-			b.expand_icon = true
-			b.add_theme_constant_override("icon_max_width", 44)
-		else:
-			# Espaço vazio: o contorno do espaço (o nome fica na dica, 22 px não cabe em 64).
-			b.text = "+"
-			b.add_theme_font_size_override("font_size", 28)
+		var b := Ui.quadro_toque(null if it.is_empty() else ArteUi.icone_item(it["modelo"]),
+			"vazio" if it.is_empty() else str(modelos[it["modelo"]]["raridade"]), 66, nome == espaco)
+		b.name = nome
+		b.tooltip_text = tr("ESPACO_" + nome.to_upper())
 		b.pressed.connect(func(): escolher_espaco(nome))
 		_botoes_espaco.add_child(b)
-		_margens_curtas(b)  # depois de entrar na árvore, para pegar a moldura do tema
 
-## Moldura do tema com pouca margem interna: o nome do espaço cabe no botão estreito.
-func _margens_curtas(b: Button) -> void:
-	for estado in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var sb := b.get_theme_stylebox(estado, "Button")
-		if sb:
-			sb = sb.duplicate()
-			sb.content_margin_left = 6
-			sb.content_margin_right = 6
-			sb.content_margin_top = 6
-			sb.content_margin_bottom = 6
-			b.add_theme_stylebox_override(estado, sb)
-
+## Peças do espaço em quadros com a cor da raridade; a em uso tem o aro dourado.
 func _montar_pecas() -> void:
-	for c in _pecas.get_children():
-		_pecas.remove_child(c)  # já fora: os novos usam o mesmo nome
-		c.queue_free()
+	Ui.limpar(_pecas)
 	var modelos: Dictionary = Balanceamento.ler("itens")["modelos"]
 	var equipado_id: String = _jog.estado["equipamento"].get(espaco, "")
-	var titulo := Label.new()
-	titulo.text = tr("ESPACO_" + espaco.to_upper()) + ":"
-	titulo.add_theme_color_override("font_color", Color(1, 0.88, 0.55))
+	var titulo := Ui.rotulo(tr("ESPACO_" + espaco.to_upper()), "Destaque", false)
+	titulo.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_pecas.add_child(titulo)
 	var lista := _jog.itens().filter(func(it): return modelos.get(it["modelo"], {}).get("espaco", "") == espaco)
 	if lista.is_empty():
-		var vazio := Label.new()
-		vazio.text = tr("EQUIP_SEM_PECAS")
-		_pecas.add_child(vazio)
+		_pecas.add_child(Ui.rotulo(tr("EQUIP_SEM_PECAS"), "Suave", false))
 	for it: Dictionary in lista:
-		var m: Dictionary = modelos[it["modelo"]]
-		var b := Button.new()
+		var b := Ui.quadro_toque(ArteUi.icone_item(it["modelo"]), modelos[it["modelo"]]["raridade"], 70, it["id"] == equipado_id)
 		b.name = str(it["id"])
-		b.focus_mode = Control.FOCUS_NONE
-		b.icon = ArteUi.icone_item(it["modelo"])
-		b.add_theme_constant_override("icon_max_width", 40)
-		var nivel := int(it.get("nivel", 0))
-		b.text = "%s%s%s" % [tr("ITEM_" + str(it["modelo"]).to_upper()), " +%d" % nivel if nivel > 0 else "", " ✓" if it["id"] == equipado_id else ""]
-		b.add_theme_color_override("font_color", TelaBaus.cor_raridade(m["raridade"]))
+		b.tooltip_text = tr("ITEM_" + str(it["modelo"]).to_upper())
+		if it["id"] == equipado_id:
+			Ui.canto(b, "certo", Control.PRESET_TOP_RIGHT)
 		b.disabled = it["id"] == equipado_id
 		b.pressed.connect(func(): resultado.emit(_jog.equipar(it["id"])))
 		_pecas.add_child(b)

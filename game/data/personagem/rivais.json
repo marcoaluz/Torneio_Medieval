@@ -1,0 +1,17 @@
+{
+	"versao": 1,
+	"_nota": "Aparencia dos rivais (so visual; a forca vem de balance/pve.json). As pecas saem do equipamento do rival (pve.json > equipamento -> itens.json > visual). femininos = prefixos do id com corpo feminino. pelagens, peles, cores_cabelo e cabelos: sorteio fixo pelo id. caparacao_por_peitoral = manta do cavalo que combina com o peitoral. por_id troca o que for preciso num rival. pvp_por_poder = [poder minimo, visual das pecas] dos adversarios da liga (sem lista de pecas), do maior para o menor.",
+	"femininos": ["dama_", "escudeira_", "cavaleira_"],
+	"pelagens": ["alazao", "preto", "branco"],
+	"peles": ["clara", "media", "morena", "escura", "palida"],
+	"cores_cabelo": ["preto", "castanho", "ruivo", "loiro", "grisalho"],
+	"cabelos": ["1", "2"],
+	"caparacao_por_peitoral": {"vigia": "vigia", "cavaleiro_andante": "cavaleiro_andante", "ferro_negro": "ferro_negro", "guarda_real": "guarda_real", "dragao": "dragao", "rei_sol": "rei_sol"},
+	"por_id": {
+		"nemesis_corvo": {"pelagem": "preto", "caparacao": "corvo_sombrio", "elmo": "corvo_sombrio", "peitoral": "corvo_sombrio", "escudo": "corvo_sombrio"},
+		"cavaleiro_negro": {"pelagem": "preto"},
+		"campeao_valdemar": {"pelagem": "branco", "elmo": "alado", "caparacao": "azul_e_ouro"},
+		"rei_sancho_justador": {"pelagem": "branco", "peitoral": "rei_sol", "caparacao": "rei_sol"}
+	},
+	"pvp_por_poder": [[95, "dragao"], [82, "guarda_real"], [68, "ferro_negro"], [54, "cavaleiro_andante"], [40, "vigia"], [0, "escudeiro"]]
+}

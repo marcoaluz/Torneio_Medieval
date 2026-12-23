@@ -18,9 +18,9 @@ func _initialize() -> void:
 	root.add_child(tela)
 	await process_frame
 
-	_checa("14 espacos do cavaleiro (com o estandarte dos trofeus)", tela._botoes_espaco.size() == 14)
-	_checa("espaco vazio aparece vazio", tela._botoes_espaco["capa"].text.ends_with("vazio"))
-	_checa("espaco equipado mostra a peca", tela._botoes_espaco["peitoral"].text.ends_with("Peitoral do escudeiro"))
+	_checa("so os espacos do cavaleiro que tem peca no jogo (6)", tela._botoes_espaco.keys() == ["elmo", "cimeira", "peitoral", "escudo", "lanca", "estandarte"])
+	_checa("espaco vazio aparece vazio", tela._botoes_espaco["cimeira"].tooltip_text.ends_with("vazio"))
+	_checa("espaco equipado mostra a peca", tela._botoes_espaco["peitoral"].tooltip_text.ends_with("Peitoral do escudeiro"))
 	tela.abrir_espaco("peitoral")
 	await process_frame
 	_checa("lista so as pecas do espaco (2)", tela._lista.get_child_count() == 2)
@@ -28,10 +28,10 @@ func _initialize() -> void:
 	_checa("previa veste o personagem sem equipar", tela._retrato.camada("peitoral").texture.resource_path.contains("peitoral_vigia")
 		and jog.equipado("peitoral")["modelo"] == "peitoral_escudeiro")
 	_checa("detalhes com raridade, status, durabilidade e conjunto",
-		tela._detalhes.text == "Incomum\nDefesa +12\nDurabilidade 240/240\nConjunto Vigia (0 equipadas)")
+		tela.texto_detalhes() == "Brigantina da vigia\nIncomum · Conjunto Vigia (0 equipadas)\nDefesa +12\n(+4)\nDurabilidade 240/240")
 	tela._equipar.pressed.emit()
 	await process_frame
-	_checa("equipar troca a peca", jog.equipado("peitoral")["id"] == "v1" and tela._botoes_espaco["peitoral"].text.ends_with("Brigantina da vigia"))
+	_checa("equipar troca a peca", jog.equipado("peitoral")["id"] == "v1" and tela._botoes_espaco["peitoral"].tooltip_text.ends_with("Brigantina da vigia"))
 	_checa("lado da justa usa a peca nova", int(jog.lado_para_justa()["equipamento"]["peitoral"]["defesa"]) == 12)
 
 	# Guarda-roupa: status da vigia com a aparência do escudeiro
@@ -51,7 +51,7 @@ func _initialize() -> void:
 
 	tela.mudar_aba("cavalo")
 	await process_frame
-	_checa("aba do cavalo com 7 espacos e o cavalo", tela._botoes_espaco.size() == 7 and tela._retrato_cavalo.visible
+	_checa("aba do cavalo: a caparacao e o cavalo", tela._botoes_espaco.keys() == ["caparacao"] and tela._retrato_cavalo.visible
 		and not tela._retrato.visible and tela._retrato_cavalo.camada("cavalo").visible)
 
 	for arq in ["jogador.json", "jogador.json.bak"]:

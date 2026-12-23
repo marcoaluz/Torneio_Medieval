@@ -64,7 +64,9 @@ func _initialize() -> void:
 	var grade := perfil.get_node("Coluna/Corpo/Direita").find_children("*", "PanelContainer", true, false)
 	var valores := {}
 	for c in grade:
-		valores[str(c.name)] = (c.get_node("*/Valor") if false else c.find_child("Valor", true, false)).text
+		var valor := c.find_child("Valor", true, false) as Label
+		if valor:
+			valores[str(c.name)] = valor.text
 	_checa("cartoes mostram os numeros", valores.get("disputadas") == "40" and valores.get("vitorias") == "25" and valores.get("derrotas") == "15"
 		and valores.get("taxa") == "62%" and valores.get("maior_sequencia") == "7" and valores.get("derrubadas") == "3")
 	_checa("nome, casa e titulo", perfil.get_node("Coluna/Corpo/Esquerda/Identidade/Textos/Nome").text == jog.cavaleiro()["nome"] or jog.cavaleiro()["nome"] == ""
@@ -129,10 +131,10 @@ func _initialize() -> void:
 	TranslationServer.set_locale("en")
 	_checa("legenda do predio segue o idioma (en)", vila.predios["arena"]._nome.text == "Tournament arena"
 		and vila.predios["loja"]._nome.text == "Shop")
-	_checa("botao Fechar segue o idioma (en)", vila._fechar.text == "Close")
-	_checa("tela de treino segue o idioma (en)", vila.tela_treino._fechar.text == "Close" and vila.tela_treino._habilidades.text == "Abilities")
+	_checa("botao Justar segue o idioma (en) (%s)" % vila._justar_titulo.text, vila._justar_titulo.text == "Joust")
+	_checa("tela de treino segue o idioma (en)", vila.tela_treino._habilidades.text == "Abilities")
 	TranslationServer.set_locale("pt_BR")
-	_checa("volta ao portugues", vila.predios["arena"]._nome.text == "Arena de torneios" and vila._fechar.text == "Fechar")
+	_checa("volta ao portugues", vila.predios["arena"]._nome.text == "Arena de torneios" and vila._justar_titulo.text == "Justar")
 	print("VILA %s" % ("TUDO OK" if _falhas == 0 else "%d FALHA(S)" % _falhas))
 	quit(0 if _falhas == 0 else 1)
 

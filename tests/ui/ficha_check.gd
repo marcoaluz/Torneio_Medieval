@@ -102,7 +102,7 @@ func _initialize() -> void:
 	var lugares := estante.find_children("*", "Button", true, false) if estante else []
 	_checa("estante: um lugar por campeao (%d)" % lugares.size(), lugares.size() == 17)
 	var lugar := estante.find_child("campeao_valdemar", true, false) as Button
-	_checa("estante: o vencido tem o brasao, os outros ficam escuros", lugar != null and not lugar.disabled and lugar.icon != null
+	_checa("estante: o vencido tem o brasao, os outros ficam escuros", lugar != null and not lugar.disabled and (lugar.get_child(0) as TextureRect).texture != null
 		and (estante.find_child("rei_sancho_justador", true, false) as Button).disabled)
 	lugar.pressed.emit()
 	await _quadros(2)

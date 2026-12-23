@@ -120,7 +120,7 @@ func _initialize() -> void:
 	await process_frame
 	tela.abrir("armeiro")
 	await process_frame
-	_checa("armeiro: 3 abas", tela.get_node("Coluna/Cabecalho/Abas").get_child_count() == 3)
+	_checa("armeiro: 3 abas", tela.get_node("Coluna/Abas").get_child_count() == 3)
 	_checa("armeiro: sem bancada", not tela.get_node("Coluna/Corpo/Cena").visible)
 	_checa("criar lista os dois projetos (12 linhas)", tela.get_node("Coluna/Corpo/Rolagem/Lista").get_child_count() == 12)
 	mats["lingote_ferro"] = 50
@@ -128,10 +128,10 @@ func _initialize() -> void:
 	await process_frame
 	tela.montar()
 	await create_timer(0.3).timeout
-	_checa("martelo batendo com peca na forja", tela._martelo != null and tela._martelo.is_valid() and absf((tela.get_node("Coluna/Oficina/Bigorna/Martelo") as Control).rotation_degrees) > 1.0)
+	_checa("martelo batendo com peca na forja", tela._martelo != null and tela._martelo.is_valid() and absf((tela.get_node("Coluna/Oficina/Linha/Bigorna/Martelo") as Control).rotation_degrees) > 1.0)
 	ServicoTempo.deslocamento += 99999
 	tela.montar()
-	_checa("pronta: botao pegar", (tela.get_node("Coluna/Oficina/Pegar") as Button).visible)
+	_checa("pronta: botao pegar", (tela.get_node("Coluna/Oficina/Linha/Pegar") as Button).visible)
 	tela._pegar_pronto()
 	_checa("pegar entrega a peca", tela.get_node("Coluna/Mensagem").text.contains("Lança"))
 	tela.abrir("ferreiro")
@@ -144,7 +144,7 @@ func _initialize() -> void:
 	jog.estado["inventario"]["ouro"] = 5000
 	tela.abrir("ferreiro")
 	await process_frame
-	_checa("ferreiro: abas consertar e fundir", tela.get_node("Coluna/Cabecalho/Abas").get_child_count() == 2 and tela.aba == "consertar")
+	_checa("ferreiro: abas consertar e fundir", tela.get_node("Coluna/Abas").get_child_count() == 2 and tela.aba == "consertar")
 	_checa("ferreiro: mostra a bancada", tela.get_node("Coluna/Corpo/Cena").visible)
 	var antes: VistaPeca = tela.get_node("Coluna/Corpo/Cena/Palco/Antes")
 	var depois: VistaPeca = tela.get_node("Coluna/Corpo/Cena/Palco/Depois")
@@ -156,11 +156,11 @@ func _initialize() -> void:
 	_checa("rotulos de antes e depois", tela.get_node("Coluna/Corpo/Cena/Palco/RotuloAntes").text.begins_with("Amassada")
 		and tela.get_node("Coluna/Corpo/Cena/Palco/RotuloDepois").text.ends_with("240/240"))
 	var b_cons: Button = tela.get_node("Coluna/Corpo/Cena/Consertar")
-	_checa("botao de conserto com o custo", b_cons.visible and not b_cons.disabled and b_cons.text.begins_with("Consertar ("))
+	_checa("botao de conserto com o custo", b_cons.visible and not b_cons.disabled and b_cons.text.begins_with("Consertar: "))
 	b_cons.pressed.emit()
 	await process_frame
 	_checa("consertar entra na fila (a mesma do armeiro)", not jog.item_em_conserto("t_peito").is_empty()
-		and tela._lista.get_children().any(func(c): return c is Label and c.text == "Fila de conserto (1/%d)" % jog.vagas_conserto()))
+		and tela._lista.find_children("*", "Label", true, false).any(func(c): return c.text == "Fila de conserto (1/%d)" % jog.vagas_conserto()))
 	_checa("na fila, o botao mostra o tempo", b_cons.disabled)
 	ServicoTempo.deslocamento += 999999
 	tela.montar()
@@ -169,10 +169,10 @@ func _initialize() -> void:
 	await process_frame
 	_checa("buscar deixa a peca inteira", int(jog.item("t_peito")["durabilidade"]) == 240 and jog.item_em_conserto("t_peito").is_empty())
 	_checa("depois do conserto a bancada mostra inteira", antes.estagio == 0)
-	(tela.get_node("Coluna/Cabecalho/Abas").get_child(1) as Button).pressed.emit()
+	(tela.get_node("Coluna/Abas").get_child(1) as Button).pressed.emit()
 	await process_frame
-	_checa("ferreiro: fundir continua", tela.aba == "fundir" and tela._lista.get_child_count() >= 2
-		and tela._lista.get_children().all(func(c): return c is Button))
+	_checa("ferreiro: fundir continua", tela.aba == "fundir" and tela._lista.get_child_count() == 2
+		and tela._lista.get_children().all(func(c): return c.find_children("*", "Button", true, false).size() >= 2))
 	tela.queue_free()
 
 	ServicoTempo.deslocamento = 0

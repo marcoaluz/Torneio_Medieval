@@ -1957,6 +1957,24 @@ func regioes_liberadas() -> Array:
 	var ordem: Array = pve()["ordem_regioes"]
 	return ordem.slice(0, ordem.find(estado["pve"]["regiao"]) + 1)
 
+## Próxima disputa do circuito: {torneio, indice, rival} do primeiro torneio
+## aberto e ainda não vencido, começando pela região atual (os opcionais ficam
+## por último). {} quando não há nada a disputar.
+func proxima_disputa() -> Dictionary:
+	var regioes := regioes_liberadas()
+	regioes.reverse()
+	for opcionais in [false, true]:
+		for reg: String in regioes:
+			for t: String in pve()["regioes"][reg]["torneios"]:
+				var def: Dictionary = pve()["torneios"][t]
+				var p := progresso_torneio(t)
+				var i := int(p["proxima"])
+				if bool(def.get("opcional", false)) != opcionais or p["concluido"] or p["falhou"] or i >= (def["rivais"] as Array).size() \
+						or not torneio_liberado(t):
+					continue
+				return {"torneio": t, "indice": i, "rival": str(def["rivais"][i])}
+	return {}
+
 func regiao_liberada(regiao: String) -> bool:
 	return regioes_liberadas().has(regiao)
 

@@ -1,8 +1,13 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://game/scripts/presentation/vila/tela_forja.gd" id="1"]
 [ext_resource type="Theme" path="res://game/scenes/ui/tema_jogo.tres" id="2"]
-[ext_resource type="Script" path="res://game/scripts/presentation/vila/vista_peca.gd" id="3"]
+[ext_resource type="Script" path="res://game/scripts/presentation/ui/cabecalho_tela.gd" id="3"]
+[ext_resource type="Script" path="res://game/scripts/presentation/vila/vista_peca.gd" id="9"]
+[ext_resource type="Texture2D" path="res://game/art/ui/icone_seta.png" id="10"]
+[ext_resource type="Texture2D" path="res://game/art/ui/bigorna.png" id="11"]
+[ext_resource type="Texture2D" path="res://game/art/ui/martelo.png" id="12"]
+[ext_resource type="Texture2D" path="res://game/art/ui/icone_gema.png" id="13"]
 
 [node name="TelaForja" type="PanelContainer"]
 anchors_preset = 8
@@ -10,13 +15,14 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -450.0
-offset_top = -264.0
-offset_right = 450.0
-offset_bottom = 264.0
+offset_left = -460.0
+offset_top = -267.0
+offset_right = 460.0
+offset_bottom = 267.0
 grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("2")
+theme_type_variation = &"PainelTela"
 script = ExtResource("1")
 
 [node name="Coluna" type="VBoxContainer" parent="."]
@@ -24,18 +30,13 @@ layout_mode = 2
 
 [node name="Cabecalho" type="HBoxContainer" parent="Coluna"]
 layout_mode = 2
+script = ExtResource("3")
 
-[node name="Titulo" type="Label" parent="Coluna/Cabecalho"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"Titulo"
-
-[node name="Abas" type="HBoxContainer" parent="Coluna/Cabecalho"]
+[node name="Abas" type="HBoxContainer" parent="Coluna"]
 layout_mode = 2
 
-[node name="Materiais" type="Label" parent="Coluna"]
+[node name="Materiais" type="HFlowContainer" parent="Coluna"]
 layout_mode = 2
-text_overrun_behavior = 3
 
 [node name="Corpo" type="HBoxContainer" parent="Coluna"]
 layout_mode = 2
@@ -43,177 +44,200 @@ size_flags_vertical = 3
 theme_override_constants/separation = 12
 
 [node name="Cena" type="VBoxContainer" parent="Coluna/Corpo"]
-visible = false
 layout_mode = 2
+visible = false
 theme_override_constants/separation = 4
 
-[node name="Palco" type="Control" parent="Coluna/Corpo/Cena"]
-clip_contents = true
-custom_minimum_size = Vector2(340, 190)
+[node name="Palco" type="Panel" parent="Coluna/Corpo/Cena"]
 layout_mode = 2
-mouse_filter = 2
+clip_contents = true
+custom_minimum_size = Vector2(384, 190)
+size_flags_vertical = 3
+theme_type_variation = &"Nicho"
 
 [node name="Fundo" type="TextureRect" parent="Coluna/Corpo/Cena/Palco"]
 texture_filter = 1
-layout_mode = 0
-offset_right = 340.0
-offset_bottom = 190.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
 
 [node name="Antes" type="Control" parent="Coluna/Corpo/Cena/Palco"]
 layout_mode = 0
-offset_left = 14.0
-offset_top = 30.0
-offset_right = 144.0
-offset_bottom = 124.0
+offset_left = 22.0
+offset_top = 34.0
+offset_right = 162.0
+offset_bottom = 160.0
 mouse_filter = 2
-script = ExtResource("3")
+script = ExtResource("9")
 
 [node name="Depois" type="Control" parent="Coluna/Corpo/Cena/Palco"]
 layout_mode = 0
-offset_left = 196.0
-offset_top = 30.0
-offset_right = 326.0
-offset_bottom = 124.0
+offset_left = 222.0
+offset_top = 34.0
+offset_right = 362.0
+offset_bottom = 160.0
 mouse_filter = 2
-script = ExtResource("3")
+script = ExtResource("9")
 
-[node name="Seta" type="Label" parent="Coluna/Corpo/Cena/Palco"]
+[node name="Seta" type="TextureRect" parent="Coluna/Corpo/Cena/Palco"]
 layout_mode = 0
-offset_left = 144.0
-offset_top = 56.0
-offset_right = 196.0
-offset_bottom = 92.0
-theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
-theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.04, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 26
-text = "→"
-horizontal_alignment = 1
+offset_left = 173.0
+offset_top = 78.0
+offset_right = 211.0
+offset_bottom = 116.0
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("10")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="RotuloAntes" type="Label" parent="Coluna/Corpo/Cena/Palco"]
 layout_mode = 0
-offset_left = 2.0
-offset_top = 128.0
-offset_right = 160.0
-offset_bottom = 188.0
+offset_left = 4.0
+offset_top = 162.0
+offset_right = 188.0
+offset_bottom = 218.0
+mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.04, 1)
-theme_override_constants/outline_size = 5
+theme_override_constants/outline_size = 8
 horizontal_alignment = 1
-autowrap_mode = 3
 
 [node name="RotuloDepois" type="Label" parent="Coluna/Corpo/Cena/Palco"]
 layout_mode = 0
-offset_left = 180.0
-offset_top = 128.0
-offset_right = 338.0
-offset_bottom = 188.0
+offset_left = 196.0
+offset_top = 162.0
+offset_right = 380.0
+offset_bottom = 218.0
+mouse_filter = 2
 theme_override_colors/font_color = Color(0.7, 0.95, 0.6, 1)
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.04, 1)
-theme_override_constants/outline_size = 5
+theme_override_constants/outline_size = 8
 horizontal_alignment = 1
-autowrap_mode = 3
 
 [node name="Peca" type="Label" parent="Coluna/Corpo/Cena/Palco"]
 layout_mode = 0
-offset_right = 340.0
-offset_bottom = 30.0
+offset_left = 0.0
+offset_top = 4.0
+offset_right = 384.0
+offset_bottom = 34.0
+mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.04, 1)
-theme_override_constants/outline_size = 5
+theme_override_constants/outline_size = 8
 horizontal_alignment = 1
 text_overrun_behavior = 3
 
 [node name="Consertar" type="Button" parent="Coluna/Corpo/Cena"]
 layout_mode = 2
+custom_minimum_size = Vector2(64, 64)
 focus_mode = 0
+theme_type_variation = &"BotaoVerde"
+autowrap_mode = 3
 
 [node name="Rolagem" type="ScrollContainer" parent="Coluna/Corpo"]
 layout_mode = 2
 size_flags_horizontal = 3
 horizontal_scroll_mode = 0
+scroll_deadzone = 10
 
 [node name="Lista" type="VBoxContainer" parent="Coluna/Corpo/Rolagem"]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Oficina" type="HBoxContainer" parent="Coluna"]
+[node name="Oficina" type="PanelContainer" parent="Coluna"]
 layout_mode = 2
+theme_type_variation = &"CartaoDestaque"
 
-[node name="Bigorna" type="Control" parent="Coluna/Oficina"]
-custom_minimum_size = Vector2(90, 56)
+[node name="Linha" type="HBoxContainer" parent="Coluna/Oficina"]
 layout_mode = 2
+theme_override_constants/separation = 10
 
-[node name="Base" type="ColorRect" parent="Coluna/Oficina/Bigorna"]
+[node name="Bigorna" type="Control" parent="Coluna/Oficina/Linha"]
+layout_mode = 2
+custom_minimum_size = Vector2(110, 58)
+
+[node name="Base" type="TextureRect" parent="Coluna/Oficina/Linha/Bigorna"]
 layout_mode = 0
-offset_left = 20.0
-offset_top = 34.0
-offset_right = 70.0
-offset_bottom = 54.0
-color = Color(0.3, 0.3, 0.33, 1)
+offset_left = 4.0
+offset_top = 10.0
+offset_right = 90.0
+offset_bottom = 58.0
+mouse_filter = 2
+texture_filter = 1
+texture = ExtResource("11")
 
-[node name="Topo" type="ColorRect" parent="Coluna/Oficina/Bigorna"]
+[node name="Martelo" type="Control" parent="Coluna/Oficina/Linha/Bigorna"]
 layout_mode = 0
-offset_left = 10.0
-offset_top = 26.0
-offset_right = 80.0
-offset_bottom = 36.0
-color = Color(0.45, 0.45, 0.5, 1)
+offset_left = 84.0
+offset_top = 28.0
+offset_right = 84.0
+offset_bottom = 28.0
+mouse_filter = 2
 
-[node name="Peca" type="ColorRect" parent="Coluna/Oficina/Bigorna"]
+[node name="Figura" type="TextureRect" parent="Coluna/Oficina/Linha/Bigorna/Martelo"]
 layout_mode = 0
-offset_left = 34.0
-offset_top = 20.0
-offset_right = 58.0
-offset_bottom = 26.0
-color = Color(0.95, 0.55, 0.2, 1)
+offset_left = -38.0
+offset_top = -28.0
+offset_right = -6.0
+offset_bottom = 18.0
+mouse_filter = 2
+pivot_offset = Vector2(16, 40)
+texture_filter = 1
+texture = ExtResource("12")
 
-[node name="Martelo" type="Control" parent="Coluna/Oficina/Bigorna"]
-layout_mode = 0
-offset_left = 64.0
-offset_top = 20.0
-offset_right = 64.0
-offset_bottom = 20.0
-
-[node name="Cabo" type="ColorRect" parent="Coluna/Oficina/Bigorna/Martelo"]
-layout_mode = 0
-offset_left = -2.0
-offset_top = -26.0
-offset_right = 2.0
-color = Color(0.45, 0.3, 0.18, 1)
-
-[node name="Cabeca" type="ColorRect" parent="Coluna/Oficina/Bigorna/Martelo"]
-layout_mode = 0
-offset_left = -10.0
-offset_top = -32.0
-offset_right = 4.0
-offset_bottom = -22.0
-color = Color(0.55, 0.55, 0.6, 1)
-
-[node name="Status" type="Label" parent="Coluna/Oficina"]
+[node name="Texto" type="VBoxContainer" parent="Coluna/Oficina/Linha"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="Status" type="Label" parent="Coluna/Oficina/Linha/Texto"]
+layout_mode = 2
 autowrap_mode = 3
 
-[node name="Pegar" type="Button" parent="Coluna/Oficina"]
+[node name="Tempo" type="ProgressBar" parent="Coluna/Oficina/Linha/Texto"]
 layout_mode = 2
+custom_minimum_size = Vector2(80, 26)
+show_percentage = false
+
+[node name="Texto" type="Label" parent="Coluna/Oficina/Linha/Texto/Tempo"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -4.0
+offset_bottom = 2.0
+theme_override_font_sizes/font_size = 22
+vertical_alignment = 1
+theme_override_colors/font_outline_color = Color(0.08, 0.05, 0.04, 1)
+theme_override_constants/outline_size = 8
+horizontal_alignment = 1
+
+[node name="Agora" type="Button" parent="Coluna/Oficina/Linha"]
+layout_mode = 2
+custom_minimum_size = Vector2(100, 64)
 focus_mode = 0
+theme_type_variation = &"BotaoOuro"
+icon = ExtResource("13")
+
+[node name="Anuncio" type="Button" parent="Coluna/Oficina/Linha"]
+layout_mode = 2
+custom_minimum_size = Vector2(64, 64)
+focus_mode = 0
+
+[node name="Pegar" type="Button" parent="Coluna/Oficina/Linha"]
+layout_mode = 2
+custom_minimum_size = Vector2(130, 64)
+focus_mode = 0
+theme_type_variation = &"BotaoVerde"
 
 [node name="Mensagem" type="Label" parent="Coluna"]
-visible = false
 layout_mode = 2
+theme_type_variation = &"Destaque"
 horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="Botoes" type="HBoxContainer" parent="Coluna"]
-layout_mode = 2
-
-[node name="Melhorar" type="Button" parent="Coluna/Botoes"]
-layout_mode = 2
-size_flags_horizontal = 3
-focus_mode = 0
-
-[node name="Fechar" type="Button" parent="Coluna/Botoes"]
-layout_mode = 2
-focus_mode = 0

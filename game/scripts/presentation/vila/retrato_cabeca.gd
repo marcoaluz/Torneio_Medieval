@@ -22,6 +22,20 @@ func _init() -> void:
 
 ## Veste com o que o jogador usa agora (cores da casa, pele, cabelo, peças).
 func vestir(jog: ServicoJogador) -> void:
+	_montar()
+	AparenciaJogador.vestir_camadas(_camadas, jog)
+	_mostrar_rosto()
+
+## Veste com peças e cores quaisquer (um rival, um membro da ordem).
+func vestir_com(pecas: Dictionary, casa: Dictionary) -> void:
+	if not is_inside_tree():
+		return
+	_montar()
+	_camadas.definir_casa(casa)
+	_camadas.vestir(pecas)
+	_mostrar_rosto()
+
+func _montar() -> void:
 	if _vista == null:
 		_vista = SubViewport.new()
 		_vista.size = Vector2i(LADO, LADO)
@@ -35,7 +49,8 @@ func vestir(jog: ServicoJogador) -> void:
 		_camadas.position = Vector2(LADO * 0.5, LADO * 0.5) - CABECA
 		_vista.add_child(_camadas)
 		texture = _vista.get_texture()
-	AparenciaJogador.vestir_camadas(_camadas, jog)
+
+func _mostrar_rosto() -> void:
 	var pecas := _camadas.pecas.duplicate()
 	pecas["escudo"] = "nenhum"  # o escudo na frente cobriria o rosto
 	_camadas.vestir(pecas)

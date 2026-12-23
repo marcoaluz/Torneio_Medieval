@@ -3,24 +3,28 @@ extends PanelContainer
 ## Missões e glória (Pacote 3.21): abas Diárias, Semanais, Login (7 primeiros
 ## dias), Conquistas (com os títulos para escolher; o arauto anuncia o título
 ## antes da justa). No topo, o renome e a faixa (que mexe com a torcida e
-## abre convites). Tudo pelo serviço Jogador.
+## abre convites). Cada missão é um cartão com a barra do progresso e as
+## etiquetas do prêmio; o verde é o que já dá para pegar. Tudo pelo serviço
+## Jogador.
+
+## Evento contado (metas.json) -> ícone do cartão.
+const ICONES_EVENTO := {"justa": "lancas", "vitoria": "taca", "tres_estrelas": "estrela", "derrubada": "alvo",
+	"torneio_vencido": "coroa", "regiao_vencida": "coroa", "sequencia": "raio", "bau_aberto": "bau", "peca_nova": "projeto",
+	"treino": "forca", "forja": "martelo", "melhoria_peca": "martelo", "melhoria_10": "martelo", "predio": "martelo"}
 
 var aba := "diarias"
 var _jog: ServicoJogador
 
-@onready var _titulo: Label = $Coluna/Titulo
-@onready var _renome: Label = $Coluna/Renome
+@onready var _cab: CabecalhoTela = $Coluna/Cabecalho
+@onready var _renome: HBoxContainer = $Coluna/Renome
 @onready var _abas: HBoxContainer = $Coluna/Abas
 @onready var _lista: VBoxContainer = $Coluna/Rolagem/Lista
 @onready var _mensagem: Label = $Coluna/Mensagem
-@onready var _fechar: Button = $Coluna/Fechar
 
 func _ready() -> void:
 	_jog = get_node("/root/Jogador")
 	visible = false
-	_titulo.text = tr("METAS_TITULO")
-	_fechar.text = tr("PAINEL_FECHAR")
-	_fechar.pressed.connect(func(): visible = false)
+	_cab.fechar.connect(func(): visible = false)
 	_jog.mudou.connect(func(_s): if visible: montar())
 
 func abrir(qual := "diarias") -> void:
@@ -30,66 +34,128 @@ func abrir(qual := "diarias") -> void:
 	montar()
 
 func montar() -> void:
-	var f := _jog.faixa_renome()
-	_renome.text = tr("METAS_RENOME").format({"renome": _jog.renome(), "faixa": tr("FAIXA_" + str(f["nome"]).to_upper())}) \
-		+ ("" if int(f["proxima"]) < 0 else "  " + tr("METAS_PROXIMA_FAIXA").format({"falta": int(f["proxima"]) - _jog.renome()}))
-	for c in _abas.get_children():
-		c.queue_free()
-	for a: String in ["diarias", "semanais", "login", "conquistas"]:
-		var b := Button.new()
-		b.focus_mode = Control.FOCUS_NONE
-		b.toggle_mode = true
-		b.button_pressed = a == aba
-		b.text = tr("METAS_ABA_" + a.to_upper())
-		b.pressed.connect(func(): aba = a; montar())
-		_abas.add_child(b)
-	for c in _lista.get_children():
-		c.queue_free()
+	_cab.titulo = tr("METAS_TITULO")
+	_montar_renome()
+	var m := _jog.missoes()
+	var pronta := func(tipo): return m[tipo].any(func(x): return x["pronta"])
+	Ui.abas(_abas, [["diarias", tr("METAS_ABA_DIARIAS"), pronta.call("diarias")], ["semanais", tr("METAS_ABA_SEMANAIS"), pronta.call("semanais")],
+		["login", tr("METAS_ABA_LOGIN"), _jog.login_hoje()["pode"]], ["conquistas", tr("METAS_ABA_CONQUISTAS")]], aba,
+		func(a): aba = a; montar())
+	Ui.limpar(_lista)
 	match aba:
 		"diarias", "semanais": _montar_missoes(aba)
 		"login": _montar_login()
 		"conquistas": _montar_conquistas()
 
+func _montar_renome() -> void:
+	Ui.limpar(_renome)
+	var f := _jog.faixa_renome()
+	_renome.add_child(Ui.icone("renome", 32))
+	_renome.add_child(Ui.rotulo(tr("METAS_RENOME").format({"renome": _jog.renome(), "faixa": tr("FAIXA_" + str(f["nome"]).to_upper())}), "Destaque", false))
+	var prox := int(f["proxima"])
+	if prox >= 0:
+		_renome.add_child(Ui.barra(_jog.renome(), prox, tr("METAS_PROXIMA_FAIXA").format({"falta": prox - _jog.renome()})))
+	_renome.visible = true
+
 func _montar_missoes(tipo: String) -> void:
 	for m: Dictionary in _jog.missoes()[tipo]:
-		var texto := "%s  (%d/%d)\n%s" % [tr("MISSAO_" + str(m["id"]).to_upper()), int(m["progresso"]), int(m["meta"]), texto_recompensa(m["recompensa"])]
-		var b := _linha(texto, tr("METAS_RESGATADA") if m["resgatada"] else tr("METAS_RESGATAR"), not m["pronta"])
+		var c := Ui.cartao("Apagado" if m["resgatada"] else ("Pronto" if m["pronta"] else ""))
+		_lista.add_child(c)
+		var l := Ui.linha()
+		c.add_child(l)
+		l.add_child(Ui.quadro(ArteUi.textura("icone_" + ICONES_EVENTO.get(_evento_da_missao(tipo, m["id"]), "missoes")), "lendario" if m["pronta"] else "vazio"))
+		var meio := Ui.coluna()
+		l.add_child(meio)
+		meio.add_child(Ui.rotulo(tr("MISSAO_" + str(m["id"]).to_upper())))
+		meio.add_child(Ui.barra(int(m["progresso"]), int(m["meta"]), "%d/%d" % [mini(int(m["progresso"]), int(m["meta"])), int(m["meta"])],
+			"BarraVerde" if int(m["progresso"]) >= int(m["meta"]) else ""))
+		var premio := Ui.recompensa(m["recompensa"])
+		premio.size_flags_horizontal = Control.SIZE_FILL
+		premio.custom_minimum_size.x = 170
+		premio.alignment = FlowContainer.ALIGNMENT_CENTER
+		premio.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		l.add_child(premio)
 		var id: String = m["id"]
-		b.pressed.connect(func(): _resposta(_jog.resgatar_missao(id)))
+		var b := Ui.botao(tr("METAS_RESGATADA") if m["resgatada"] else tr("METAS_RESGATAR"), "BotaoVerde", "certo" if m["resgatada"] else "",
+			func(): _resposta(_jog.resgatar_missao(id)))
+		b.custom_minimum_size.x = 130
+		b.disabled = not m["pronta"]
+		l.add_child(b)
 
+func _evento_da_missao(tipo: String, id: String) -> String:
+	for d: Dictionary in _jog.cfg_metas()["missoes"][tipo]:
+		if d["id"] == id:
+			return d["evento"]
+	return ""
+
+## Os sete primeiros dias lado a lado, como um calendário.
 func _montar_login() -> void:
 	var h := _jog.login_hoje()
 	var tabela: Array = _jog.cfg_metas()["login"]
 	var feitos := int(_jog.estado["metas"]["login"]["dias"])
+	var grade := GridContainer.new()
+	grade.columns = 4
+	grade.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lista.add_child(grade)
 	for i in tabela.size():
-		var estado_txt := tr("METAS_RESGATADA") if i < feitos else (tr("METAS_RESGATAR") if i == feitos else tr("METAS_DEPOIS"))
-		var b := _linha("%s\n%s" % [tr("METAS_LOGIN_DIA").format({"n": i + 1}), texto_recompensa(tabela[i])], estado_txt,
-			not (i == feitos and h["pode"]))
-		b.pressed.connect(func(): _resposta(_jog.resgatar_login()))
+		var hoje: bool = i == feitos and h["pode"]
+		var c := Ui.cartao("Apagado" if i < feitos else ("Pronto" if hoje else ""))
+		c.custom_minimum_size.y = 146
+		grade.add_child(c)
+		var v := Ui.coluna(6)
+		c.add_child(v)
+		var t := Ui.rotulo(tr("METAS_LOGIN_DIA").format({"n": i + 1}), "Destaque" if hoje else "Suave", false)
+		t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(t)
+		var premio := Ui.recompensa(tabela[i])
+		premio.alignment = FlowContainer.ALIGNMENT_CENTER
+		v.add_child(premio)
+		if i < feitos:
+			var ok := Ui.icone("certo", 40)
+			ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			v.add_child(ok)
+		elif hoje:
+			v.add_child(Ui.botao(tr("METAS_RESGATAR"), "BotaoVerde", "", func(): _resposta(_jog.resgatar_login())))
 
 func _montar_conquistas() -> void:
 	for c: Dictionary in _jog.conquistas():
-		var extra := ""
-		if c.has("titulo"):
-			extra = "  ·  " + tr("METAS_TITULO_DA").format({"titulo": tr("TITULO_" + str(c["titulo"]).to_upper())})
-		var l := Label.new()
-		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		l.text = "%s %s  (%d/%d)%s\n%s" % ["✓" if c["feita"] else "·", tr("CONQUISTA_" + str(c["id"]).to_upper()), int(c["progresso"]),
-			int(c["meta"]), extra, texto_recompensa(c.get("recompensa", {}))]
+		var cart := Ui.cartao("Destaque" if c["feita"] else "")
+		_lista.add_child(cart)
+		var l := Ui.linha()
+		cart.add_child(l)
+		l.add_child(Ui.quadro(ArteUi.textura("icone_" + ICONES_EVENTO.get(c.get("evento", ""), "taca")), "lendario" if c["feita"] else "vazio"))
+		var meio := Ui.coluna()
+		l.add_child(meio)
+		meio.add_child(Ui.rotulo(tr("CONQUISTA_" + str(c["id"]).to_upper())))
 		if c["feita"]:
-			l.add_theme_color_override("font_color", Color(1, 0.88, 0.55))
-		_lista.add_child(l)
-	var t := Label.new()
-	t.text = tr("METAS_TITULOS")
-	t.add_theme_color_override("font_color", Color(1, 0.88, 0.55))
-	_lista.add_child(t)
-	var nenhum := _linha(tr("METAS_SEM_TITULO"), tr("METAS_USANDO") if _jog.titulo() == "" else tr("METAS_USAR"), _jog.titulo() == "")
-	nenhum.pressed.connect(func(): _resposta(_jog.definir_titulo("")))
-	for ti: String in _jog.titulos():
-		var b := _linha(tr("TITULO_" + ti.to_upper()), tr("METAS_USANDO") if _jog.titulo() == ti else tr("METAS_USAR"), _jog.titulo() == ti)
-		b.pressed.connect(func(): _resposta(_jog.definir_titulo(ti)))
+			if c.has("titulo"):
+				meio.add_child(Ui.rotulo(tr("METAS_TITULO_DA").format({"titulo": tr("TITULO_" + str(c["titulo"]).to_upper())}), "Destaque"))
+		else:
+			meio.add_child(Ui.barra(int(c["progresso"]), int(c["meta"]), "%d/%d" % [int(c["progresso"]), int(c["meta"])]))
+			if c.has("titulo"):
+				meio.add_child(Ui.rotulo(tr("METAS_TITULO_DA").format({"titulo": tr("TITULO_" + str(c["titulo"]).to_upper())}), "Suave"))
+		var premio := Ui.recompensa(c.get("recompensa", {}))
+		premio.size_flags_horizontal = Control.SIZE_FILL
+		premio.custom_minimum_size.x = 170
+		premio.alignment = FlowContainer.ALIGNMENT_CENTER
+		premio.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		l.add_child(premio)
+		if c["feita"]:
+			l.add_child(Ui.icone("certo", 40))
+	_lista.add_child(Ui.secao(tr("METAS_TITULOS"), "coroa"))
+	for ti: String in [""] + _jog.titulos():
+		var usando := _jog.titulo() == ti
+		var cart := Ui.cartao("Destaque" if usando else "")
+		_lista.add_child(cart)
+		var l := Ui.linha()
+		cart.add_child(l)
+		l.add_child(Ui.rotulo(tr("METAS_SEM_TITULO") if ti == "" else tr("TITULO_" + ti.to_upper()), "Destaque" if usando else ""))
+		var b := Ui.botao(tr("METAS_USANDO") if usando else tr("METAS_USAR"), "", "", func(): _resposta(_jog.definir_titulo(ti)))
+		b.custom_minimum_size.x = 130
+		b.disabled = usando
+		l.add_child(b)
 
-## Recompensa em texto: "+30 ouro, +1 chave, baú de ferro".
+## Recompensa em texto: "+30 ouro, +1 chave, baú de ferro" (mensagem de baixo).
 func texto_recompensa(r: Dictionary) -> String:
 	var partes: Array[String] = []
 	if r.has("ouro"):
@@ -103,21 +169,6 @@ func texto_recompensa(r: Dictionary) -> String:
 	if r.has("bau"):
 		partes.append(tr("BAU_" + str(r["bau"]).to_upper()))
 	return ", ".join(partes)
-
-func _linha(texto: String, botao: String, desabilitado: bool) -> Button:
-	var linha := HBoxContainer.new()
-	var l := Label.new()
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.text = texto
-	linha.add_child(l)
-	var b := Button.new()
-	b.focus_mode = Control.FOCUS_NONE
-	b.text = botao
-	b.disabled = desabilitado
-	linha.add_child(b)
-	_lista.add_child(linha)
-	return b
 
 func _resposta(r: Dictionary) -> void:
 	if not r["ok"]:

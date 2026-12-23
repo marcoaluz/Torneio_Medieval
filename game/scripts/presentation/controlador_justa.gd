@@ -279,7 +279,6 @@ func iniciar(semente_fixa := -1) -> void:
 		lado_rival = rv["lado"]
 		perfil_rival = rv["perfil_nome"]
 		nome_rival = rv["nome_chave"]
-		arena.rival.definir_casa(rv["casa"])
 	if perfil_rival != "":
 		var ia_cfg := Balanceamento.carregar("ia_rival")
 		var e_ia := IaRival.validar(ia_cfg)
@@ -291,7 +290,7 @@ func iniciar(semente_fixa := -1) -> void:
 	if rv.is_empty():
 		arena.vestir_rival(perfil_rival)
 	else:
-		arena.rival.definir_brasao(rv["brasao"])
+		AparenciaRival.vestir_cavaleiro(arena.rival, rv)
 	eventos_justa.clear()
 	entradas.clear()
 	_mira_pendente = []

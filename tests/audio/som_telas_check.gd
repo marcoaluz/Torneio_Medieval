@@ -62,7 +62,7 @@ func _initialize() -> void:
 		# Sair: pelo botão Fechar no primeiro e no terceiro, escondendo a tela nos outros.
 		var tela: Control = vila.tela_forja if predio in ["armeiro", "ferreiro"] else vila.tela_treino
 		if predio in ["campo_treino", "armeiro"]:
-			(tela.get_node("Coluna/Botoes/Fechar") as Button).pressed.emit()
+			(tela.get_node("Coluna/Cabecalho") as CabecalhoTela).botao_fechar.pressed.emit()
 		else:
 			tela.visible = false
 		await process_frame

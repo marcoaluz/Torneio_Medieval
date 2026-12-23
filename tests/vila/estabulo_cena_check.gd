@@ -37,7 +37,8 @@ func _initialize() -> void:
 	_checa("sem cavaleiro em cima", cavalo.pecas.get("elmo") == "nenhum" and cavalo.pecas.get("corpo") == "nenhum")
 	_checa("abrir nao faz o cavalo reagir", not cena.reagindo() and cavalo.animacao == "parado")
 	var espacos: Array = JSON.parse_string(FileAccess.get_file_as_string(TelaEquipamentos.ESPACOS))["cavalo"]
-	_checa("um botao por espaco do cavalo", cena.get_node("Espacos").get_child_count() == espacos.size())
+	espacos = TelaEquipamentos.espacos_com_peca(espacos)  # só os espaços que têm peça no jogo
+	_checa("um botao por espaco do cavalo com peca", not espacos.is_empty() and cena.get_node("Espacos").get_child_count() == espacos.size())
 	var pecas := cena.get_node("RolagemPecas/Pecas")
 	var vigia := pecas.get_node_or_null("t_caparacao_vigia") as Button
 	var dragao := pecas.get_node_or_null("t_caparacao_dragao") as Button
