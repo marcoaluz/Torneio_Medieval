@@ -37,6 +37,7 @@ var _tam: Dictionary
 var _pontos: Dictionary
 var _camadas: Array[Sprite2D] = []
 var _tempo := 0.0
+static var _cobre := {}  ## textura da peça -> o brasão cai sobre ela?
 var _nos_pontos := {}  ## nome do ponto -> nó que o segue
 
 func _ready() -> void:
@@ -84,6 +85,21 @@ func montar() -> void:
 func vestir(novas: Dictionary) -> void:
 	pecas.merge(novas, true)
 	tocar(animacao, true)
+
+## O ponto (pontos.json) cai sobre o desenho da peça parada? Serve para não
+## colar o brasão da garupa no pelo do cavalo quando a peça é só uma sela.
+func _peca_cobre(s: Sprite2D, ponto: String) -> bool:
+	var chave := s.texture.resource_path
+	if not _cobre.has(chave):
+		var parado := chave.replace("_" + animacao + ".png", "_parado.png")
+		var img := (load(parado) as Texture2D).get_image() if ResourceLoader.exists(parado) else null
+		var p: Variant = _pontos.get(tamanho, {}).get("parado", {}).get(ponto)
+		if img == null or not p is Array:
+			_cobre[chave] = true
+		else:
+			var px := Vector2i(int(p[0][0]) + int(_tam["origem"][0]), int(p[0][1]) + int(_tam["origem"][1]))
+			_cobre[chave] = not Rect2i(Vector2i.ZERO, img.get_size()).has_point(px) or img.get_pixelv(px).a > 0.5
+	return _cobre[chave]
 
 ## Cores da casa a partir de nomes de paletas.json ({principal, secundaria,
 ## metal, neutro, pele, cabelo}).
@@ -205,7 +221,7 @@ func _posicionar_pontos() -> void:
 		var dona: String = _dados.get("pontos_camada", {}).get(ponto, "")
 		if dona != "":
 			var c := camada(dona)
-			no.visible = c != null and c.visible
+			no.visible = c != null and c.visible and c.texture != null and (dona != "caparacao" or _peca_cobre(c, ponto))
 		no.position = (no.get_parent() as Node2D).to_local(visual.to_global(Vector2(float(p[0]), float(p[1]))))
 
 ## A origem do quadro fica na origem do personagem (Visual), mesmo com a

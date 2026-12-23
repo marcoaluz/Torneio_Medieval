@@ -25,6 +25,14 @@ func _ready() -> void:
 	if tela == "titulo":
 		add_child(load("res://game/scenes/ui/tela_titulo.tscn").instantiate())
 		return
+	if tela in ["criacao", "brasao", "privacidade"]:
+		var ct: Control = load("res://game/scenes/ui/%s.tscn" % {"criacao": "criacao_personagem", "brasao": "editor_brasao", "privacidade": "tela_privacidade"}[tela]).instantiate()
+		add_child(ct)
+		if tela != "privacidade":
+			ct.sortear.call_deferred()
+		if OS.get_environment("TM_ABA") != "" and tela == "criacao":
+			ct._mudar_aba.call_deferred(OS.get_environment("TM_ABA"))
+		return
 	if tela == "bau":
 		var b: TelaBau = load("res://game/scenes/ui/tela_bau.tscn").instantiate()
 		add_child(b)

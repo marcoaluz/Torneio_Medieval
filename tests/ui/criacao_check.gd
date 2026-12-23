@@ -16,7 +16,7 @@ func _initialize() -> void:
 	root.add_child(tela)
 	await process_frame
 
-	_checa("titulo traduzido", tela.get_node("Titulo").text == "Seu cavaleiro")
+	_checa("titulo traduzido", tela._cab.titulo == "Seu cavaleiro")
 	tela.confirmar()
 	_checa("sem nome mostra erro traduzido", tela._erro.text == "Dê um nome ao seu cavaleiro." and not jog.tem_personagem())
 	tela._nome.text = "Sir Merda"

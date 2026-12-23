@@ -16,6 +16,7 @@ var _falas: Array = []
 var _i := 0
 var _tween: Tween
 var _jog: ServicoJogador
+var _cabeca: RetratoCabeca
 
 @onready var _retrato: ColorRect = $Caixa/Linha/Retrato
 @onready var _inicial: Label = $Caixa/Linha/Retrato/Inicial
@@ -31,6 +32,19 @@ func _ready() -> void:
 	_pular.text = tr("HIST_PULAR")
 	_dica.text = tr("HIST_TOQUE")
 	_pular.pressed.connect(_fim)
+	# O jogador aparece com a cabeça e os ombros dele, vestidos como estão.
+	_cabeca = RetratoCabeca.new()
+	_cabeca.name = "Cabeca"
+	_cabeca.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cabeca.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_retrato.add_child(_cabeca)
+	var moldura := ReferenceRect.new()
+	moldura.editor_only = false
+	moldura.border_width = 3.0
+	moldura.border_color = Color("8a6040")
+	moldura.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	moldura.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_retrato.add_child(moldura)
 
 ## Toca a cena `id`.
 func tocar(id: String) -> void:
@@ -70,6 +84,7 @@ func _mostrar() -> void:
 		var pal: Dictionary = Balanceamento.ler_json(CamadasPersonagem.PALETAS)
 		_retrato.color = Color(pal["cores_casa"].get(_jog.casa()["cores"]["principal"], "2c3a5a"))
 		_inicial.text = str(_nome.text).left(1)
+		_cabeca.vestir(_jog)
 	else:
 		var p: Dictionary = h["personagens"][quem]
 		_nome.text = tr(p["nome"])
@@ -77,7 +92,8 @@ func _mostrar() -> void:
 		_inicial.text = p["inicial"]
 	var arte := "res://game/art/sprites/retratos/%s_%s.png" % [quem, f.get("expressao", "neutro")]
 	_sprite.texture = load(arte) if ResourceLoader.exists(arte) else null
-	_inicial.visible = _sprite.texture == null
+	_cabeca.visible = quem == "jogador"
+	_inicial.visible = _sprite.texture == null and quem != "jogador"
 	_texto.text = tr(f["texto"])
 	_texto.visible_ratio = 0.0
 	_tween = create_tween()

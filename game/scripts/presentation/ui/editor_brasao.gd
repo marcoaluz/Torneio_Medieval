@@ -19,18 +19,20 @@ var _seletores := {}
 var _amostras := {}
 var _rng := RandomNumberGenerator.new()
 
-@onready var _campos: VBoxContainer = $Formulario/Coluna/Rolagem/Campos
-@onready var _grande: TextureRect = $Previa/Grande
-@onready var _bandeira: TextureRect = $Previa/Bandeira
-@onready var _cavaleiro: Cavaleiro = $Previa/Cavaleiro
+@onready var _campos: VBoxContainer = $Quadro/Coluna/Corpo/Formulario/Rolagem/Campos
+@onready var _cab: CabecalhoTela = $Quadro/Coluna/Cabecalho
+@onready var _grande: TextureRect = $Quadro/Coluna/Corpo/Nicho/Previa/Grande
+@onready var _bandeira: TextureRect = $Quadro/Coluna/Corpo/Nicho/Previa/Bandeira
+@onready var _cavaleiro: Cavaleiro = $Quadro/Coluna/Corpo/Nicho/Previa/Cavaleiro
 
 func _ready() -> void:
 	var cfg := GeradorBrasao.opcoes()
-	$Titulo.text = tr("ORDEM_BRASAO_TITULO" if alvo_ordem else "BRASAO_TITULO")
-	$Formulario/Coluna/Botoes/Sortear.text = tr("CRIACAO_SORTEAR")
-	$Formulario/Coluna/Botoes/Confirmar.text = tr("CRIACAO_CONFIRMAR")
-	$Formulario/Coluna/Botoes/Sortear.pressed.connect(sortear)
-	$Formulario/Coluna/Botoes/Confirmar.pressed.connect(confirmar)
+	_cab.botao_fechar.visible = false
+	_cab.titulo = tr("ORDEM_BRASAO_TITULO" if alvo_ordem else "BRASAO_TITULO")
+	$Quadro/Coluna/Corpo/Formulario/Botoes/Sortear.text = tr("CRIACAO_SORTEAR")
+	$Quadro/Coluna/Corpo/Formulario/Botoes/Confirmar.text = tr("CRIACAO_CONFIRMAR")
+	$Quadro/Coluna/Corpo/Formulario/Botoes/Sortear.pressed.connect(sortear)
+	$Quadro/Coluna/Corpo/Formulario/Botoes/Confirmar.pressed.connect(confirmar)
 	var jog := get_node_or_null("/root/Jogador") as ServicoJogador
 	var atual: Dictionary = jog.casa().get("brasao", {}) if jog else {}
 	if alvo_ordem and jog:
@@ -77,14 +79,18 @@ func confirmar() -> void:
 	if f and jog and not jog.tutorial_concluido():
 		f.concluiu("brasao")
 
-func _rotulo(chave_texto: String) -> void:
-	var l := Label.new()
-	l.text = tr(chave_texto)
-	l.add_theme_color_override("font_color", Color(0.85, 0.72, 0.45))
+func _linha(chave_texto: String, campo: Control) -> void:
+	var l := Ui.linha(8)
+	var r := Ui.rotulo(tr(chave_texto), "Destaque")
+	r.size_flags_horizontal = Control.SIZE_FILL
+	r.custom_minimum_size.x = 110
+	r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_child(r)
+	campo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.add_child(campo)
 	_campos.add_child(l)
 
 func _seletor(chave: String, chave_texto: String, valores: Array) -> void:
-	_rotulo(chave_texto)
 	var s := Seletor.new()
 	var lista: Array = []
 	var grupo := chave.to_upper()
@@ -92,18 +98,17 @@ func _seletor(chave: String, chave_texto: String, valores: Array) -> void:
 		lista.append({"valor": v, "texto": tr("BRASAO_%s_%s" % [grupo, v.to_upper()])})
 	s.definir_opcoes(lista, brasao[chave])
 	s.mudou.connect(func(v): brasao[chave] = v; atualizar_previa())
-	_campos.add_child(s)
+	_linha(chave_texto, s)
 	_seletores[chave] = s
 
 func _cor(chave: String, chave_texto: String) -> void:
-	_rotulo(chave_texto)
 	var pal: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(CamadasPersonagem.PALETAS))["cores_casa"]
 	var cores := {}
 	for nome: String in GeradorBrasao.opcoes()["cores"]:
 		cores[nome] = Color(pal[nome])
 	var a := AmostrasCor.new()
-	a.columns = 8
-	_campos.add_child(a)
+	a.columns = 4
+	_linha(chave_texto, a)
 	a.definir(cores, brasao[chave], "COR_")
 	a.escolhida.connect(func(n): brasao[chave] = n; atualizar_previa())
 	_amostras[chave] = a

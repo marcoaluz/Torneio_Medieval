@@ -43,7 +43,10 @@ void fragment() {
 		float l = max(tex.r, max(tex.g, tex.b));
 		vec3 pesos = usa_mascara ? texture(mascara, UV).rgb : vec3(0.0);
 		float resto = clamp(1.0 - pesos.r - pesos.g - pesos.b, 0.0, 1.0);
-		vec3 base = material_padrao == 0 ? tex.rgb : rampa(cores[material_padrao].rgb, l);
+		// A pele vem desenhada clara: o tom escolhido fica no meio-claro do
+		// desenho, senão a pele pálida vira branco.
+		float lb = material_padrao == 5 ? l * 0.66 : l;
+		vec3 base = material_padrao == 0 ? tex.rgb : rampa(cores[material_padrao].rgb, lb);
 		vec3 cor = rampa(cores[1].rgb, l) * pesos.r + rampa(cores[2].rgb, l) * pesos.g
 			+ rampa(cores[3].rgb, l) * pesos.b + base * resto;
 		COLOR = vec4(cor, tex.a) * cor_vertice;

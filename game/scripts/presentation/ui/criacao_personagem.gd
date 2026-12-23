@@ -19,24 +19,30 @@ var _op: Dictionary
 var _pal: Dictionary
 var _seletores := {}
 var _amostras := {}
+## Aba do formulário: "cavaleiro" ou "casa".
+var aba := "cavaleiro"
+var _grupos := {}  ## aba -> coluna com os campos dela
 var _rng := RandomNumberGenerator.new()
 
-@onready var _campos: VBoxContainer = $Formulario/Coluna/Rolagem/Campos
+@onready var _campos: VBoxContainer = $Quadro/Coluna/Corpo/Formulario/Rolagem/Campos
 @onready var _nome: LineEdit
 @onready var _casa: LineEdit
-@onready var _erro: Label = $Formulario/Coluna/Erro
-@onready var _cavaleiro: Cavaleiro = $Previa/Cavaleiro
-@onready var _retrato: CamadasPersonagem = $Previa/Retrato
+@onready var _cab: CabecalhoTela = $Quadro/Coluna/Cabecalho
+@onready var _abas: HBoxContainer = $Quadro/Coluna/Corpo/Formulario/Abas
+@onready var _erro: Label = $Quadro/Coluna/Corpo/Formulario/Erro
+@onready var _cavaleiro: Cavaleiro = $Quadro/Coluna/Corpo/Nicho/Previa/Cavaleiro
+@onready var _retrato: CamadasPersonagem = $Quadro/Coluna/Corpo/Nicho/Previa/Retrato
 
 func _ready() -> void:
 	_op = _ler(OPCOES)
 	_pal = _ler(CamadasPersonagem.PALETAS)
-	$Titulo.text = tr("CRIACAO_TITULO")
-	$Formulario/Coluna/Botoes/Sortear.text = tr("CRIACAO_SORTEAR")
-	$Formulario/Coluna/Botoes/Confirmar.text = tr("CRIACAO_CONFIRMAR")
-	$Formulario/Coluna/Botoes/Sortear.pressed.connect(sortear)
-	$Formulario/Coluna/Botoes/Confirmar.pressed.connect(confirmar)
-	_erro.text = ""
+	_cab.titulo = tr("CRIACAO_TITULO")
+	_cab.botao_fechar.visible = false
+	$Quadro/Coluna/Corpo/Formulario/Botoes/Sortear.text = tr("CRIACAO_SORTEAR")
+	$Quadro/Coluna/Corpo/Formulario/Botoes/Confirmar.text = tr("CRIACAO_CONFIRMAR")
+	$Quadro/Coluna/Corpo/Formulario/Botoes/Sortear.pressed.connect(sortear)
+	$Quadro/Coluna/Corpo/Formulario/Botoes/Confirmar.pressed.connect(confirmar)
+	_mostrar_erro("")
 	escolha = {"nome": "", "nome_casa": "", "corpo": _op["corpos"][0], "rosto": _op["rostos"][0],
 		"cabelo": _op["cabelos"][0], "cor_cabelo": "castanho", "pele": "media",
 		"cor_principal": "azul_real", "cor_secundaria": "ouro_velho", "pelagem": _op["pelagens"][0]}
@@ -48,7 +54,7 @@ func _ready() -> void:
 ## Preenche os campos com escolhas aleatórias (nome conforme o corpo).
 func sortear() -> void:
 	var nomes := _ler(SORTEIO)
-	for chave: String in ["corpo", "rosto", "cabelo", "pelagem"]:
+	for chave: String in _seletores:
 		var lista: Array = _op[_plural(chave)]
 		(_seletores[chave] as Seletor).escolher(lista[_rng.randi() % lista.size()])
 	for chave: String in ["cor_cabelo", "pele"]:
@@ -61,7 +67,7 @@ func sortear() -> void:
 	var lista_nomes: Array = nomes["femininos"] if escolha["corpo"] == "feminino" else nomes["masculinos"]
 	_nome.text = lista_nomes[_rng.randi() % lista_nomes.size()]
 	_casa.text = nomes["casas"][_rng.randi() % nomes["casas"].size()]
-	_erro.text = ""
+	_mostrar_erro("")
 
 func confirmar() -> void:
 	escolha["nome"] = _nome.text
@@ -71,9 +77,13 @@ func confirmar() -> void:
 		return
 	var r := jog.criar_personagem(escolha)
 	if not r["ok"]:
-		_erro.text = tr("ERRO_" + str(r["erro"]).to_upper())
+		_mostrar_erro(tr("ERRO_" + str(r["erro"]).to_upper()))
+		if _nome.text.strip_edges() == "":
+			_mudar_aba("cavaleiro")
+		elif _casa.text.strip_edges() == "":
+			_mudar_aba("casa")
 		return
-	_erro.text = ""
+	_mostrar_erro("")
 	personagem_criado.emit()
 	var f := get_node_or_null("/root/Fluxo") as FluxoTelas
 	if f and not jog.tutorial_concluido():
@@ -84,37 +94,62 @@ func atualizar_previa() -> void:
 		"pele": escolha["pele"], "cabelo": escolha["cor_cabelo"]}
 	_cavaleiro.definir_casa(casa)
 	_cavaleiro.camadas().vestir({"corpo": escolha["corpo"], "pelagem": escolha["pelagem"]})
+	# O brasão só é escolhido no passo seguinte: até lá, a estrela nas cores da casa.
+	var brasao := GeradorBrasao.completar({"cor1": casa["principal"], "cor2": casa["secundaria"], "cor_simbolo": casa["secundaria"]})
+	_cavaleiro.definir_brasao(brasao)
 	_retrato.definir_casa(casa)
 	_retrato.vestir({"corpo": escolha["corpo"], "rosto": escolha["rosto"], "cabelo": escolha["cabelo"]})
+	_retrato.definir_brasao(brasao)
+
+func _mostrar_erro(texto: String) -> void:
+	_erro.text = texto
+	_erro.visible = texto != ""
 
 func _montar() -> void:
-	_nome = _campo_texto("CRIACAO_NOME")
-	_casa = _campo_texto("CRIACAO_CASA")
-	_campo_seletor("corpo", "CRIACAO_CORPO", "CORPO_")
-	_campo_seletor("rosto", "CRIACAO_ROSTO", "")
-	_campo_seletor("cabelo", "CRIACAO_CABELO", "")
-	_campo_cor("cor_cabelo", "CRIACAO_COR_CABELO", "cabelos", "CABELO_")
-	_campo_cor("pele", "CRIACAO_PELE", "peles", "PELE_")
-	_campo_cor("cor_principal", "CRIACAO_COR_PRINCIPAL", "cores_casa", "COR_")
-	_campo_cor("cor_secundaria", "CRIACAO_COR_SECUNDARIA", "cores_casa", "COR_")
-	_campo_seletor("pelagem", "CRIACAO_PELAGEM", "PELAGEM_")
+	for id in ["cavaleiro", "casa"]:
+		_grupos[id] = Ui.coluna(6)
+		_grupos[id].size_flags_vertical = Control.SIZE_FILL
+		_campos.add_child(_grupos[id])
+	_nome = _campo_texto("cavaleiro", "CRIACAO_NOME")
+	_campo_seletor("cavaleiro", "corpo", "CRIACAO_CORPO", "CORPO_")
+	if (_op["rostos"] as Array).size() > 1:  # com um rosto só não há o que escolher
+		_campo_seletor("cavaleiro", "rosto", "CRIACAO_ROSTO", "")
+	_campo_seletor("cavaleiro", "cabelo", "CRIACAO_CABELO", "")
+	_campo_cor("cavaleiro", "cor_cabelo", "CRIACAO_COR_CABELO", "cabelos", "CABELO_")
+	_campo_cor("cavaleiro", "pele", "CRIACAO_PELE", "peles", "PELE_")
+	_casa = _campo_texto("casa", "CRIACAO_CASA")
+	_campo_cor("casa", "cor_principal", "CRIACAO_COR_PRINCIPAL", "cores_casa", "COR_")
+	_campo_cor("casa", "cor_secundaria", "CRIACAO_COR_SECUNDARIA", "cores_casa", "COR_")
+	_campo_seletor("casa", "pelagem", "CRIACAO_PELAGEM", "PELAGEM_")
+	_mudar_aba(aba)
 
-func _rotulo(chave_texto: String) -> void:
-	var l := Label.new()
-	l.text = tr(chave_texto)
-	l.add_theme_color_override("font_color", Color(0.85, 0.72, 0.45))
-	_campos.add_child(l)
+func _mudar_aba(id: String) -> void:
+	aba = id
+	Ui.abas(_abas, _grupos.keys().map(func(a): return [a, tr("CRIACAO_ABA_" + str(a).to_upper())]), aba, _mudar_aba)
+	for g: String in _grupos:
+		_grupos[g].visible = g == aba
 
-func _campo_texto(chave_texto: String) -> LineEdit:
-	_rotulo(chave_texto)
+## Linha "nome: campo" dentro do grupo da aba.
+func _linha(grupo: String, chave_texto: String, campo: Control) -> void:
+	var l := Ui.linha(8)
+	var r := Ui.rotulo(tr(chave_texto), "Destaque")
+	r.size_flags_horizontal = Control.SIZE_FILL
+	r.custom_minimum_size.x = 110
+	r.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_child(r)
+	campo.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.add_child(campo)
+	_grupos[grupo].add_child(l)
+
+func _campo_texto(grupo: String, chave_texto: String) -> LineEdit:
 	var e := LineEdit.new()
 	e.max_length = 20
 	e.placeholder_text = tr(chave_texto)
-	_campos.add_child(e)
+	e.custom_minimum_size.y = 64
+	_linha(grupo, chave_texto, e)
 	return e
 
-func _campo_seletor(chave: String, chave_texto: String, prefixo: String) -> void:
-	_rotulo(chave_texto)
+func _campo_seletor(grupo: String, chave: String, chave_texto: String, prefixo: String) -> void:
 	var s := Seletor.new()
 	var lista: Array = []
 	for v: String in _op[_plural(chave)]:
@@ -122,18 +157,17 @@ func _campo_seletor(chave: String, chave_texto: String, prefixo: String) -> void
 		lista.append({"valor": v, "texto": texto})
 	s.definir_opcoes(lista, escolha[chave])
 	s.mudou.connect(func(v): escolha[chave] = v; atualizar_previa())
-	_campos.add_child(s)
+	_linha(grupo, chave_texto, s)
 	_seletores[chave] = s
 
-func _campo_cor(chave: String, chave_texto: String, grupo_paleta: String, prefixo: String) -> void:
-	_rotulo(chave_texto)
+func _campo_cor(grupo: String, chave: String, chave_texto: String, grupo_paleta: String, prefixo: String) -> void:
 	var a := AmostrasCor.new()
-	a.columns = 8
+	a.columns = 4
 	var cores := {}
 	for nome: String in _op[_lista_cor(chave)]:
 		cores[nome] = Color(_pal[grupo_paleta][nome])
-	_campos.add_child(a)
 	a.definir(cores, escolha[chave], prefixo)
+	_linha(grupo, chave_texto, a)
 	a.escolhida.connect(func(n): escolha[chave] = n; atualizar_previa())
 	_amostras[chave] = a
 

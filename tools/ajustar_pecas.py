@@ -4,6 +4,8 @@
 #    todo o campo vermelho = cor principal da casa, borda cinza = metal, latao = original;
 #  - elmo do escudeiro montado: tira a aba de chapeu e os pixels soltos (a pe ja e liso);
 #  - lancas: tapa o aro vazado da guarda e tira o rastro cinza embaixo da haste.
+#  - peitorais montados: apaga a cabeca e as maos que vieram desenhadas junto (quem manda no
+#    rosto e na pele e a camada do corpo) e completa a testa do rosto feminino.
 # Uso: python3 -E -P tools/ajustar_pecas.py
 import glob
 import os
@@ -167,8 +169,71 @@ def aros(vazio):
     return grupos
 
 
+def pele(c):
+    r, g, b = c[:3]
+    return r > 130 and r > g * 1.18 and g > b * 0.95 and g > r * 0.45
+
+
+def cabecas(anim):
+    """Por quadro da justa: (linha do queixo, linha do ombro, pixels da cabeca, pixels de pele)."""
+    base = f"{RAIZ}/justa/"
+    rosto = Image.open(f"{base}rosto_masculino_1_{anim}.png").convert("RGBA").load()
+    im = Image.open(f"{base}cabelo_1_{anim}.png").convert("RGBA")
+    cab, saida = im.load(), []
+    for x0 in quadros(im, 160):
+        pts = [(x, y) for x in range(x0, x0 + 160) for y in range(160) if rosto[x, y][3] > 8]
+        topo = min(y for _x, y in pts)
+        face = [p for p in pts if p[1] < topo + 18]
+        queixo = max(y for _x, y in face)
+        cabelo = [(x, y) for x in range(x0, x0 + 160) for y in range(queixo) if cab[x, y][3] > 8]
+        saida.append((queixo, queixo - 3, set(face) | set(cabelo), set(pts)))
+    return saida
+
+
+def peitoral(arq, cabs):
+    im = Image.open(arq).convert("RGBA")
+    mas_arq = arq.replace(".png", "_mascara.png")
+    mas = Image.open(mas_arq).convert("RGBA") if os.path.exists(mas_arq) else None
+    px, mp = im.load(), mas.load() if mas else None
+    for i, x0 in enumerate(quadros(im, 160)):
+        queixo, ombro, cabeca, carne = cabs[i]
+        for y in range(im.height):
+            for x in range(x0, x0 + 160):
+                if px[x, y][3] and (y < ombro or (x, y) in cabeca or ((x, y) in carne and pele(px[x, y]))):
+                    px[x, y] = (0, 0, 0, 0)
+                    if mp:
+                        mp[x, y] = (0, 0, 0, 0)
+    im.save(arq)
+    if mas:
+        mas.save(mas_arq)
+
+
+def testa_feminina(anim, cabs):
+    base = f"{RAIZ}/justa/"
+    im = Image.open(f"{base}rosto_feminino_1_{anim}.png").convert("RGBA")
+    px = im.load()
+    corpo = Image.open(f"{base}corpo_feminino_{anim}.png").convert("RGBA").load()
+    cab = Image.open(f"{base}cabelo_1_{anim}.png").convert("RGBA").load()
+    for queixo, _o, cabeca, _c in cabs:
+        linhas = {}
+        for x, y in cabeca:
+            linhas.setdefault(y, []).append(x)
+        for y, xs in linhas.items():
+            for x in range(min(xs), max(xs) + 1):  # furos entre o cabelo e o rosto
+                if y < queixo - 4 and px[x, y][3] <= 8 and corpo[x, y][3] <= 8 and cab[x, y][3] <= 8:
+                    px[x, y] = (158, 158, 158, 255)
+    im.save(f"{base}rosto_feminino_1_{anim}.png")
+
+
 def main():
     n = 0
+    for anim in ("galope", "parado"):
+        cabs = cabecas(anim)
+        testa_feminina(anim, cabs)
+        for arq in sorted(glob.glob(f"{RAIZ}/justa/peitoral_*_{anim}.png")):
+            if "provisorio" not in arq:
+                peitoral(arq, cabs)
+                n += 1
     for tam in QUADRO:
         for arq in sorted(glob.glob(f"{RAIZ}/{tam}/escudo_*.png")):
             if not arq.endswith("_mascara.png") and "provisorio" not in arq:

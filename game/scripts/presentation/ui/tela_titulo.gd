@@ -4,7 +4,7 @@ extends Control
 ## já jogou (reinstalou). Avisa o Fluxo.
 
 func _ready() -> void:
-	$Coluna/Titulo.text = tr("JOGO_TITULO")
+	$Coluna/Faixa/Titulo.text = tr("JOGO_TITULO")
 	$Coluna/Comecar.text = tr("INICIO_COMECAR")
 	$Coluna/Pular.text = tr("INICIO_PULAR_TUTORIAL")
 	$Coluna/Comecar.pressed.connect(comecar)
@@ -30,15 +30,15 @@ func _arte_de_fundo() -> void:
 	var col := $Coluna as VBoxContainer
 	col.anchor_top = 0.0
 	col.anchor_bottom = 1.0
-	col.offset_top = 6.0
-	col.offset_bottom = -24.0
+	col.offset_top = 10.0
+	col.offset_bottom = -14.0
 	col.alignment = BoxContainer.ALIGNMENT_BEGIN
 	# O título fica no alto; um espaçador empurra os botões para baixo.
 	var espaco := Control.new()
 	espaco.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	espaco.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(espaco)
-	col.move_child(espaco, $Coluna/Titulo.get_index() + 1)
+	col.move_child(espaco, $Coluna/Faixa.get_index() + 1)
 
 const CENA_PRIVACIDADE := preload("res://game/scenes/ui/tela_privacidade.tscn")
 

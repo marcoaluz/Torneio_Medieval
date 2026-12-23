@@ -27,20 +27,22 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = -200.0
-offset_right = -40.0
-offset_bottom = -24.0
+offset_left = 24.0
+offset_top = -196.0
+offset_right = -24.0
+offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
+theme_type_variation = &"CartaoDestaque"
 
 [node name="Linha" type="HBoxContainer" parent="Caixa"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 16
 
 [node name="Retrato" type="ColorRect" parent="Caixa/Linha"]
-custom_minimum_size = Vector2(128, 128)
+custom_minimum_size = Vector2(160, 160)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -52,24 +54,27 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 horizontal_alignment = 1
 vertical_alignment = 1
-theme_override_font_sizes/font_size = 56
+theme_override_font_sizes/font_size = 64
 
 [node name="Sprite" type="TextureRect" parent="Caixa/Linha/Retrato"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+texture_filter = 1
 mouse_filter = 2
+expand_mode = 1
 stretch_mode = 5
 
 [node name="Coluna" type="VBoxContainer" parent="Caixa/Linha"]
 layout_mode = 2
+theme_override_constants/separation = 0
 size_flags_horizontal = 3
 mouse_filter = 2
 
 [node name="Nome" type="Label" parent="Caixa/Linha/Coluna"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
+theme_type_variation = &"Titulo"
 
 [node name="Texto" type="Label" parent="Caixa/Linha/Coluna"]
 layout_mode = 2
@@ -78,6 +83,7 @@ autowrap_mode = 3
 
 [node name="Dica" type="Label" parent="Caixa/Linha/Coluna"]
 layout_mode = 2
+theme_type_variation = &"Suave"
 horizontal_alignment = 2
 
 [node name="Pular" type="Button" parent="."]
@@ -85,9 +91,9 @@ layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -110.0
-offset_top = 56.0
+offset_left = -136.0
+offset_top = 16.0
 offset_right = -16.0
-offset_bottom = 92.0
+offset_bottom = 80.0
 grow_horizontal = 0
 focus_mode = 0

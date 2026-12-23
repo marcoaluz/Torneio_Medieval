@@ -28,28 +28,39 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -180.0
+offset_left = -300.0
 offset_top = -110.0
-offset_right = 180.0
+offset_right = 300.0
 offset_bottom = 110.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 8
 alignment = 1
 
-[node name="Titulo" type="Label" parent="Coluna"]
+[node name="Faixa" type="PanelContainer" parent="Coluna"]
+custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.86, 0.5, 1)
-theme_override_colors/font_outline_color = Color(0.1, 0.06, 0.04, 1)
-theme_override_constants/outline_size = 6
-theme_override_font_sizes/font_size = 38
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"Faixa"
+
+[node name="Titulo" type="Label" parent="Coluna/Faixa"]
+layout_mode = 2
+theme_type_variation = &"Titulo"
+theme_override_constants/outline_size = 10
+theme_override_font_sizes/font_size = 60
 horizontal_alignment = 1
 
 [node name="Comecar" type="Button" parent="Coluna"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(320, 80)
 layout_mode = 2
+size_flags_horizontal = 4
 focus_mode = 0
+theme_type_variation = &"BotaoVerde"
+theme_override_font_sizes/font_size = 32
 
 [node name="Pular" type="Button" parent="Coluna"]
+custom_minimum_size = Vector2(440, 64)
 layout_mode = 2
+size_flags_horizontal = 4
 focus_mode = 0

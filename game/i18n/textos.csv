@@ -1293,3 +1293,5 @@ COMPASSO_CEDO,Cedo,Early
 COMPASSO_TARDE,Tarde,Late
 COMPASSO_PERDIDO,Perdeu a batida,Missed the beat
 UI_MAIS_XP,+{n} XP,+{n} XP
+CRIACAO_ABA_CAVALEIRO,Cavaleiro,Knight
+CRIACAO_ABA_CASA,Casa e cavalo,House and horse
