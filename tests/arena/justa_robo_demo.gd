@@ -5,6 +5,7 @@ extends Node
 ## TM_LANCA=<px>: na Corrida, o robô toca no compasso, deixa o dedo na tela e
 ## arrasta a lança <px> na vertical (negativo = sobe), segurando até a Mira;
 ## lá ele só solta (o golpe sai na altura escolhida).
+## TM_TORNEIO=<id> (TM_INDICE=<n>): joga essa disputa do PvE em vez da justa livre.
 
 var _lanca := float(OS.get_environment("TM_LANCA")) if OS.get_environment("TM_LANCA") != "" else 0.0
 var _arrastado := 0.0
@@ -12,6 +13,26 @@ var _segurando_lanca := false
 
 @onready var arena: Arena = $Arena
 @onready var c: ControladorJusta = $Arena/Justa
+
+func _enter_tree() -> void:
+	TranslationServer.set_locale("pt_BR")
+	var torneio := OS.get_environment("TM_TORNEIO")
+	if torneio == "":
+		return
+	var jog := get_node("/root/Jogador") as ServicoJogador
+	DirAccess.make_dir_recursive_absolute("user://demo_robo/")
+	jog.caminho_save = "user://demo_robo/jogador.json"
+	jog.estado = jog.novo_estado()
+	jog.estado["criado_em"] = int(jog.estado["criado_em"]) - 200000
+	jog.estado["cavaleiro"]["nome"] = "Isolda"
+	jog.estado["cavaleiro"]["nivel"] = 12
+	jog.estado["pve"]["regiao"] = jog.regiao_do_torneio(torneio)
+	# As anteriores da chave já vencidas, para o resultado valer.
+	jog.estado["pve"]["torneios"][torneio] = {"proxima": int(OS.get_environment("TM_INDICE")), "estrelas": {}, "falhou": false, "concluido": false}
+	jog.salvar()  # o _ready do serviço, que vem depois, lê daqui
+	var fluxo := get_node("/root/Fluxo") as FluxoTelas
+	fluxo.disputa = {"torneio": torneio, "indice": int(OS.get_environment("TM_INDICE"))}
+	fluxo.modo_justa = "disputa"
 
 func _ready() -> void:
 	c.fase_mudou.connect(func(f, _a, p): print("ROBO fase %s passada %d t=%d" % [JustaFases.NOMES_FASE[f], p, c.justa.fases.tempo_total_ms]))

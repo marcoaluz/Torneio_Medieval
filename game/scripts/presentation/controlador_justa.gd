@@ -217,7 +217,7 @@ func iniciar(semente_fixa := -1) -> void:
 	disputa = fluxo.disputa.duplicate() if fluxo and fluxo.em_disputa() else {}
 	resultado_disputa = {}
 	nome_rival = "RIVAL_" + perfil_rival.to_upper() if perfil_rival != "" else ""
-	nome_jogador = ""
+	nome_jogador = str(jog_d.cavaleiro().get("nome", "")) if jog_d and modo in ["disputa", "livre", "pvp"] else ""
 	var rv := {}
 	anuncio_titulo = ""
 	if jog_d and jog_d.titulo() != "" and modo in ["disputa", "livre", "pvp"]:

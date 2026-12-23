@@ -307,7 +307,7 @@ ARAUTO_EXIBICAO_MIRA,"O arauto: A mira! O cavaleiro arrasta a ponta da lança at
 ARAUTO_EXIBICAO_IMPACTO,"O arauto: O choque! Capacete vale 3, peito 2, escudo 1. Acertar o cavalo é falta. Derrubar vence na hora!","The herald: The clash! Helm is worth 3, chest 2, shield 1. Hitting the horse is a foul. An unhorsing wins at once!"
 DICA_APRESENTACAO,Toque para pular a apresentação.,Tap to skip the introduction.
 DICA_LARGADA,Espere a bandeira baixar e toque logo em seguida!,Wait for the flag to drop and tap right after!
-DICA_CORRIDA,Toque quando a barra de baixo brilhar: esse é o compasso do galope.,Tap when the bottom bar glows: that is the gallop beat.
+DICA_CORRIDA,Toque quando o anel encostar na ferradura: esse é o compasso do galope.,Tap when the ring closes on the horseshoe: that is the gallop beat.
 DICA_MIRA,"Segure, arraste a ponta da lança até o peito ou o capacete e solte.","Hold, drag the lance tip to the chest or helm, and release."
 DICA_IMPACTO,O choque! Veja onde a lança acertou.,The clash! See where your lance hit.
 RIVAL_TUTORIAL,Escudeiro Simão,Squire Simão
@@ -1288,3 +1288,8 @@ PERFIL_ABA_CASA,A casa,The house
 VILA_ABRE_NIVEL,Nível {nivel},Level {nivel}
 VILA_XP,{xp}/{total} XP,{xp}/{total} XP
 VILA_JUSTAR_LIVRE,circuito vencido,circuit complete
+COMPASSO_NO_TEMPO,No tempo!,On the beat!
+COMPASSO_CEDO,Cedo,Early
+COMPASSO_TARDE,Tarde,Late
+COMPASSO_PERDIDO,Perdeu a batida,Missed the beat
+UI_MAIS_XP,+{n} XP,+{n} XP

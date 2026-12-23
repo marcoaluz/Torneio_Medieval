@@ -2,8 +2,9 @@ class_name InterfaceJusta
 extends Control
 ## Interface da justa (Pacote 1.7): plaquinhas no topo (jogador à esquerda,
 ## rival à direita), placar e "Passada 1/3" no centro, letreiro curto para
-## largada/golpe/habilidade, barra de distância embaixo, botão redondo de
-## habilidade no canto inferior direito e o resultado no fim.
+## largada/golpe/habilidade, barra de distância embaixo, compasso do galope no
+## canto esquerdo, botão da habilidade no direito (trocam no modo canhoto) e o
+## cartão do resultado no fim, com estrelas e prêmios.
 ## Só mostra: lê o estado da Justa e escuta os sinais do ControladorJusta.
 ## Textos sempre por tr() (game/i18n/textos.csv). Só o botão recebe toque.
 
@@ -21,10 +22,14 @@ const COR_LARGADA := {"perfeita": Color(1.0, 0.84, 0.35), "boa": Color(0.92, 0.9
 @onready var passada: Label = $Topo/Centro/Passada
 @onready var letreiro: Label = $Letreiro
 @onready var resultado: PanelContainer = $Resultado
-@onready var resultado_titulo: Label = $Resultado/Coluna/Titulo
+@onready var resultado_titulo: Label = $Resultado/Coluna/Faixa/Titulo
 @onready var resultado_motivo: Label = $Resultado/Coluna/Motivo
 @onready var resultado_dica: Label = $Resultado/Coluna/Dica
+@onready var _estrelas: HBoxContainer = $Resultado/Coluna/Estrelas
+@onready var _premios: HFlowContainer = $Resultado/Coluna/Premios
 @onready var barra: BarraDistancia = $BarraDistancia
+@onready var compasso: CompassoGalope = $Compasso
+@onready var _dica: Label = $Dica
 @onready var botao: BotaoHabilidade = $BotaoHabilidade
 
 var _armadura_inicial_jogador := 0
@@ -34,6 +39,7 @@ var _tempo_largada := 0.0
 var _aviso_largada: PanelContainer
 var _largada_titulo: Label
 var _largada_detalhe: Label
+var _raios: RaiosLuz
 
 func _ready() -> void:
 	_vestir_arte()
@@ -45,13 +51,17 @@ func _ready() -> void:
 	_criar_aviso_largada()
 	resultado.visible = false
 	botao.visible = false
+	compasso.visible = false
+	_dica.visible = false
 	botao.pressed.connect(_ao_apertar_botao)
 	# Modo canhoto (3.24): o botão da habilidade vai para a esquerda.
 	var ac := get_node_or_null("/root/Acessibilidade") as OpcoesAcessibilidade
 	if ac and ac.canhoto():
-		OpcoesAcessibilidade.espelhar(botao)
+		for c: Control in [botao, compasso, barra, _dica]:
+			OpcoesAcessibilidade.espelhar(c)
 	if controlador:
 		controlador.apresentacao_comecou.connect(_ao_comecar_passada)
+		controlador.toque_galope.connect(func(res, desvio, _v, _f): compasso.mostrar(res, desvio))
 		controlador.largada_avaliada.connect(_ao_avaliar_largada)
 		controlador.habilidade_ativada.connect(_ao_ativar_habilidade)
 		controlador.impacto_resolvido.connect(_ao_resolver_impacto)
@@ -87,6 +97,9 @@ func _process(delta: float) -> void:
 	else:
 		passada.text = tr("JUSTA_PASSADA").format({"atual": j.fases.passada, "total": total})
 	_atualizar_botao(j)
+	compasso.visible = j.fases.fase == JustaFases.Fase.CORRIDA
+	if compasso.visible:
+		compasso.acompanhar(j.jogador)
 
 func _atualizar_botao(j: Justa) -> void:
 	var nome := j.habilidade_ativa_de(true)
@@ -106,26 +119,30 @@ func _ao_apertar_botao() -> void:
 		controlador.ativar_habilidade()
 
 func _ao_comecar_passada(numero: int) -> void:
+	compasso.comecar()
 	if numero != 1:
 		return
 	var j := controlador.justa
 	resultado.visible = false
+	if _raios:
+		_raios.visible = false
 	_armadura_inicial_jogador = _soma_armadura(j.lado_jogador)
 	_armadura_inicial_rival = _soma_armadura(j.lado_rival)
 	plaquinha_jogador.definir(tr(controlador.nome_jogador if controlador.nome_jogador != "" else "JUSTA_NOME_JOGADOR"), controlador.arena.jogador.cor_casa, controlador.arena.jogador.brasao_textura())
 	plaquinha_rival.definir(tr(controlador.nome_rival) if controlador.nome_rival != "" else "", controlador.arena.rival.cor_casa, controlador.arena.rival.brasao_textura())
+	barra.definir_casas(controlador.arena.jogador.brasao_textura(), controlador.arena.jogador.cor_casa,
+		controlador.arena.rival.brasao_textura(), controlador.arena.rival.cor_casa)
 	plaquinha_jogador.definir_retrato(controlador.arena.jogador.camadas())
 	plaquinha_rival.definir_retrato(controlador.arena.rival.camadas())
 
 ## Exibição: o arauto explica cada fase. Tutorial: a dica da fase fica na tela.
 func _ao_mudar_fase(f: JustaFases.Fase, _anterior: JustaFases.Fase, _p: int) -> void:
-	var dica: Label = $Dica
 	var nome := JustaFases.NOMES_FASE[f].to_upper()
 	match controlador.modo:
 		"exibicao":
-			dica.text = tr("ARAUTO_EXIBICAO_" + nome) if f != JustaFases.Fase.FIM else ""
+			_dica.text = tr("ARAUTO_EXIBICAO_" + nome) if f != JustaFases.Fase.FIM else ""
 		"tutorial":
-			dica.text = tr("DICA_" + nome) if f != JustaFases.Fase.FIM else ""
+			_dica.text = tr("DICA_" + nome) if f != JustaFases.Fase.FIM else ""
 		"disputa", "livre":
 			# Na apresentação o arauto anuncia o título do jogador (3.21) e lê a
 			# provocação do campeão e os desafios.
@@ -137,9 +154,10 @@ func _ao_mudar_fase(f: JustaFases.Fase, _anterior: JustaFases.Fase, _p: int) -> 
 					linhas.append(tr("ARAUTO_PROVOCACAO").format({"texto": tr(controlador.provocacao)}))
 				for d: String in controlador.desafios:
 					linhas.append(tr("DESAFIO_" + d.to_upper()))
-			dica.text = "\n".join(linhas)
+			_dica.text = "\n".join(linhas)
 		_:
-			dica.text = ""
+			_dica.text = ""
+	_dica.visible = _dica.text != ""
 
 func _ao_avaliar_largada(_p: int, qualidade: String, reacao: int, queimada: bool) -> void:
 	mostrar_largada(qualidade, reacao, queimada)
@@ -172,46 +190,43 @@ func mostrar_largada(qualidade: String, reacao: int, queimada: bool) -> void:
 	_aviso_largada.modulate.a = 1.0
 	_tempo_largada = duracao_largada
 	# Entra com um pulo curto (escala), centrado.
-	_aviso_largada.reset_size()
 	_aviso_largada.pivot_offset = _aviso_largada.size * 0.5
-	_aviso_largada.scale = Vector2(1.25, 1.25)
+	_aviso_largada.scale = Vector2(1.15, 1.15)
 	create_tween().tween_property(_aviso_largada, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
+## No canto direito, acima do botão: não cobre o cavaleiro nem o compasso.
 func _criar_aviso_largada() -> void:
 	_aviso_largada = PanelContainer.new()
 	_aviso_largada.name = "AvisoLargada"
+	_aviso_largada.theme_type_variation = "Cartao"
 	_aviso_largada.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_aviso_largada.set_anchors_preset(Control.PRESET_CENTER_TOP)
-	_aviso_largada.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_aviso_largada.offset_top = 104.0
-	var c := ArteUi.caixa("painel", Vector2(26, 16))
-	if c:
-		_aviso_largada.add_theme_stylebox_override("panel", c)
-	else:
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color(0.08, 0.06, 0.05, 0.78)
-		sb.set_content_margin_all(8)
-		_aviso_largada.add_theme_stylebox_override("panel", sb)
-	var coluna := VBoxContainer.new()
+	_aviso_largada.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	_aviso_largada.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_aviso_largada.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_aviso_largada.offset_right = -12.0
+	_aviso_largada.offset_left = -302.0
+	_aviso_largada.offset_top = -104.0
+	_aviso_largada.offset_bottom = -104.0
+	var coluna := Ui.coluna(0)
 	coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	coluna.add_theme_constant_override("separation", 2)
 	_aviso_largada.add_child(coluna)
-	_largada_titulo = _rotulo(26, 6)
-	_largada_detalhe = _rotulo(13, 4)
-	_largada_detalhe.add_theme_color_override("font_color", Color(0.93, 0.9, 0.82))
-	coluna.add_child(_largada_titulo)
-	coluna.add_child(_largada_detalhe)
+	_largada_titulo = Ui.rotulo("", "Titulo", false)
+	_largada_detalhe = Ui.rotulo("")
+	for r: Label in [_largada_titulo, _largada_detalhe]:
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		coluna.add_child(r)
 	_aviso_largada.visible = false
 	add_child(_aviso_largada)
+	_encolher(_aviso_largada, -104.0)
+	_encolher(resultado, 20.0)
 
-func _rotulo(tamanho: int, contorno: int) -> Label:
-	var r := Label.new()
-	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	r.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	r.add_theme_font_size_override("font_size", tamanho)
-	r.add_theme_constant_override("outline_size", contorno)
-	r.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.05))
-	return r
+## Um texto que quebra linha nasce alto e o painel não encolhe sozinho: a cada
+## mudança do tamanho mínimo, volta a caber justo no conteúdo.
+func _encolher(p: Control, topo: float) -> void:
+	p.minimum_size_changed.connect((func():
+		p.offset_top = topo
+		p.offset_bottom = topo), CONNECT_DEFERRED)
 
 ## Letreiro sempre que uma habilidade dispara (GDD): a ativa ao acionar, a
 ## passiva quando desvia o golpe.
@@ -241,71 +256,111 @@ func _ao_resolver_impacto(_p: int, jog: Dictionary, riv: Dictionary, _d: JustaFa
 		partes.append(tr("GOLPE_CAIU"))
 	mostrar_letreiro("  ".join(partes))
 
-func _ao_terminar(vencedor: JustaFases.Lado, motivo: String, _pj: int, _pr: int) -> void:
+func _ao_terminar(vencedor: JustaFases.Lado, motivo: String, pj: int, pr: int) -> void:
 	match vencedor:
 		JustaFases.Lado.JOGADOR: resultado_titulo.text = tr("RESULTADO_VITORIA")
 		JustaFases.Lado.RIVAL: resultado_titulo.text = tr("RESULTADO_DERROTA")
 		_: resultado_titulo.text = tr("RESULTADO_EMPATE")
-	resultado_motivo.text = tr("MOTIVO_" + motivo.to_upper())
+	var linhas: Array[String] = ["%s · %d × %d" % [tr("MOTIVO_" + motivo.to_upper()), pj, pr]]
 	resultado_dica.text = tr("JUSTA_TOQUE_DE_NOVO")
 	if controlador.modo in ["exibicao", "tutorial"]:
 		resultado_dica.text = tr("INICIO_TOQUE_PARA_SEGUIR")
 	if controlador.modo == "exibicao":
 		resultado_titulo.text = tr("EXIBICAO_FIM")
+	Ui.limpar(_estrelas)
+	Ui.limpar(_premios)
 	var r: Dictionary = controlador.resultado_disputa
 	if not r.is_empty():
-		var linhas: Array[String] = [tr("MOTIVO_" + motivo.to_upper())]
-		if r.get("venceu", false):
-			if not r.get("pvp", false):
-				linhas.append("★".repeat(int(r["estrelas"])) + "☆".repeat(3 - int(r["estrelas"])))
-			linhas.append(tr("PVE_RECOMPENSA").format({"ouro": r["ouro"], "xp": r["xp"]}))
-		for n: int in r.get("niveis", []):
-			linhas.append(tr("PVE_SUBIU_NIVEL").format({"nivel": n}))
-		if r.get("torneio_concluido", false):
-			linhas.append(tr("PVE_TORNEIO_VENCIDO"))
-		if r.get("pvp", false):
-			var pos := RegraLiga.posicao(int(r["pontos"]), Balanceamento.ler("economia")["ligas"])
-			linhas.append(tr("PVP_PONTOS").format({"delta": "%+d" % (int(r["pontos"]) - int(r["pontos_antes"])),
-				"liga": tr("LIGA_" + str(pos["nome"]).to_upper()), "divisao": pos["divisao"]}))
-			if not (r.get("premio", {}) as Dictionary).is_empty():
-				linhas.append(tr("PVP_PREMIO_CAMPEONATO"))
-		var mats: Dictionary = r.get("materiais", {})
-		if not mats.is_empty():
-			var partes: Array[String] = []
-			for m: String in mats:
-				partes.append("+%d %s" % [int(mats[m]), tr("MATERIAL_" + m.to_upper())])
-			linhas.append(tr("PVE_MATERIAIS").format({"lista": ", ".join(partes)}))
-		for b: Dictionary in r.get("baus", []):
-			if b["cheio"]:
-				linhas.append(tr("PVE_BAU_CHEIO").format({"bau": tr("BAU_" + str(b["tipo"]).to_upper()), "ouro": b["ouro"]}))
-			else:
-				linhas.append(tr("PVE_BAU_GANHO").format({"bau": tr("BAU_" + str(b["tipo"]).to_upper())}))
-		if str(r.get("projeto", "")) != "":
-			linhas.append(tr("PVE_PROJETO_GANHO").format({"conjunto": tr("CONJUNTO_" + str(r["projeto"]).to_upper())}))
-		if str(r.get("regiao_nova", "")) != "":
-			linhas.append(tr("PVE_REGIAO_LIBERADA").format({"regiao": tr("REGIAO_" + str(r["regiao_nova"]).to_upper())}))
-		# Campeões: a frase dele quando cai, o troféu da primeira vitória e a revanche.
-		var info: Dictionary = controlador.rival_info
-		if r.get("venceu", false) and str(info.get("frase_derrota", "")) != "":
-			linhas.insert(0, tr(info["frase_derrota"]))
-		if r.get("venceu", false) and str(r.get("revanche", "")) != "":
-			linhas.append(tr("REVANCHE_VENCEU"))
-		if str(r.get("trofeu", "")) != "":
-			linhas.append(tr("TROFEU_NOVO").format({"campeao": tr("RIVAL_" + str(r["trofeu"]).to_upper()),
-				"peca": tr("ITEM_" + str(r["peca_trofeu"]).to_upper())}))
-		resultado_motivo.text = "\n".join(linhas)
 		resultado_dica.text = tr("PVE_TOQUE_PARA_VOLTAR")
-	_botao_dobrar(r if not r.is_empty() else {})
+		_montar_premios(r)
+		linhas.append_array(_linhas_da_disputa(r))
+	_estrelas.visible = _estrelas.get_child_count() > 0
+	_premios.visible = _premios.get_child_count() > 0
+	resultado_motivo.text = "\n".join(linhas)
+	_botao_dobrar(r)
+	_dica.visible = false
+	_aviso_largada.visible = false
+	_abrir_resultado(vencedor == JustaFases.Lado.JOGADOR)
+
+## Estrelas e etiquetas do que foi ganho.
+func _montar_premios(r: Dictionary) -> void:
+	if r.get("venceu", false) and not r.get("pvp", false):
+		for i in 3:
+			_estrelas.add_child(Ui.icone("estrela" if i < int(r["estrelas"]) else "estrela_vazia", 52))
+	if int(r.get("ouro", 0)) > 0:
+		_premios.add_child(Ui.chip("ouro", "+%d" % int(r["ouro"])))
+	if int(r.get("xp", 0)) > 0:
+		_premios.add_child(Ui.chip("xp", tr("UI_MAIS_XP").format({"n": int(r["xp"])})))
+	var mats: Dictionary = r.get("materiais", {})
+	for m: String in mats:
+		_premios.add_child(Ui.chip(Ui.ICONES.get(m, "sucata"), "+%d %s" % [int(mats[m]), tr("MATERIAL_" + m.to_upper())]))
+	for b: Dictionary in r.get("baus", []):
+		if not b["cheio"]:
+			_premios.add_child(Ui.chip("bau", tr("BAU_" + str(b["tipo"]).to_upper()), "Destaque"))
+	if str(r.get("projeto", "")) != "":
+		_premios.add_child(Ui.chip("projeto", tr("CONJUNTO_" + str(r["projeto"]).to_upper()), "Destaque"))
+	for c in _premios.find_children("*", "Control", true, false) + _estrelas.get_children():
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+## O que não cabe em etiqueta: nível, torneio, liga, região, campeão.
+func _linhas_da_disputa(r: Dictionary) -> Array[String]:
+	var linhas: Array[String] = []
+	# Campeões: a frase dele quando cai, o troféu da primeira vitória e a revanche.
+	var frase := str(controlador.rival_info.get("frase_derrota", ""))
+	if r.get("venceu", false) and frase != "":
+		linhas.append(tr(frase))
+	for n: int in r.get("niveis", []):
+		linhas.append(tr("PVE_SUBIU_NIVEL").format({"nivel": n}))
+	if r.get("torneio_concluido", false):
+		linhas.append(tr("PVE_TORNEIO_VENCIDO"))
+	if r.get("pvp", false):
+		var pos := RegraLiga.posicao(int(r["pontos"]), Balanceamento.ler("economia")["ligas"])
+		linhas.append(tr("PVP_PONTOS").format({"delta": "%+d" % (int(r["pontos"]) - int(r["pontos_antes"])),
+			"liga": tr("LIGA_" + str(pos["nome"]).to_upper()), "divisao": pos["divisao"]}))
+		if not (r.get("premio", {}) as Dictionary).is_empty():
+			linhas.append(tr("PVP_PREMIO_CAMPEONATO"))
+	for b: Dictionary in r.get("baus", []):
+		if b["cheio"]:
+			linhas.append(tr("PVE_BAU_CHEIO").format({"bau": tr("BAU_" + str(b["tipo"]).to_upper()), "ouro": b["ouro"]}))
+	if str(r.get("regiao_nova", "")) != "":
+		linhas.append(tr("PVE_REGIAO_LIBERADA").format({"regiao": tr("REGIAO_" + str(r["regiao_nova"]).to_upper())}))
+	if r.get("venceu", false) and str(r.get("revanche", "")) != "":
+		linhas.append(tr("REVANCHE_VENCEU"))
+	if str(r.get("trofeu", "")) != "":
+		linhas.append(tr("TROFEU_NOVO").format({"campeao": tr("RIVAL_" + str(r["trofeu"]).to_upper()),
+			"peca": tr("ITEM_" + str(r["peca_trofeu"]).to_upper())}))
+	return linhas
+
+## O cartão cai no lugar; na vitória, raios de luz atrás e as estrelas saltam uma a uma.
+func _abrir_resultado(venceu: bool) -> void:
+	if _raios == null:
+		_raios = RaiosLuz.new()
+		_raios.name = "Raios"
+		_raios.set_anchors_preset(Control.PRESET_CENTER)
+		add_child(_raios)
+		move_child(_raios, resultado.get_index())
+	_raios.visible = venceu
 	resultado.visible = true
+	resultado.modulate.a = 0.0
+	(func():
+		resultado.pivot_offset = resultado.size * 0.5
+		resultado.scale = Vector2(0.8, 0.8)
+		var t := create_tween()
+		t.tween_property(resultado, "modulate:a", 1.0, 0.12)
+		t.parallel().tween_property(resultado, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		for e: Control in _estrelas.get_children():
+			e.pivot_offset = e.size * 0.5
+			e.scale = Vector2.ZERO
+			t.tween_property(e, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)).call_deferred()
 
 ## Dobrar o ouro da vitória com um anúncio (3.19; opcional, nunca forçado).
 func _botao_dobrar(r: Dictionary) -> void:
 	var b := get_node_or_null("Resultado/Coluna/Dobrar") as Button
 	var jog := get_node_or_null("/root/Jogador") as ServicoJogador
 	if b == null:
-		b = Button.new()
+		b = Ui.botao("", "BotaoVerde", "ouro")
 		b.name = "Dobrar"
-		b.focus_mode = Control.FOCUS_NONE
+		b.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 		b.pressed.connect(func():
 			var an := get_node_or_null("/root/Anuncios") as ServicoAnuncios
 			if an:
@@ -313,6 +368,7 @@ func _botao_dobrar(r: Dictionary) -> void:
 				b.visible = false
 				resultado_dica.text = tr("ANUNCIO_DOBROU").format({"ouro": res["recompensa"]["ouro"]}) if res["ok"] else tr("ERRO_" + str(res["erro"]).to_upper()))
 		$Resultado/Coluna.add_child(b)
+		$Resultado/Coluna.move_child(b, resultado_dica.get_index())
 	b.visible = jog != null and r.get("venceu", false) and int(r.get("ouro", 0)) > 0 and jog.pode_recompensa_anuncio("dobrar_vitoria")["ok"]
 	if b.visible:
 		b.text = TelaBaus.texto_anuncio(jog, "ANUNCIO_DOBRAR")
@@ -335,34 +391,26 @@ static func _soma_armadura(lado: Dictionary) -> int:
 static func _fracao_armadura(lado: Dictionary, inicial: int) -> float:
 	return 1.0 if inicial <= 0 else float(_soma_armadura(lado)) / inicial
 
-## Molduras desenhadas (tools/gerar_ui.py), quando existirem.
+## Molduras do tema nos rótulos soltos: placar, letreiro e dica.
 func _vestir_arte() -> void:
-	var placar := get_node_or_null("Topo/Centro/Placar") as Label
-	var c := ArteUi.caixa("placar", Vector2(30, 4), -1, false, true)
-	if placar and c:
-		placar.add_theme_stylebox_override("normal", c)
-		placar.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		placar.custom_minimum_size.x = 176
-	var letreiro := get_node_or_null("Letreiro") as Label
-	c = ArteUi.caixa("letreiro", Vector2(40, 8), -1, false, true)
-	if letreiro and c:
-		letreiro.add_theme_stylebox_override("normal", c)
-		# A fita fica do tamanho do texto, centrada (o Label ocupava a largura toda).
-		letreiro.anchor_left = 0.5
-		letreiro.anchor_right = 0.5
-		letreiro.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	var resultado := get_node_or_null("Resultado") as PanelContainer
-	c = ArteUi.caixa("painel", Vector2(26, 20))
-	if resultado and c:
-		resultado.add_theme_stylebox_override("panel", c)
+	var placar_ := $Topo/Centro/Placar as Label
+	var c := get_theme_stylebox("panel", "Cartao").duplicate() as StyleBox
+	c.content_margin_left = 24
+	c.content_margin_right = 24
+	c.content_margin_top = 0
+	c.content_margin_bottom = 4
+	placar_.add_theme_stylebox_override("normal", c)
+	$Letreiro.add_theme_stylebox_override("normal", get_theme_stylebox("panel", "Faixa"))
+	var d := get_theme_stylebox("panel", "Chip").duplicate() as StyleBox
+	d.content_margin_left = 14
+	d.content_margin_right = 14
+	d.content_margin_top = 4
+	d.content_margin_bottom = 6
+	$Dica.add_theme_stylebox_override("normal", d)
 
 func _ajustar_letreiro() -> void:
-	var st := letreiro.get_theme_stylebox("normal")
-	if not st is StyleBoxTexture:
-		return
-	var fonte := letreiro.get_theme_font("font")
-	var tam := letreiro.get_theme_font_size("font_size")
-	var w := fonte.get_string_size(letreiro.text, HORIZONTAL_ALIGNMENT_LEFT, -1, tam).x + st.content_margin_left + st.content_margin_right
-	letreiro.offset_left = -w * 0.5
-	letreiro.offset_right = w * 0.5
-
+	letreiro.reset_size()
+	letreiro.position.x = (size.x - letreiro.size.x) * 0.5
+	letreiro.pivot_offset = letreiro.size * 0.5
+	letreiro.scale = Vector2(1.3, 1.3)
+	create_tween().tween_property(letreiro, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

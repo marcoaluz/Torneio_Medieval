@@ -1,12 +1,10 @@
 class_name BotaoHabilidade
 extends Button
-## Botão redondo da habilidade ativa (canto inferior direito). O anel mostra
-## a carga durante a Corrida; quando carregado e ainda não usado, fica aceso.
-## O texto é o nome da habilidade (tradução).
+## Botão da habilidade ativa (canto inferior direito, no polegar): ícone, nome
+## da habilidade e a barra da carga embaixo, que enche durante a Corrida.
+## Carregado e ainda não usado, fica dourado e pulsa.
 
-@export var cor_anel := Color(1.0, 0.85, 0.45, 1)
-@export var cor_anel_fundo := Color(0.2, 0.17, 0.14, 0.9)
-@export var espessura_anel := 4.0
+const COR_CARGA := Color("ffd86b")
 
 ## 0 a 1.
 var carga := 0.0:
@@ -15,16 +13,17 @@ var carga := 0.0:
 		queue_redraw()
 
 func _ready() -> void:
-	var tex := ArteUi.textura("botao_habilidade")
-	if tex:
-		for estado in ["normal", "hover", "pressed", "disabled", "focus"]:
-			var st := StyleBoxTexture.new()
-			st.texture = tex
-			add_theme_stylebox_override(estado, st)
+	icon = ArteUi.textura("icone_raio")
+
+func _process(delta: float) -> void:
+	var alvo := Vector2.ONE
+	if not disabled:
+		alvo += Vector2(0.05, 0.05) * (0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.012))
+	pivot_offset = size * 0.5
+	scale = scale.lerp(alvo, minf(delta * 12.0, 1.0))
 
 func _draw() -> void:
-	var centro := size * 0.5
-	var raio := minf(size.x, size.y) * 0.5 - espessura_anel * 0.5
-	draw_arc(centro, raio, 0.0, TAU, 48, cor_anel_fundo, espessura_anel)
+	var r := Rect2(14, size.y - 17, size.x - 28, 7)
+	draw_rect(r.grow(1), Color("160c0b", 0.85))
 	if carga > 0.0:
-		draw_arc(centro, raio, -PI * 0.5, -PI * 0.5 + TAU * carga, 48, cor_anel, espessura_anel)
+		draw_rect(Rect2(r.position, Vector2(r.size.x * carga, r.size.y)), COR_CARGA)

@@ -15,8 +15,8 @@ extends PanelContainer
 @onready var _linha: HBoxContainer = $Linha
 @onready var _retrato: Control = $Linha/Retrato
 @onready var _nome: Label = $Linha/Dados/Nome
-@onready var _armadura: ProgressBar = $Linha/Dados/Armadura
-@onready var _folego: ProgressBar = $Linha/Dados/Folego
+@onready var _armadura: ProgressBar = $Linha/Dados/Barras/Armadura
+@onready var _folego: ProgressBar = $Linha/Dados/Barras/Folego
 
 func _ready() -> void:
 	for c in find_children("*", "Control", true, false):
@@ -104,14 +104,6 @@ func _arrumar() -> void:
 		return
 	_linha.move_child(_retrato, _linha.get_child_count() - 1 if espelhada else 0)
 	_nome.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if espelhada else HORIZONTAL_ALIGNMENT_LEFT
-	var moldura := ArteUi.caixa("plaquinha", Vector2(10, 6), -1, espelhada)
-	if moldura:
-		# O círculo do retrato fica todo na borda do lado dele (não estica).
-		if espelhada:
-			moldura.texture_margin_right = 40.0
-		else:
-			moldura.texture_margin_left = 40.0
-		add_theme_stylebox_override("panel", moldura)
 	var preenche := ProgressBar.FILL_END_TO_BEGIN if espelhada else ProgressBar.FILL_BEGIN_TO_END
 	_armadura.fill_mode = preenche
 	_folego.fill_mode = preenche
