@@ -2,6 +2,8 @@
 
 O que foi feito no prompt 2.12 e o estado da ligação com o servidor.
 
+> **Projeto trocado em 2026-12-23:** o usuário mudou de banco. O jogo aponta para o projeto `yndjkvigevrxgvzktmqu` (`game/data/servidor.json`). O que este documento diz do projeto antigo (`zhecikwngzhqajlpydrp`) não vale para o novo: nele ainda não foi conferido se existem as tabelas nem se o login anônimo e o Manual linking estão ligados. Sem isso, o jogo segue só com o save do aparelho.
+
 ## Estado do projeto (2026-10-13)
 
 - **Projeto:** `Torneio_Medieval`, ref `zhecikwngzhqajlpydrp`, região `sa-east-1`, Postgres 17. URL e chave publicável já estão em `game/data/servidor.json` (a chave publicável pode ir no repositório; a de serviço nunca).

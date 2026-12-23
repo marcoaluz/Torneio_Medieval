@@ -51,13 +51,13 @@ Use a skill `/run-torneio-medieval` (`.claude/skills/run-torneio-medieval/driver
 - Se o plugin não estiver instalado nesta conta: `claude plugins marketplace add jame581/skillsmith` e `claude plugins install godot-prompter@skillsmith`.
 
 ## Onde paramos (para quem retomar)
-Atualizado em 2026-10-18. O detalhe completo de cada sistema está em `docs/ESTADO.md`; a decisão e o motivo de cada escolha, em `docs/DECISOES.md`.
+Atualizado em 2026-12-23. O detalhe completo de cada sistema está em `docs/ESTADO.md`; a decisão e o motivo de cada escolha, em `docs/DECISOES.md`.
 
 - **Pedido do usuário:** executar **todos** os prompts de `docs/PACOTE_DE_PROMPTS.md` em sequência, sem parar para revisão; ele analisa tudo depois.
 - **Parar e perguntar antes de:** gastar crédito ou mexer em serviço externo. Isso inclui PixelLab, ElevenLabs, criar projeto ou aplicar migração no Supabase, Firebase, AdMob e lojas. Tudo o que é local, faça direto.
 - **Feito:**
   - Parte 1: código 1.0–1.10. O 1.9 (APK) já exporta: `--headless --path . --export-debug "Android" build/android/torneio_medieval.apk`, com JDK 17 e SDK em `D:\DEV\Android\` (ver `docs/ANDROID.md`); falta testar num celular real.
-  - Parte 2: 2.1–2.11; 2.12 ligado ao projeto Supabase `Torneio_Medieval` (2026-10-13, migrações `contas_e_save` e `metricas` aplicadas); falta só o CAPTCHA no painel.
+  - Parte 2: 2.1–2.11; 2.12 pronto no cliente; o banco foi trocado em 2026-12-23 para o projeto `yndjkvigevrxgvzktmqu` (falta conferir tabelas, login anônimo e CAPTCHA; ver `docs/NUVEM.md`).
   - Parte 3: 3.12–3.25, todos locais. PvP, ordens, chat, compras e anúncios estão simulados ou com provedor de teste até o servidor existir.
 - **Próximo, em ordem:**
   0. **Arte e som gerados (2026-10-14/15)** com o crédito autorizado pelo usuário: todos os sons, a voz do arauto (`00x0gOIgUbOG6wYRHdVH`), prédios, retratos, cavaleiro/cavalo/7 conjuntos em camadas nos 3 tamanhos, arena, chão da vila e interface (`docs/PERSONAGEM.md` > Geração automática; `tools/gerar_personagem*.py`, `gerar_arena.py`, `gerar_ui.py`). Geradores: `tools/gerar_sons.py`, `tools/gerar_arte.py`, `tools/montar_folhas_vila.gd`; chaves em `.chaves.env` na raiz (fora do git; nunca ler nem mostrar). Gerar de novo gasta crédito: perguntar antes. A cota do PixelLab do mês acabou em 2026-10-15; faltam 7 caparações das peças novas (`tools/gerar_pecas_novas.py`, ver ESTADO).
@@ -65,7 +65,7 @@ Atualizado em 2026-10-18. O detalhe completo de cada sistema está em `docs/ESTA
      - regra e economia em TypeScript em `supabase/functions/_shared/`, testadas com Node 24 (`cd supabase && node --test "tests/regra/*.test.ts"`) contra `tests/shared/*.json` e os cenários gravados pelo GDScript;
      - migrações em `supabase/migrations/` (rascunho, não aplicadas) e Edge Functions escritas; só publicar/aplicar o que o usuário autorizar;
      - **cliente chamando `acao` pronto e testado (2026-10-14), desligado** em `servidor.json > usar_acao`; falta PvP e social pelo servidor antes de ligar, aplicar `economia_so_servidor`, publicar na branch e a Parte 4.
-  2. **Supabase já existe** (usuário criou): falta ligar CAPTCHA e apagar os usuários de teste (ver `docs/NUVEM.md`). `push` e `economia_rascunho` seguem sem aplicar. Migração nova passa por branch a partir do primeiro jogador real.
+  2. **Supabase:** projeto novo desde 2026-12-23 (`yndjkvigevrxgvzktmqu`); conferir antes se tem as tabelas e o login anônimo. No projeto antigo faltava ligar CAPTCHA e apagar os usuários de teste (ver `docs/NUVEM.md`). `push` e `economia_rascunho` seguem sem aplicar. Migração nova passa por branch a partir do primeiro jogador real.
   3. **Parte 4** (4.1–4.3: espada, arco, mêlée).
 - **Fica com o usuário:** a chave do PixelLab e do ElevenLabs (em `.chaves.env`) e a curadoria do que for gerado; o personagem em camadas (A*/B*) segue o processo manual de `docs/PERSONAGEM.md`.
 - **Fim de cada prompt:** rodar a suíte, atualizar ESTADO, DECISOES e SESSOES, e fazer commit, como faz a skill `/passagem`.
@@ -89,7 +89,10 @@ Atualizado em 2026-10-18. O detalhe completo de cada sistema está em `docs/ESTA
   - A câmera de cada fase está em `controlador_justa.gd` (`_ao_entrar_na_fase`) e os zooms em `camera_arena.gd`/exports do controlador.
   - Corrida e Mira usam um plano só (`duelo`); o corte é só no acerto.
   - A pista desenhada sai de `px_por_unidade_corrida`/`fator_mira` (`_preparar_pista` → `Arena.ajustar_pista`), não das marcas da cena. Mexeu nas pistas? Confira as capturas de cada fase (16:9 e 20:9) e o `justa_check`.
-- **Interface legível no celular:** texto de 22 px, título de 28 px (`theme_type_variation = &"Titulo"`) e botão ou ícone tocável com no mínimo 64×64 px, vindos de `game/scenes/ui/tema_jogo.tres`. Nunca `font_size` menor que 22 em cena ou script. Tela nova ou mudança de layout: abra em 16:9 e 20:9 e rode `tests/ui/legibilidade_check.gd` (acrescente a tela à lista dele). A vila é vista com zoom (`vila.json > camera`) e arrasta com o dedo.
+- **Interface legível no celular:** texto de 22 px, título de 32 px (`theme_type_variation = &"Titulo"`) e botão ou ícone tocável com no mínimo 64×64 px, vindos de `game/scenes/ui/tema_jogo.tres`. Nunca `font_size` menor que 22 em cena ou script. Tela nova ou mudança de layout: abra em 16:9 e 20:9 e rode `tests/ui/legibilidade_check.gd` (acrescente a tela à lista dele). A vila é vista com zoom (`vila.json > camera`) e arrasta com o dedo.
+- **Interface por código:** monte telas com os componentes `Ui` (`componentes_ui.gd`), nunca com estilo próprio. O tema `tema_jogo.tres` sai de `tools/gerar_tema.py` e os quadros, botões e ícones de `tools/desenhar_ui.py`: mude o gerador, não o arquivo. Prévia do cavaleiro: `PalcoPrevia`.
+- **Peças no corpo:** arte de peça nova passa por `tools/ajustar_pecas.py` (tira cabeça e mãos coladas, centra o brasão). Chão da arena: `tools/desenhar_arena.py`.
+- **Evolução:** treino e recompensa de nível saem de `RegraProgressao` (GDScript e TypeScript, casos em `tests/shared/progressao.json`). Mexeu em número de economia? Rode também `tools/exportar_balanceamento.py` (seed do servidor).
 - **Painéis da vila:** toda tela, painel de prédio, ficha ou duelo aberto por cima da vila passa pelo `GerenciadorPaineis` (um por vez, fundo escuro acima do topo). Tela nova: filha de `Interface` (ou `paineis.registrar(tela)` se criada depois), nunca fora disso; mexeu em menus? `bash tools/capturar_menus.sh <pasta>` (16:9 e 20:9) e `tests/ui/paineis_check.gd`. Chão e telhados da vila: `ambiente.json > chao` e `paleta.telhados`.
 - **Cores da vila:** seguem a arena da justa (clara e saturada): shader `vivificar` e `ambiente.json > paleta`. `ambiente.json > brilho_minimo` (0,85) vale para toda hora e clima. Hora e clima fixos para capturas: `TM_HORA` e `TM_CLIMA` na demo da vila.
 - **Mudou a geometria do cavaleiro?** Meça as zonas na arte, atualize `mira.json`, os pontos fixos dos testes e regrave as referências (`TM_GRAVAR=1`) e os cenários (`tools/gravar_cenarios.gd`).

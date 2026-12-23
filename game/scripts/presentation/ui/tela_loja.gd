@@ -197,6 +197,8 @@ func _montar_passe() -> void:
 				var nn := n
 				l.add_child(Ui.botao(tr("METAS_RESGATAR"), "BotaoVerde", "", func(): _resposta(_jog.resgatar_passe(nn, trilha))))
 			c.custom_minimum_size.y = 50
+			for filho in l.get_children():
+				(filho as Control).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_lista.add_child(linha)
 
 ## Conteúdo em texto ("+100 gemas, Baú de ferro, 10 lingotes...").

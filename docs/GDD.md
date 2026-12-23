@@ -103,10 +103,12 @@ O cavaleiro sobe de nível com XP das disputas, e os atributos crescem por trein
 
 - Ganha XP em toda disputa, mais na vitória e no modo manual.
 - O nível libera prédios, ligas, o segundo espaço de habilidade especial e eventos.
+- **Cada nível paga:** ouro e fragmentos sempre, e um baú em alguns níveis; a vila mostra a festa do nível com o prêmio e o que abriu.
 - O nível não define o adversário do PvP (ver PvP); ele é progresso, não matchmaking.
 
 **Treino sem travar o jogo**
 
+- **Rende mais no começo:** +3 pontos por treino até 50, +2 até 80 e +1 daí ao teto. O botão mostra quanto o próximo treino dá.
 - O treino ocupa uma **vaga de treino**, não o cavaleiro. Ele continua disputando enquanto treina.
 - O cavalo é diferente: cavalo em treino ou cansado não corre. Por isso o estábulo guarda vários cavalos, e o jogador alterna entre eles.
 - Cavalo cansado pode correr com penalidade de velocidade, em vez de bloquear a disputa. Nunca existe energia que impede de jogar.
@@ -169,7 +171,7 @@ A vila também tem ciclo de dia e noite (tochas acesas à noite) e clima (chuva,
 
 ### Interface legível no celular
 
-- **Tamanhos mínimos (`tema_jogo.tres`):** texto de 22 px, títulos de 28 px (variação `Titulo` do tema) e todo botão ou ícone tocável com pelo menos 64×64 px. Números de atributos e de recursos podem ser maiores (28 px). Nenhuma tela usa texto menor por conta própria.
+- **Tamanhos mínimos (`tema_jogo.tres`):** texto de 22 px, títulos de 32 px (variação `Titulo` do tema) e todo botão ou ícone tocável com pelo menos 64×64 px. Números de atributos e de recursos podem ser maiores (28 px). Nenhuma tela usa texto menor por conta própria.
 - **Vila aproximada:** a câmera da vila fica com zoom (`vila.json > camera`), então os prédios enchem a tela; o jogador arrasta o dedo para ver o resto, e só um toque curto abre o prédio. O nome de cada prédio lê 22 px na tela (o jogo divide pelo zoom).
 - **Telas dos prédios:** ocupam a vista inteira (900×528 px na base de 960×540), com o campo de treino e o estábulo maiores. No estábulo, os atributos do cavalo aparecem grandes (nome e valor com barra até o teto), não escondidos em botão desabilitado.
 - **Topo da vila:** retrato do cavaleiro (cabeça e elmo que usa), brasão da casa, nome, nível com a barra de experiência, ouro e gemas, e os botões de Missões, Ordem, Configurações e Baús em ícones de 72×72 px com "!" no canto quando há algo pendente. O retrato abre o perfil, e o perfil abre os Equipamentos. Moldura desenhada da interface.

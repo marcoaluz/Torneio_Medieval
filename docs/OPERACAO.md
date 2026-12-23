@@ -1,5 +1,7 @@
 # Operação do servidor (3.10)
 
+> **Projeto trocado em 2026-12-23:** o usuário mudou de banco. O jogo aponta para o projeto `yndjkvigevrxgvzktmqu` (`game/data/servidor.json`). O que este documento diz do projeto antigo (`zhecikwngzhqajlpydrp`) não vale para o novo: nele ainda não foi conferido se existem as tabelas nem se o login anônimo e o Manual linking estão ligados. Sem isso, o jogo segue só com o save do aparelho.
+
 Como publicar, observar e socorrer o servidor do Torneio Medieval. **Nada disto foi executado ainda**: o projeto Supabase (`Torneio_Medieval`, ref `zhecikwngzhqajlpydrp`, sa-east-1) só tem aplicadas as migrações `contas_e_save` e `metricas`. As regras de segurança estão na skill `supabase-jogo`; o desenho, em `docs/SERVIDOR.md`; os riscos, em `docs/AUDITORIA.md`.
 
 ## Ambientes

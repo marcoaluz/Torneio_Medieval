@@ -55,6 +55,50 @@ Os números vêm de `game/data/balance/`. O novo `economia.json` reúne os parâ
 
 ## Resultado (40 sementes, mediana do dia; — = não chega em 90 dias)
 
+Atualizado em 2026-12-23, com a revisão da evolução (ver logo abaixo).
+
+| Marco | Grátis | Grátis + anúncios | Pagante | Habilidoso grátis | Pagante ruim | Só VIP | Só passe |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Condado | 5 | 5 | 4 | 4 | 4 | 4 | 5 |
+| Ducado | 23 | 18 | 12 | 16 | 15 | 12 | 20 |
+| Reino | 39 | 34 | 26 | 29 | 40 | 27 | 34 |
+| Grande Torneio | 80 | 69 | 55 | 63 | 76 | 60 | 65 |
+| Campeão do Grande Torneio | — | — | — | — | — | — | — |
+| Liga Prata | 8 | 9 | 8 | 8 | 10 | 8 | 9 |
+| Liga Ouro | 15 | 14 | 12 | 13 | 15 | 13 | 14 |
+| Liga Platina | 42 | 38 | 27 | 35 | 40 | 34 | 37 |
+| Liga Diamante | — | — | 75 | 75 | — | — | — |
+| Liga Campeão | — | — | — | — | — | — | — |
+| 1º conjunto incomum completo | 9 | 8 | 7 | 8 | 8 | 8 | 9 |
+| 1º conjunto raro completo | 44 | 28 | 21 | 29 | 25 | 24 | 32 |
+| Nível 10 | 26 | 24 | 20 | 23 | 24 | 20 | 24 |
+| Nível 15 | 71 | 63 | 56 | 61 | 65 | 59 | 63 |
+
+- **Metas de ritmo: 0 fora da tolerância com as metas revistas; 4 fora com as metas antigas.** Não é só efeito dos números novos: sete metas de `economia.json > simulacao > metas` mudaram na mesma revisão (**confirmar com o design**).
+  - Resolvidas pelos números, com a meta antiga: conjunto raro do grátis (62 → 44; meta 45) e Diamante do pagante (79 → 75; meta antiga 60, no limite da tolerância).
+  - Fora só pela meta antiga, todas por chegar **cedo**: conjunto incomum do grátis (9; meta 15 → 10) e do pagante (7; meta 10 → 8), ducado do pagante (12; meta 18 → 14) e reino do pagante (26; meta 38 → 28).
+  - Também revistas: pagante no condado (6 → 5), no Grande Torneio (60 → 55) e na Diamante (60 → 70).
+  - Motivo: o primeiro conjunto vem cedo de propósito, e o pagante anda cerca de 1,6× mais rápido que o grátis, que também acelerou.
+- Um aviso continua: na liga Prata os três perfis empatam (8, 9 e 8 dias), então a ordem entre eles é ruído.
+- O grátis não chega à liga Diamante em 90 dias (27% das simulações chegam); o pagante chega no dia 75.
+- **No dia 90:** grátis nível 17,1, poder 145, 310 de ouro guardado; pagante nível 17,6, poder 151, 5.013 de ouro (eram 7.697).
+
+### Revisão da evolução (2026-12-23)
+
+| O que mudou | Antes | Agora | Por quê |
+| --- | --- | --- | --- |
+| Treino: pontos por treino (`treino.json > ganho_por_faixa`) | +2 sempre | +3 abaixo de 50, +2 de 50 a 79, +1 de 80 em diante | Começo rápido e últimos pontos difíceis; antes o atributo batia no teto cedo |
+| Treino: custo em ouro | 40 / 80 / 150 | 45 / 90 / 120 | O começo rende mais; o fim rende menos, então custa menos |
+| Recompensa a cada nível (`progressao.json > recompensa_nivel`) | nada | ouro (20 + 10 × nível), fragmentos (2 + nível ÷ 4) e baús nos níveis 4, 7, 10, 13, 15, 18 e 20 | Subir de nível só destravava coisas em alguns níveis |
+| Melhoria da peça (`economia.json > forja > bonus_status_por_nivel_pct`) | 5%, arredondado para baixo | 10%, arredondado para cima | Em peça fraca, vários "+1" não mudavam número nenhum |
+| Prêmio dos torneios: condado / ducado / reino | 110 / 170 / 260 | 150 / 220 / 320 | O condado era o muro do grátis (30 dias até o ducado; agora 23) |
+| Receita rara | 300 de ouro | 280 | Primeiro conjunto raro do grátis: dia 62 → 44 |
+| Passe premium | 50 de ouro por nível, projetos nos níveis 15 e 30 | 40, projetos nos níveis 20 e 30 | O pagante acumulava ouro sem uso e disparava no reino |
+
+A regra é pura (`game/scripts/rules/progressao.gd`), com porte em `supabase/functions/_shared/regra/progressao.ts` e casos em `tests/shared/progressao.json`.
+
+### Resultado anterior (2026-10-15, antes da revisão da evolução)
+
 Atualizado em 2026-10-15: catálogo de 110 peças (4.4), modelo com os 5 espaços reais e a **S1 aplicada** (`poder_raridade` 4/6/10/14/20, era 3/5/8/12/17; ver "Catálogo de 110 peças" abaixo).
 
 | Marco | Grátis | Grátis + anúncios | Pagante | Habilidoso grátis | Pagante ruim | Só VIP | Só passe |

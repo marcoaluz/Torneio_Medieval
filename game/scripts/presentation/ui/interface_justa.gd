@@ -35,6 +35,8 @@ const COR_LARGADA := {"perfeita": Color(1.0, 0.84, 0.35), "boa": Color(0.92, 0.9
 var _armadura_inicial_jogador := 0
 var _armadura_inicial_rival := 0
 var _tempo_letreiro := 0.0
+## Base do aviso da largada: acima da dica de duas linhas (nada se sobrepõe).
+const BASE_AVISO_LARGADA := -134.0
 var _tempo_largada := 0.0
 var _aviso_largada: PanelContainer
 var _largada_titulo: Label
@@ -204,9 +206,9 @@ func _criar_aviso_largada() -> void:
 	_aviso_largada.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_aviso_largada.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_aviso_largada.offset_right = -12.0
-	_aviso_largada.offset_left = -302.0
-	_aviso_largada.offset_top = -104.0
-	_aviso_largada.offset_bottom = -104.0
+	_aviso_largada.offset_left = -372.0
+	_aviso_largada.offset_top = BASE_AVISO_LARGADA
+	_aviso_largada.offset_bottom = BASE_AVISO_LARGADA
 	var coluna := Ui.coluna(0)
 	coluna.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_aviso_largada.add_child(coluna)
@@ -218,7 +220,7 @@ func _criar_aviso_largada() -> void:
 		coluna.add_child(r)
 	_aviso_largada.visible = false
 	add_child(_aviso_largada)
-	_encolher(_aviso_largada, -104.0)
+	_encolher(_aviso_largada, BASE_AVISO_LARGADA)
 	_encolher(resultado, 20.0)
 
 ## Um texto que quebra linha nasce alto e o painel não encolhe sozinho: a cada

@@ -1,5 +1,7 @@
 # Servidor (Parte 3: 3.1–3.11)
 
+> **Projeto trocado em 2026-12-23:** o usuário mudou de banco. O jogo aponta para o projeto `yndjkvigevrxgvzktmqu` (`game/data/servidor.json`). O que este documento diz do projeto antigo (`zhecikwngzhqajlpydrp`) não vale para o novo: nele ainda não foi conferido se existem as tabelas nem se o login anônimo e o Manual linking estão ligados. Sem isso, o jogo segue só com o save do aparelho.
+
 Estado do lado servidor e o que ainda falta. **Nada aqui foi publicado** nas Edge Functions do projeto Supabase `Torneio_Medieval` (`zhecikwngzhqajlpydrp`); só as migrações `contas_e_save` e `metricas` foram aplicadas (ver `docs/NUVEM.md`). Regras do projeto para o servidor: skill `supabase-jogo`.
 
 ## Regra em TypeScript (3.4, feito e testado)
