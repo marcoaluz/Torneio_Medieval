@@ -98,6 +98,25 @@ func definir_casa(casa: Dictionary) -> void:
 		cores.append(Color(pal[busca[m]].get(nome, "ff00ff")))
 	_aplicar_cores()
 
+## Brasão da casa no escudo, para camadas soltas (retrato de corpo inteiro):
+## fica dentro da camada do escudo, então some com ele e nada passa na frente
+## errado. Na justa o brasão é do Cavaleiro (nós próprios).
+const BRASAO_SOLTO := Vector2i(27, 36)
+
+func definir_brasao(dados: Dictionary) -> void:
+	var escudo := camada("escudo")
+	var pts: Variant = _pontos.get(tamanho, {}).get("parado", {}).get("brasao")
+	if escudo == null or not pts is Array:
+		return
+	var b := escudo.get_node_or_null("Brasao") as Sprite2D
+	if b == null:
+		b = Sprite2D.new()
+		b.name = "Brasao"
+		b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		escudo.add_child(b)
+	b.texture = GeradorBrasao.textura(dados, BRASAO_SOLTO)
+	b.position = Vector2(float(pts[0][0]), float(pts[0][1]))  # a origem da camada é a do quadro
+
 func tocar(nome: String, forcar := false) -> void:
 	if nome == animacao and not forcar:
 		return

@@ -22,6 +22,7 @@ static func vestir_camadas(c: CamadasPersonagem, jog: ServicoJogador) -> void:
 	pecas["rosto"] = cav.get("rosto", "1")
 	pecas["cabelo"] = cav.get("cabelo", "1")
 	c.vestir(pecas)
+	c.definir_brasao(brasao(jog))
 
 ## Só o cavalo ativo (pelagem e peças do cavalo), sem cavaleiro: retrato do
 ## cavalo em Equipamentos e cena do estábulo. `troca` sobrepõe peças (prévia).
