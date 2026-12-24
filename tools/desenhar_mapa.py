@@ -365,6 +365,74 @@ def terreno():
     return img.convert("RGB")
 
 
+# --- fundo de lado do campo de treino (tela do predio) ----------------------
+
+def fundo_treino():
+    """384x216, vista de lado: ceu, muralha ao longe, arvores, cerca e a pista (linha do chao em y=192)."""
+    w, h = 384, 216
+    x, y = np.meshgrid(np.arange(w) + 0.5, np.arange(h) + 0.5)
+    rampa("ceu", "7fb4e0", "f4fbff", "2a4a8c")
+    rampa("nuvem", "e8eef8", "ffffff", "7f94c4")
+    ram, tom = np.full((h, w), R("ceu")), 3.2 + y / 38.0
+    for cx, cy, q in ((62, 34, 1.1), (190, 22, 0.8), (300, 46, 1.25), (246, 66, 0.6), (20, 70, 0.6)):
+        d = np.full((h, w), 9.0)
+        for dx, dy, r in ((0, 0, 14), (15, 3, 11), (-15, 4, 10), (28, 7, 7), (-27, 8, 6), (6, -7, 9)):
+            d = np.minimum(d, np.hypot((x - cx - dx * q), (y - cy - dy * q) * 1.15) / (r * q))
+        nuv = (d < 1) & (y < cy + 9 * q)
+        ram = np.where(nuv, R("nuvem"), ram)
+        tom = np.where(nuv, np.where(y > cy + 5 * q, 3.4, np.where(y > cy + 1 * q, 4.4, 5.6)), tom)
+    morro = 100 - 13 * np.sin(x * 0.017 + 0.6) - 6 * np.sin(x * 0.043 + 2)
+    ram, tom = np.where(y > morro, R("pinho"), ram), np.where(y > morro, 5.2 + (y < morro + 2) * 0.8, tom)
+    chao = 126 + 2 * np.sin(x * 0.05)
+    g = y > chao
+    m = suave(x, y * 2.2, 60, 51) * 0.6 + suave(x, y * 2.2, 18, 52) * 0.4
+    ram, tom = np.where(g, R("grama"), ram), np.where(g, np.where(m > 0.6, 5.0, np.where(m < 0.38, 3.4, 4.2)), tom)
+    lin = 168 + (suave(x, y * 0, 16, 53) - 0.5) * 7
+    p = y > lin
+    ram = np.where(p, R("rua"), ram)
+    n = ruido(np.floor(x / 2), np.floor(y / 2), 54)
+    tom = np.where(p, 4.2 + (suave(x, y * 2.5, 30, 55) > 0.58) * 0.7 - (n > 0.96) * 1.6 + (n < 0.03) - 1.5 * (y < lin + 2) - 0.9 * (np.abs(y - 200 - 2 * np.sin(x * 0.06)) < 1.5) - 0.7 * (np.abs(y - 184 - np.sin(x * 0.08)) < 1), tom)
+    r = np.random.default_rng(12)
+    for _ in range(170):
+        a, b = int(r.uniform(3, w - 4)), int(r.uniform(132, 166))
+        t = tom[b, a]
+        for dx, dy in ((-2, -2), (-1, -1), (0, 0), (1, -1), (2, -3), (0, -2)):
+            tom[b + dy, a + dx] = t - 1.1 if dy > -2 else t + 0.9
+    img = np.zeros((h, w, 4), np.uint8)
+    img[..., :3] = np.stack(_rampas)[ram, np.clip(np.round(tom), 0, 7).astype(int)]
+    img[..., 3] = 255
+    img = Image.fromarray(img)
+
+    def cola(tex, px, py):
+        base = Image.new("RGBA", img.size)
+        base.paste(tex, (int(px), int(py)))
+        img.alpha_composite(base)
+    m0, base = muralha(w, 128.0, 262.0)
+    cola(m0, 0, 128 - base)
+    for k, (cx, cy) in enumerate(((14, 142), (48, 137), (150, 136), (178, 141), (338, 138), (370, 145))):
+        a, b, c_ = arvore(31 + k * 7, ("mata", "pinho", "mata", "outono", "pinho", "mata")[k], 1.0)
+        cola(a, cx - b, cy - c_)
+    for k, (cx, cy) in enumerate(((88, 146), (214, 148), (306, 147))):
+        a, b, c_ = moita(5 + k, (None, "vermelho", "amarelo")[k])
+        cola(a, cx - b, cy - c_)
+    c = Cena(384, 90, 0, 60)  # feno, barril e cavalete, de frente para a tela
+    for cx, z in ((110, 0), (124, 0), (117, 8)):
+        c.fardo(cx / 2 - 6, -cx / 2 - 4, z, 13, 8, 8)
+    c.barril(332 / 2, -332 / 2); c.barril(344 / 2 + 2, -344 / 2 + 2, 0, 4.5, 9)
+    cola(c.pintar()[0], 0, 158 - 60)
+    # cerca: moiroes e duas ripas
+    px = np.array(img)
+    tab = np.stack(_rampas)[R("madeira")].astype(int)
+
+    def ret(x0, y0, x1, y1, n_):
+        px[y0:y1, max(x0, 0):x1, :3] = tab[n_]
+    for yy in (150, 158):
+        ret(0, yy - 1, w, yy + 4, 0); ret(0, yy, w, yy + 1, 6); ret(0, yy + 1, w, yy + 3, 4)
+    for xx in range(6, w, 34):
+        ret(xx - 1, 143, xx + 6, 168, 0); ret(xx, 144, xx + 5, 167, 4); ret(xx, 144, xx + 2, 167, 5); ret(xx, 144, xx + 5, 145, 6); ret(xx + 4, 146, xx + 5, 167, 2)
+    return Image.fromarray(px).convert("RGB")
+
+
 # --- objetos soltos (o jogo move ou acende) ------------------------------
 
 def objetos(pasta):
@@ -398,6 +466,9 @@ def objetos(pasta):
 
 if __name__ == "__main__":
     objetos(os.path.join(SAIDA, "objetos"))
+    fundo_treino().save(os.path.join(os.path.dirname(SAIDA), "campo_treino", "fundo.png"), optimize=True)
+    if "--fundo" in sys.argv:
+        sys.exit()
     img = terreno()
     img.save(os.path.join(SAIDA, "chao", "mapa.png"), optimize=True)
     print("mapa:", img.size)

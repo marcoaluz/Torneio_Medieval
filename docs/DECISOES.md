@@ -268,3 +268,12 @@ Formato: data · decisão · motivo.
 - **Ícones nas cores da casa:** o ícone usa o mesmo shader e a mesma máscara do corpo. Descartado: gerar um ícone por cor, porque são 8 cores por 103 peças.
 - **Entrada dos painéis:** 0,14 s de aparecer e crescer de 96% a 100%, no `GerenciadorPaineis`, para valer em toda tela.
 - **Banco novo:** só a URL e a chave publicável estão no repositório. A chave secreta que o usuário colou no chat não foi usada nem gravada; recomendado gerar outra no painel.
+
+## 2026-12-24 · Vila redesenhada
+
+- **Arte por código em vez de PixelLab:** o usuário pediu a vila com outro desenho e o crédito acabou. Um desenhador isométrico próprio (faces planas em 3D, sombra projetada, contorno de 1 px, rampas de 8 tons) gera tudo no mesmo estilo e refaz em segundos. Descartado: recolorir a arte antiga, porque a base quadrada e os estágios quase iguais continuariam.
+- **Cada estágio é outra construção** (tábua, enxaimel, pedra, torres): melhorar um prédio tem que aparecer na vila. O teste exige pelo menos 10% dos pixels diferentes entre estágios.
+- **Terreno numa imagem só** (1200×680) em vez de montado por nós: menos desenho por quadro e permite muralha, riacho e bosque. O preço é rodar a ferramenta quando um prédio muda de lugar.
+- **Zoom 1,15 → 1,10:** todos os prédios cabem livres da ficha e do botão Justar. O teste de legibilidade trocou o zoom mínimo por 140 px de largura na tela para o menor prédio no primeiro estágio, que é o que o zoom garantia.
+- **Povo da vila em metade do tamanho** (`vida.figura_escala` 0,5): antes um aldeão tinha a altura de meia casa.
+- **O shader `vivificar` saiu:** as cores claras já vêm na arte.

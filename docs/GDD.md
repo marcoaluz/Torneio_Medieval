@@ -180,8 +180,8 @@ A vila também tem ciclo de dia e noite (tochas acesas à noite) e clima (chuva,
 ### Direção de arte da vila
 
 - **Referência:** a arena da justa. A vila é clara e saturada, em terra batida, madeira clara e cores heráldicas vivas, sem ilhas de terra flutuando sobre a grama.
-- **Chão contínuo:** cada prédio tem um terreiro de terra batida maior que a base desenhada (cobre a borda dela), com um anel suave que some na grama. Caminhos de terra ligam o terreiro de cada prédio à praça e aos vizinhos, formando um anel, e a praça central tem uma roda de terra por fora. Árvores espalhadas só onde não há prédio nem caminho. Tudo por código (`ChaoVila`, `ambiente.json > chao`) até a arte nova.
-- **Telhados nas cores da arena:** cada prédio tem uma cor de telhado tirada das bandeirolas (vermelho, azul, verde, amarelo, roxo, cinza-azulado); o shader `vivificar` puxa só as telhas (pixels quentes na parte de cima do quadro) para essa cor, mantendo a luz e a sombra da arte.
+- **Terreno único:** a vila é um desenho só, com ruas de terra que saem da praça da fonte, terreiro em volta de cada prédio, muralha com torres e portão ao norte, riacho com ponte, plantações, moinho e bosque em volta. Nada de base quadrada solta na grama.
+- **Cada prédio tem uma cor e uma silhueta:** casa senhorial vermelha, estábulo azul com cercado, campo de treino verde com alvos, ferreiro cinza-azulado com chaminé e bigorna, armeiro verde com toldo e manequins, loja amarela com banca, salão da liga roxo com rosácea e troféu, sede da ordem azul com quadro de avisos, arena com arquibancada. Cada estágio é outra construção: tábua, enxaimel, pedra e torres.
 - **Bandeirolas:** fios ligando os prédios nas cores da arena, também em volta da casa senhorial e da arena.
 - **Arte nova (pendente):** os 9 prédios redesenhados sem base, com telhado colorido e 4 a 5 estágios; prompts em `docs/ARTE_PENDENTE.md`.
 
@@ -191,7 +191,7 @@ A vila também tem ciclo de dia e noite (tochas acesas à noite) e clima (chuva,
 
 ### Brilho mínimo e cores
 
-- **A arena da justa é a referência visual:** clara, saturada e chamativa, com tudo legível (grama amarelo-esverdeada, areia, madeira, bandeirolas vivas). A vila segue a mesma harmonia: grama, trilhas e prédios passam pelo shader `vivificar` (`ambiente.json > paleta`), e fios de bandeirolas nas cores da arena enfeitam os prédios.
+- **A arena da justa é a referência visual:** clara, saturada e chamativa, com tudo legível (grama amarelo-esverdeada, areia, madeira, bandeirolas vivas). A vila segue a mesma harmonia: grama, ruas e prédios já saem dos geradores nessas cores, e fios de bandeirolas nas cores da arena enfeitam os prédios.
 - **Brilho mínimo:** a cor do mundo (hora do dia mais clima) nunca fica abaixo de 85% do brilho do dia em nenhum canal (`ambiente.json > brilho_minimo`), nem à noite nem com chuva ou neblina. A noite é azulada e as tochas acendem, mas a vila continua legível.
 
 ### Som dos prédios

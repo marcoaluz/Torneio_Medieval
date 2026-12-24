@@ -1,6 +1,12 @@
 # Estado atual
 
 > **Retomada rápida (2026-10-14; última sessão 2026-12-23):**
+> - **Vila redesenhada (2026-12-24), feito e testado:**
+>   - **Prédios:** 9 prédios isométricos em pixel art, 38 estágios, cada um uma construção diferente (`tools/desenhar_vila.py`, motor `tools/arte_iso.py`); janelas acesas à noite (`<nome>_luz.png`, grupo `janela_vila`), fumaça nas chaminés, cadeado visível nos fechados.
+>   - **Terreno:** `chao/mapa.png` (1200×680) com ruas, praça da fonte, muralha, riacho, plantações, moinho e árvores (`tools/desenhar_mapa.py`, dados em `ambiente.json > chao`); objetos em `sprites/vila/objetos/` (estafermo com 8 quadros, bigorna, feno, mastro, tocha).
+>   - **Composição:** zoom 1,10; na abertura (16:9) nenhum prédio fica atrás da ficha, do topo ou do botão Justar; a câmera sobe até a muralha. Teste `tests/vila/arte_vila_check.gd`; demo `TM_TELA=vila TM_PREDIOS=<nível>`.
+>   - **Outras telas:** fundo do campo de treino novo; tela de título clareada e sem a faixa preta no topo (`tools/ajustar_titulo.py`).
+>   - **Arte antiga** do PixelLab guardada em `game/art/fontes/` (vila, vila/chao_antigo, titulo).
 > - **Interface, justa, peças e evolução (2026-12-23), feito e testado** (branch `claude/awesome-gauss-pbnufc`):
 >   - **Interface:** componentes em `Ui` (`componentes_ui.gd`), tema por `tools/gerar_tema.py` (título agora com 32 px), arte por `tools/desenhar_ui.py`; botão Justar na vila; rivais vestidos; telas de abertura (título, criação, brasão, primeiro baú, história, privacidade) refeitas com `PalcoPrevia`.
 >   - **Justa:** compasso do galope, chão novo (`tools/desenhar_arena.py`), aviso da largada sem cobrir a dica.
@@ -11,8 +17,8 @@
 >   - **Pendente:** usuário confirmar as metas de ritmo revistas; nada testado em celular real; seed do balanceamento regerado, não aplicado.
 > - **Menus e vila (2026-10-18), feito e testado:**
 >   - **Um painel por vez** (`GerenciadorPaineis`, `game/scripts/presentation/vila/gerenciador_paineis.gd`): abrir esconde o aberto (volta ao fechar), fundo escuro acima do topo e abaixo dos painéis, oferta só com tudo fechado. Teste `tests/ui/paineis_check.gd`; capturas de 19 telas com `bash tools/capturar_menus.sh <pasta>` (precisa de janela).
->   - **Chão por código** (`ChaoVila`, `ambiente.json > chao`): terreiros, caminhos entre prédios, roda da praça, 16 árvores, mais fios de bandeirolas; **telhados tingidos** pelo shader `vivificar` (`paleta.telhados`, `forca_telhado`).
->   - **Pendente:** os 9 prédios redesenhados sem base (prompts em `docs/ARTE_PENDENTE.md`, gasta crédito); painéis a ~8 px da borda de cima e de baixo (mantido pelo tamanho mínimo do tema).
+>   - **Chão:** trocado em 2026-12-24 pelo terreno desenhado (ver acima).
+>   - **Pendente:** painéis a ~8 px da borda de cima e de baixo (mantido pelo tamanho mínimo do tema).
 > - **Campeões (2026-10-18), feito e testado:**
 >   - **Traços:** os 17 campeões e o nêmesis têm traço, alcunha, frase de entrada e de derrota (`pve.json` v3: `traco`, `alcunha`, `frase_entrada`, `frase_derrota`, `retrato`, `peca_trofeu`; textos `TRACO_*`, `ALCUNHA_*`, `ENTRADA_*`, `DERROTA_*`). Catálogo `pve.json > tracos` (8 traços + "rancor" do nêmesis) com a assinatura que `tests/rules/tracos_check.gd` mede por simulação. Habilidades de alguns campeões trocadas para o traço ficar distinguível (só os "muralha" defendem). IA ganhou `habilidade_passada` (opcional, padrão 1) para o traço "paciente", nos dois lados.
 >   - **Ficha do adversário** (`FichaAdversario`, `game/scripts/presentation/ui/ficha_adversario.gd`): antes de toda justa do PvE (torneios e revanche) e do PvP (liga e campeonato), hospedada pela vila; Equipamentos troca e volta; faixa de poder por `RegraPve.faixa_poder` (`pve.json > ficha`).
@@ -32,7 +38,7 @@
 >   - **Tema:** `tema_jogo.tres` com texto de 22 px, título `Titulo` de 28 px, botões de 64+ px, barras de progresso douradas, margens de painel menores. Todos os `font_size` abaixo de 22 foram removidos das cenas e scripts (exceto justa, plaquinha, depuração e painel de ajuste de desenvolvimento).
 >   - **Vila:** câmera com zoom 1,2 e arrasto (`vila.json > camera`), nomes dos prédios com 22 px na tela, topo novo (retrato com elmo, brasão, nome, nível com barra de XP, ouro, gemas, botões de ícone 72×72 com "!" de aviso; o retrato abre o perfil, o perfil tem o botão Equipamentos).
 >   - **Telas:** 900×528 px (vista inteira) para campo de treino, estábulo (atributos do cavalo grandes), armeiro, ferreiro, perfil, baús (rolável), missões, liga, loja, social, configurações, habilidades e torneios; forja com a peça e a bancada reduzidas para caber.
->   - **Cores:** shader `vivificar` no chão e nos prédios (`ambiente.json > paleta`), bandeirolas nas cores da arena (`Bandeirolas`), `brilho_minimo` 0,85 (nenhum canal abaixo disso, nem à noite nem com clima). Medido: brilho médio da vila 0,28 → 0,55 (arena 0,62).
+>   - **Cores:** bandeirolas nas cores da arena (`Bandeirolas`), `brilho_minimo` 0,85 (nenhum canal abaixo disso, nem à noite nem com clima). Medido: brilho médio da vila 0,28 → 0,55 (arena 0,62).
 >   - **Som:** `forja` e `estabulo` (laços) saíram do catálogo e os arquivos foram apagados; estábulo, armeiro e ferreiro sem ambiente. Estábulo: tocar no cavalo bufa uma vez (`intervalo_min_s` 2 s, novo no `Audio`). Ferreiro: o martelo em laço virou só desenho; uma martelada ao toque (bancada ou bigorna) e quando a peça fica pronta com a tela aberta.
 >   - **Testes:** `tests/ui/legibilidade_check.gd` (138 checagens, 16:9 e 20:9), `som_telas_check` e `vila_viva_check` atualizados.
 >   - **Fora do escopo, ainda no tamanho antigo:** telas da criação de personagem, editor de brasão, título, privacidade, história, janela de oferta e baú aberto usam o tema novo mas não tiveram o layout conferido nas capturas (não abrem pela vila).

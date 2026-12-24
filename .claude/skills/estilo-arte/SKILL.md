@@ -34,6 +34,10 @@ Para prédios e vila (vista de cima) troque "side view facing right" por "top-do
 
 `python -I tools/gerar_arte.py --simular` lista o que falta; sem `--simular` gera (chave `PIXELLAB_API_KEY` em `.chaves.env`, fora do git). Cobre prédios da vila (cada estágio parte do anterior, mesma semente) e retratos da história, sempre com a **paleta do jogo forçada** (`color_image` montada de `paletas.json`: cores da casa, metais, neutros, peles, cabelos e `mundo`), para tudo combinar. Os estágios brutos ficam em `game/art/fontes/vila/` e `tools/montar_folhas_vila.gd` monta as folhas. Cores da casa sorteadas seguem a regra das tinturas (`paletas.json > tinturas`: metal com cor, nunca cor com cor).
 
+## Vila por código (2026-12-24)
+
+Prédios, terreno e objetos da vila não usam mais o PixelLab: saem de `tools/desenhar_vila.py` e `tools/desenhar_mapa.py`, com o motor `tools/arte_iso.py` (projeção 2:1, luz da esquerda, rampas de 8 tons do roxo ao creme, contorno de 1 px). Prédio novo: uma função em `desenhar_vila.py` com o desenho de cada estágio. O tom do jogo hoje é claro e saturado, como a arena; o prefixo sombrio acima vale só para combinar com retratos e peças já gerados.
+
 ## Personagem, cenário e interface por script (2026-10-15)
 
 Personagem em camadas: `tools/gerar_personagem.py` (justa) e `tools/gerar_personagem_pe.py` (vila e retrato) — ver `docs/PERSONAGEM.md` > Geração automática. Cenário da arena: `tools/gerar_arena.py`. Interface: `tools/gerar_ui.py` (gerar, prancha para escolher, exportar). Peças novas pedem tecido vermelho, debrum azul e aço cinza (a máscara de cor da casa sai disso). Arte de fundo com baixo contraste (os cavaleiros têm que saltar à vista).
