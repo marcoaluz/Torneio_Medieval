@@ -9,8 +9,9 @@ extends PanelContainer
 ##   Amigos: seu código, adicionar por código, lista e bloqueados.
 ##   Perfil: o seu ou o de outro jogador (cavaleiro, cavalo, brasão, liga e
 ##     títulos).
-## Até o servidor (3.8) ordens, membros, pedidos, chat e rivais do torneio são
-## SIMULADOS (a tela avisa). Tudo que muda passa pelo serviço Jogador.
+## Com o servidor ligado (`usar_acao`), a fonte é `Nuvem.social` (jogadores de
+## verdade); sem ele é o próprio serviço Jogador, que SIMULA ordens, membros,
+## pedidos, chat e rivais do torneio (a tela avisa).
 
 const CENA_BRASAO := preload("res://game/scenes/ui/editor_brasao.tscn")
 const ABAS := ["ordem", "chat", "amigos", "perfil"]
@@ -24,6 +25,9 @@ var canal := "ordem"
 var perfil_id := "voce"
 
 var _jog: ServicoJogador
+## De onde vêm e para onde vão as coisas sociais: ServicoSocial ou o ServicoJogador (mesmas funções).
+var _soc: Object
+var _atualizando := false
 var _confirmar := ""
 var _denunciando := {}
 var _entrada_acao := Callable()
@@ -43,6 +47,7 @@ var _relogio := 0.0
 
 func _ready() -> void:
 	_jog = get_node("/root/Jogador")
+	_soc = _jog
 	visible = false
 	_cab.fechar.connect(fechar)
 	_acao.pressed.connect(_enviar_entrada)
@@ -56,9 +61,31 @@ func abrir(qual := "ordem", id := "") -> void:
 	visible = true
 	_mensagem.text = ""
 	_confirmar = ""
+	var nuvem := get_node_or_null("/root/Nuvem") as ServicoNuvem
+	if nuvem and nuvem.usa_acao():
+		if _soc != nuvem.social:
+			_soc = nuvem.social
+			nuvem.social.mudou.connect(func(): if visible and _editor == null: montar())
+		await _baixar()
+		return
+	_soc = _jog
 	_jog.atualizar_ajudas()
 	_jog.chat_atualizar()
 	montar()
+
+func _remoto() -> bool:
+	return _soc != _jog
+
+## Baixa do servidor o que a aba aberta mostra.
+func _baixar() -> void:
+	if not _remoto():
+		return
+	_atualizando = true
+	montar()
+	await _soc.atualizar(aba)
+	_atualizando = false
+	if is_inside_tree() and visible:
+		montar()
 
 func fechar() -> void:
 	_fechar_editor()
@@ -67,13 +94,13 @@ func fechar() -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	_mensagem.visible = _mensagem.text != ""
 	_relogio += delta
 	if _relogio >= 5.0:
 		_relogio = 0.0
-		if aba == "chat" and _jog.chat_atualizar() > 0:
+		if aba == "chat" and await (_soc.chat_atualizar(canal) if _remoto() else _soc.chat_atualizar()) > 0:
 			return
-		if _jog.atualizar_ajudas() > 0:
-			return
+		await _soc.atualizar_ajudas()
 
 # ------------------------------------------------------------------ estrutura
 
@@ -81,7 +108,7 @@ func montar() -> void:
 	_cab.titulo = tr("SOCIAL_TITULO")
 	_mensagem.visible = _mensagem.text != ""
 	Ui.abas(_abas, ABAS.map(func(a): return [a, tr("SOCIAL_ABA_" + str(a).to_upper())]), aba,
-		func(a): aba = a; _confirmar = ""; _denunciando = {}; _mensagem.text = ""; montar())
+		func(a): aba = a; _confirmar = ""; _denunciando = {}; _mensagem.text = ""; montar(); _baixar())
 	_subabas.visible = aba == "chat" or (aba == "ordem" and _jog.tem_ordem())
 	if aba == "ordem" and _jog.tem_ordem():
 		_sub_botoes(SUBABAS, sub, "ORDEM_SUB_", func(s): sub = s; _confirmar = ""; montar())
@@ -91,7 +118,7 @@ func montar() -> void:
 		Ui.limpar(_subabas)
 	Ui.limpar(_lista)
 	_sem_entrada()
-	_info.text = _texto_info()
+	_info.text = tr("LIGA_CARREGANDO") if _remoto() and (_atualizando or _soc.ocupado) else _texto_info()
 	match aba:
 		"ordem": _montar_ordem()
 		"chat": _montar_chat()
@@ -108,10 +135,10 @@ func _sub_botoes(lista: Array, atual: String, prefixo: String, escolher: Callabl
 
 func _texto_info() -> String:
 	if not _jog.tem_ordem():
-		return tr("ORDEM_SEM_ORDEM") + "  " + tr("SOCIAL_SIMULADO")
+		return (tr("ORDEM_SEM_ORDEM") + "  " + ("" if _remoto() else tr("SOCIAL_SIMULADO"))).strip_edges()
 	var o := _jog.ordem()
 	return tr("ORDEM_CABECALHO").format({"nome": o["nome"], "cargo": tr("CARGO_" + str(o["cargo"]).to_upper()),
-		"membros": (o["membros"] as Array).size(), "max": int(_jog.cfg_ordem()["membros_max"])}) 		+ "  ·  " + tr("ORDEM_MOEDA").format({"moeda": _jog.moeda_ordem()}) + "  " + tr("SOCIAL_SIMULADO")
+		"membros": (o["membros"] as Array).size(), "max": int(_jog.cfg_ordem()["membros_max"])}) 		+ "  ·  " + tr("ORDEM_MOEDA").format({"moeda": _jog.moeda_ordem()}) + ("" if _remoto() else "  " + tr("SOCIAL_SIMULADO"))
 
 # ------------------------------------------------------------------- ordem
 
@@ -135,21 +162,21 @@ func _montar_sem_ordem() -> void:
 	_rotulo(tr("ORDEM_CRIAR_TITULO"), true)
 	_rotulo(tr("ORDEM_CRIAR_INFO").format({"ouro": int(cfg["criar"]["ouro"])}))
 	_entrada_com(tr("ORDEM_NOME_PLACEHOLDER"), tr("ORDEM_CRIAR"), func(texto):
-		var r := _jog.criar_ordem(texto)
+		var r: Dictionary = await _soc.criar_ordem(texto)
 		if r["ok"]:
 			sub = "membros"
 			_limpar_campo()
 		else:
 			_erro(r))
 	_rotulo(tr("ORDEM_ENTRAR_TITULO"), true)
-	for o: Dictionary in _jog.ordens_para_entrar():
+	for o: Dictionary in _soc.ordens_para_entrar():
 		var l := _linha()
 		l.add_child(_marca(o["brasao"], Vector2i(36, 46)))
 		var t := _texto(tr("ORDEM_LINHA").format({"nome": o["nome"], "membros": o["membros"], "max": int(cfg["membros_max"]), "poder": o["poder"]}))
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.add_child(t)
 		var b := _botao_em(l, tr("ORDEM_ENTRAR"), func():
-			var r := _jog.entrar_ordem(o["id"])
+			var r: Dictionary = await _soc.entrar_ordem(o["id"])
 			if r["ok"]:
 				sub = "membros"
 			else:
@@ -174,14 +201,14 @@ func _sub_membros() -> void:
 		if m["id"] == "voce":
 			continue
 		_botao_em(l, tr("SOCIAL_VER_PERFIL"), func(): perfil_id = m["id"]; aba = "perfil"; montar())
-		if not _jog.amigos().any(func(a): return a["id"] == "f%d" % int(m["n"])):
+		if not _soc.e_amigo(m["id"]):
 			_botao_em(l, tr("AMIGOS_ADICIONAR_CURTO"), func():
-				var r := _jog.adicionar_amigo(m["id"])
+				var r: Dictionary = await _soc.adicionar_amigo(m["id"])
 				_mensagem.text = tr("AMIGOS_ADICIONADO").format({"nome": m["nome"]}) if r["ok"] else tr("ERRO_" + str(r["erro"]).to_upper()))
 		for acao: String in ["promover", "rebaixar", "expulsar"]:
 			if RegraOrdem.pode_sobre(meu, m["cargo"], acao, cfg):
 				_botao_em(l, tr("ORDEM_" + acao.to_upper()), func():
-					var r := _jog.agir_sobre_membro(m["id"], acao)
+					var r: Dictionary = await _soc.agir_sobre_membro(m["id"], acao)
 					if not r["ok"]:
 						_erro(r))
 
@@ -194,17 +221,17 @@ func _sub_ajuda() -> void:
 	for t: Dictionary in meus:
 		var l := _linha()
 		var texto := tr("ORDEM_AJUDA_TIMER").format({"tipo": tr("AJUDA_TIPO_" + str(t["tipo"]).to_upper()), "tempo": Vila.formatar_tempo(int(t["restante_s"]))})
-		var p := _jog.pedido_do_timer(t["id"])
+		var p: Dictionary = _soc.pedido_do_timer(t["id"])
 		var x := _texto(texto + ("  ·  " + tr("ORDEM_AJUDA_PEDIDO").format({"n": p["aplicadas"], "max": (p["atrasos"] as Array).size()}) if not p.is_empty() else ""))
 		x.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.add_child(x)
 		if p.is_empty():
 			_botao_em(l, tr("ORDEM_AJUDA_PEDIR"), func():
-				var r := _jog.pedir_ajuda(t["id"])
+				var r: Dictionary = await _soc.pedir_ajuda(t["id"])
 				if not r["ok"]:
 					_erro(r))
 	_rotulo(tr("ORDEM_AJUDA_DOS_MEMBROS"), true)
-	var pedidos := _jog.pedidos_da_ordem()
+	var pedidos: Array = _soc.pedidos_da_ordem()
 	if pedidos.is_empty():
 		_rotulo(tr("ORDEM_AJUDA_NENHUM_PEDIDO"))
 	for p: Dictionary in pedidos:
@@ -213,7 +240,7 @@ func _sub_ajuda() -> void:
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.add_child(t)
 		var b := _botao_em(l, tr("ORDEM_AJUDADO") if p["ajudado"] else tr("ORDEM_AJUDAR").format({"moeda": int(cfg["moeda_por_ajuda"])}), func():
-			var r := _jog.ajudar(p["id"])
+			var r: Dictionary = await _soc.ajudar(p["id"])
 			if r["ok"]:
 				_mensagem.text = tr("ORDEM_AJUDOU").format({"moeda": r["moeda"]})
 			else:
@@ -222,15 +249,15 @@ func _sub_ajuda() -> void:
 
 func _sub_doacoes() -> void:
 	var cfg: Dictionary = _jog.cfg_ordem()["doacao"]
-	_rotulo(tr("ORDEM_DOACAO_RESTANTE").format({"n": _jog.doacao_restante_hoje(), "max": int(cfg["limite_dia_unidades"])}), true)
-	for p: Dictionary in _jog.pedidos_de_doacao():
+	_rotulo(tr("ORDEM_DOACAO_RESTANTE").format({"n": _soc.doacao_restante_hoje(), "max": int(cfg["limite_dia_unidades"])}), true)
+	for p: Dictionary in _soc.pedidos_de_doacao():
 		var l := _linha()
-		var t := _texto(tr("ORDEM_DOACAO_PEDIDO").format({"nome": p["nome"], "quantidade": p["quantidade"], "material": tr("MATERIAL_" + str(p["material"]).to_upper()),
+		var t := _texto(tr("ORDEM_DOACAO_LIVRE" if _remoto() else "ORDEM_DOACAO_PEDIDO").format({"nome": p["nome"], "quantidade": p["quantidade"], "material": tr("MATERIAL_" + str(p["material"]).to_upper()),
 			"tenho": _jog.material(p["material"])}))
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.add_child(t)
 		var b := _botao_em(l, tr("ORDEM_DOADO") if p["atendido"] else tr("ORDEM_DOAR").format({"moeda": int(cfg["moeda_por_doacao"])}), func():
-			var r := _jog.doar(p["id"])
+			var r: Dictionary = await _soc.doar(p["id"])
 			if r["ok"]:
 				_mensagem.text = tr("ORDEM_DOOU").format({"moeda": r["moeda"]})
 			else:
@@ -238,7 +265,9 @@ func _sub_doacoes() -> void:
 		b.disabled = p["atendido"]
 
 func _sub_torneio() -> void:
-	var t := _jog.torneio_semana()
+	var t: Dictionary = _soc.torneio_semana()
+	if t.is_empty():
+		return  # ainda baixando
 	_rotulo(tr("ORDEM_TORNEIO_TITULO"), true)
 	if not (t["pendente"] as Dictionary).is_empty():
 		var p: Dictionary = t["pendente"]
@@ -248,7 +277,7 @@ func _sub_torneio() -> void:
 		x.add_theme_color_override("font_color", COR_DESTAQUE)
 		l.add_child(x)
 		_botao_em(l, tr("ORDEM_TORNEIO_RESGATAR"), func():
-			var r := _jog.resgatar_torneio()
+			var r: Dictionary = await _soc.resgatar_torneio()
 			if r["ok"]:
 				_mensagem.text = tr("ORDEM_TORNEIO_RESGATADO").format({"premio": _texto_premio({"moeda": r["moeda"], "bau": r["bau_ganho"].get("tipo", "") if r["bau_ganho"] is Dictionary else ""})})
 			else:
@@ -293,7 +322,7 @@ func _sub_gerir() -> void:
 	if _jog.pode_na_ordem("editar_nome"):
 		_rotulo(tr("ORDEM_RENOMEAR"), true)
 		_entrada_com(tr("ORDEM_NOME_PLACEHOLDER"), tr("ORDEM_RENOMEAR_ACAO"), func(texto):
-			var r := _jog.renomear_ordem(texto)
+			var r: Dictionary = await _soc.renomear_ordem(texto)
 			if r["ok"]:
 				_limpar_campo()
 			else:
@@ -304,7 +333,7 @@ func _sub_gerir() -> void:
 			montar()
 			return
 		_confirmar = ""
-		var r := _jog.sair_ordem()
+		var r: Dictionary = await _soc.sair_ordem()
 		if not r["ok"]:
 			_erro(r))
 	if _jog.pode_na_ordem("dissolver"):
@@ -315,7 +344,7 @@ func _sub_gerir() -> void:
 				montar()
 				return
 			_confirmar = ""
-			var r := _jog.dissolver_ordem()
+			var r: Dictionary = await _soc.dissolver_ordem()
 			if not r["ok"]:
 				_erro(r))
 	if _jog.pode_na_ordem("passar_lideranca"):
@@ -328,7 +357,7 @@ func _sub_gerir() -> void:
 			t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			x.add_child(t)
 			_botao_em(x, tr("ORDEM_PASSAR_LIDERANCA"), func():
-				var r := _jog.passar_lideranca(m["id"])
+				var r: Dictionary = await _soc.passar_lideranca(m["id"])
 				if not r["ok"]:
 					_erro(r))
 
@@ -357,7 +386,7 @@ func _abrir_editor_brasao() -> void:
 	cancelar.offset_bottom = -14
 	env.add_child(cancelar)
 	ed.brasao_definido.connect(func(b: Dictionary):
-		var r := _jog.editar_brasao_ordem(b)
+		var r: Dictionary = await _soc.editar_brasao_ordem(b)
 		_fechar_editor()
 		if not r["ok"]:
 			_erro(r))
@@ -379,7 +408,7 @@ func _montar_chat() -> void:
 		_rotulo(tr("CHAT_SEM_ORDEM"), true)
 		return
 	_entrada_com(tr("CHAT_PLACEHOLDER"), tr("CHAT_ENVIAR"), func(texto):
-		var r := _jog.chat_enviar(canal, texto, "")
+		var r: Dictionary = await _soc.chat_enviar(canal, texto, "")
 		if r["ok"]:
 			_limpar_campo()
 		else:
@@ -390,7 +419,8 @@ func _montar_chat() -> void:
 		var mot := _linha_fluxo()
 		for m: String in _jog.cfg_ordem()["chat"]["motivos_denuncia"]:
 			_botao_em(mot, tr("DENUNCIA_" + m.to_upper()), func():
-				var r := _jog.denunciar(_denunciando["id"], _denunciando["nome"], m, _denunciando["trecho"])
+				var r: Dictionary = await _soc.denunciar(_denunciando["id"], _denunciando["nome"], m, _denunciando["trecho"], canal) if _remoto() \
+					else _jog.denunciar(_denunciando["id"], _denunciando["nome"], m, _denunciando["trecho"])
 				_denunciando = {}
 				_mensagem.text = tr("CHAT_DENUNCIA_GUARDADA") if r["ok"] else tr("ERRO_" + str(r["erro"]).to_upper())
 				montar())
@@ -398,10 +428,10 @@ func _montar_chat() -> void:
 	var rap := _linha_fluxo()
 	for id: String in _jog.mensagens_rapidas():
 		var b := _botao_em(rap, tr("MSG_" + id.to_upper()), func():
-			var r := _jog.chat_enviar(canal, "", id)
+			var r: Dictionary = await _soc.chat_enviar(canal, "", id)
 			if not r["ok"]:
 				_erro(r))
-	var msgs := _jog.chat_mensagens(canal)
+	var msgs: Array = _soc.chat_mensagens(canal)
 	if msgs.is_empty():
 		_rotulo(tr("CHAT_VAZIO"))
 	for m: Dictionary in msgs.slice(maxi(0, msgs.size() - MENSAGENS_NA_TELA)):
@@ -415,7 +445,7 @@ func _montar_chat() -> void:
 		if m["de_id"] != "voce":
 			_botao_em(l, tr("CHAT_DENUNCIAR"), func(): _denunciando = {"id": m["de_id"], "nome": m["de_nome"], "trecho": texto}; montar())
 			_botao_em(l, tr("CHAT_BLOQUEAR"), func():
-				_jog.bloquear(m["de_id"])
+				await _soc.bloquear(m["de_id"])
 				_mensagem.text = tr("CHAT_BLOQUEADO").format({"nome": m["de_nome"]}))
 
 # ------------------------------------------------------------------ amigos
@@ -423,19 +453,19 @@ func _montar_chat() -> void:
 func _montar_amigos() -> void:
 	_rotulo(tr("AMIGOS_MEU_CODIGO").format({"codigo": _jog.meu_codigo()}), true)
 	_entrada_com(tr("AMIGOS_PLACEHOLDER"), tr("AMIGOS_ADICIONAR"), func(texto):
-		var r := _jog.adicionar_amigo_por_codigo(texto)
+		var r: Dictionary = await _soc.adicionar_amigo_por_codigo(texto)
 		if r["ok"]:
 			_limpar_campo()
-			_mensagem.text = tr("AMIGOS_ADICIONADO").format({"nome": _jog.amigos().back()["nome"]})
+			_mensagem.text = tr("AMIGOS_ADICIONADO").format({"nome": r["nome"] if _remoto() else _jog.amigos().back()["nome"]})
 		else:
 			_erro(r))
 	_campo.max_length = 12
 	if OS.is_debug_build():
 		var cods: Array[String] = []
-		for c: Dictionary in _jog.codigos_de_teste(3):
+		for c: Dictionary in _soc.codigos_de_teste(3):
 			cods.append("%s (%s)" % [c["codigo"], c["nome"]])
 		_rotulo(tr("AMIGOS_CODIGOS_TESTE").format({"lista": ", ".join(cods)}))
-	var amigos := _jog.amigos()
+	var amigos: Array = _soc.amigos()
 	_rotulo(tr("AMIGOS_LISTA").format({"n": amigos.size(), "max": int(_jog.cfg_ordem()["amigos"]["max"])}), true)
 	if amigos.is_empty():
 		_rotulo(tr("AMIGOS_NENHUM"))
@@ -445,8 +475,8 @@ func _montar_amigos() -> void:
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.add_child(t)
 		_botao_em(l, tr("SOCIAL_VER_PERFIL"), func(): perfil_id = a["id"]; aba = "perfil"; montar())
-		_botao_em(l, tr("AMIGOS_REMOVER"), func(): _jog.remover_amigo(a["id"]))
-	var bloq := _jog.bloqueados()
+		_botao_em(l, tr("AMIGOS_REMOVER"), func(): await _soc.remover_amigo(a["id"]))
+	var bloq: Array = _soc.bloqueados()
 	if not bloq.is_empty():
 		_rotulo(tr("AMIGOS_BLOQUEADOS"), true)
 	for id: String in bloq:
@@ -454,11 +484,11 @@ func _montar_amigos() -> void:
 		var t := _texto(_nome_de(id))
 		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.add_child(t)
-		_botao_em(l, tr("AMIGOS_DESBLOQUEAR"), func(): _jog.desbloquear(id))
+		_botao_em(l, tr("AMIGOS_DESBLOQUEAR"), func(): await _soc.desbloquear(id))
 
 ## Nome para mostrar de um id bloqueado (membro da ordem ou jogador simulado).
 func _nome_de(id: String) -> String:
-	var p := _jog.perfil_publico(id)
+	var p: Dictionary = _soc.perfil_publico(id)
 	if not p.is_empty():
 		return str(p["nome"])
 	for m: Dictionary in _jog.ordem().get("membros", []):
@@ -469,10 +499,10 @@ func _nome_de(id: String) -> String:
 # ------------------------------------------------------------------ perfil
 
 func _montar_perfil() -> void:
-	var p := _jog.perfil_publico(perfil_id)
+	var p: Dictionary = _soc.perfil_publico(perfil_id)
 	if p.is_empty():
 		perfil_id = "voce"
-		p = _jog.perfil_publico("voce")
+		p = _soc.perfil_publico("voce")
 	var topo := _linha()
 	_retrato(p, topo)
 	var col := VBoxContainer.new()
@@ -484,13 +514,16 @@ func _montar_perfil() -> void:
 		tr("PERFIL_LIGA").format({"liga": tr("LIGA_" + str(p["liga"]["nome"]).to_upper()), "divisao": p["liga"]["divisao"], "pontos": p["liga"]["pontos"], "poder": p["poder"]}),
 		tr("PERFIL_MELHOR").format({"liga": tr("LIGA_" + str(p["melhor_liga"]).to_upper()) if str(p["melhor_liga"]) != "" else "—"}),
 		tr("PERFIL_CAVALO").format({"pelagem": tr("PELAGEM_" + str(p["pelagem"]).to_upper())}),
-		tr("PERFIL_RENOME").format({"renome": p["renome"]})]
+	]
+	if int(p["renome"]) >= 0:
+		linhas.append(tr("PERFIL_RENOME").format({"renome": p["renome"]}))
 	if str(p["ordem_nome"]) != "":
 		linhas.append(tr("PERFIL_ORDEM").format({"ordem": p["ordem_nome"], "cargo": tr("CARGO_" + str(p["cargo"]).to_upper()) if str(p["cargo"]) != "" else "—"}))
 	var titulos: Array = (p["titulos"] as Array).map(func(t): return tr("TITULO_" + str(t).to_upper()))
 	linhas.append(tr("PERFIL_TITULOS").format({"lista": ", ".join(titulos) if not titulos.is_empty() else tr("PERFIL_SEM_TITULOS")}))
 	var mel: Dictionary = p["melhores"]
-	linhas.append(tr("PERFIL_MELHORES").format({"vitorias": mel["vitorias"], "tres": mel["tres_estrelas"], "der": mel["derrubadas"], "reg": mel["regioes"]}))
+	if not mel.is_empty():
+		linhas.append(tr("PERFIL_MELHORES").format({"vitorias": mel["vitorias"], "tres": mel["tres_estrelas"], "der": mel["derrubadas"], "reg": mel["regioes"]}))
 	linhas.append(tr("PERFIL_CODIGO").format({"codigo": p.get("codigo", "")}))
 	for t in linhas:
 		col.add_child(_texto(t))
@@ -501,13 +534,13 @@ func _montar_perfil() -> void:
 	var acoes := _linha()
 	if perfil_id != "voce":
 		if p["amigo"]:
-			_botao_em(acoes, tr("AMIGOS_REMOVER"), func(): _jog.remover_amigo(p["id"]))
+			_botao_em(acoes, tr("AMIGOS_REMOVER"), func(): await _soc.remover_amigo(p["id"]))
 		else:
 			_botao_em(acoes, tr("AMIGOS_ADICIONAR_CURTO"), func():
-				var r := _jog.adicionar_amigo(p["id"])
+				var r: Dictionary = await _soc.adicionar_amigo(p["id"])
 				_mensagem.text = tr("AMIGOS_ADICIONADO").format({"nome": p["nome"]}) if r["ok"] else tr("ERRO_" + str(r["erro"]).to_upper()))
 		_botao_em(acoes, tr("CHAT_BLOQUEAR"), func():
-			_jog.bloquear(p["id"])
+			await _soc.bloquear(p["id"])
 			perfil_id = "voce"
 			montar())
 		_botao_em(acoes, tr("SOCIAL_MEU_PERFIL"), func(): perfil_id = "voce"; montar())
@@ -546,6 +579,9 @@ func _marca_com_nome(p: Dictionary) -> Control:
 # ---------------------------------------------------------------- utilitários
 
 func _erro(r: Dictionary) -> void:
+	if str(r["erro"]) == "":
+		return  # já tem um pedido a caminho do servidor
+	_mensagem.visible = true
 	_mensagem.text = tr("ERRO_" + str(r["erro"]).to_upper())
 
 ## Linha de entrada (campo + botão) embaixo da lista. `acao` recebe o texto.

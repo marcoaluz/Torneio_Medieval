@@ -7,6 +7,7 @@
 >   - **Composição:** zoom 1,10; na abertura (16:9) nenhum prédio fica atrás da ficha, do topo ou do botão Justar; a câmera sobe até a muralha. Teste `tests/vila/arte_vila_check.gd`; demo `TM_TELA=vila TM_PREDIOS=<nível>`.
 >   - **Outras telas:** fundo do campo de treino novo; tela de título clareada e sem a faixa preta no topo (`tools/ajustar_titulo.py`).
 >   - **Arte antiga** do PixelLab guardada em `game/art/fontes/` (vila, vila/chao_antigo, titulo).
+> - **Jogadores reais no cliente (2026-12-24), feito e testado, desligado:** PvP, defesas, campeonato, ranking, ordem, ajuda, doação, torneio, chat, amigos e bloqueio pelo servidor (`docs/SERVIDOR.md` > Cliente chamando `acao`). Conferido num PostgreSQL local (`supabase/tests/banco/rodar.sh`). Falta só publicar, com autorização.
 > - **Interface, justa, peças e evolução (2026-12-23), feito e testado** (branch `claude/awesome-gauss-pbnufc`):
 >   - **Interface:** componentes em `Ui` (`componentes_ui.gd`), tema por `tools/gerar_tema.py` (título agora com 32 px), arte por `tools/desenhar_ui.py`; botão Justar na vila; rivais vestidos; telas de abertura (título, criação, brasão, primeiro baú, história, privacidade) refeitas com `PalcoPrevia`.
 >   - **Justa:** compasso do galope, chão novo (`tools/desenhar_arena.py`), aviso da largada sem cobrir a dica.

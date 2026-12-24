@@ -14,6 +14,7 @@ func _initialize() -> void:
 	DirAccess.make_dir_recursive_absolute("user://teste_forja/")
 	jog.caminho_save = "user://teste_forja/jogador.json"
 	jog.estado = jog.novo_estado()
+	jog.estado["baus"]["semente"] = 12345  # sorteios fixos: com semente ao acaso, 1 em 13 nao falhava nenhuma vez
 	jog.estado["criado_em"] = int(jog.estado["criado_em"]) - 200000
 	var eco: Dictionary = Balanceamento.carregar("economia")
 	var modelos: Dictionary = Balanceamento.carregar("itens")["modelos"]

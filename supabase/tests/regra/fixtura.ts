@@ -145,6 +145,10 @@ export class BancoFalso implements Banco {
       jogador_id, cargo, nome: this.nomes.get(jogador_id) ?? jogador_id, poder: 10,
     }));
   }
+  async ordens_abertas(idioma: string, limite: number) {
+    return [...this.ordens.values()].filter((o) => o.idioma === idioma && (this.membros_de.get(o.id)?.size ?? 0) < 30)
+      .map((o) => ({ id: o.id, nome: o.nome, brasao: o.brasao, membros: this.membros_de.get(o.id)?.size ?? 0, poder: 10 })).slice(0, limite);
+  }
   async nome_de_ordem_livre(nome: string) {
     return ![...this.ordens.values()].some((o) => o.nome.toLowerCase() === nome.toLowerCase());
   }

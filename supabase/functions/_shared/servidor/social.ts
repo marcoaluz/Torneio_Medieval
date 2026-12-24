@@ -35,6 +35,8 @@ export interface BancoSocial {
   ordem_do_jogador(jogador: string): Promise<{ ordem_id: string; cargo: string } | null>;
   ordem(ordem_id: string): Promise<{ id: string; nome: string; brasao: Dados; idioma: string } | null>;
   membros(ordem_id: string): Promise<Membro[]>;
+  /** Ordens com vaga no idioma, as mais cheias primeiro, com o poder médio dos membros. */
+  ordens_abertas(idioma: string, limite: number): Promise<{ id: string; nome: string; brasao: Dados; membros: number; poder: number }[]>;
   nome_de_ordem_livre(nome: string): Promise<boolean>;
   pedidos_abertos(ordem_id: string, agora: number, jogador: string): Promise<PedidoAjuda[]>;
   ajudas_pendentes(jogador: string): Promise<{ pedido_id: string; ajudante_id: string; timer_id: string }[]>;
@@ -267,7 +269,22 @@ export async function torneio_semana(s: Servico, jogador: string, banco: BancoSo
   const minha = lista.find((x) => x.ordem_id === p.ordem_id)?.vitorias ?? 0;
   const outras = lista.filter((x) => x.ordem_id !== p.ordem_id).map((x) => x.vitorias);
   const posicao = Ordem.posicao_no_torneio(minha, outras);
-  return { ...concluir(), semana, pontos: minha, posicao, ordens: lista, premio: Ordem.premio_do_torneio(posicao, cfg(s)) };
+  return {
+    ...concluir(), semana, ordem_id: p.ordem_id, pontos: minha, posicao, ordens: lista, premio: Ordem.premio_do_torneio(posicao, cfg(s)),
+    pendente: await premio_pendente(s, p.ordem_id, banco),
+  };
+}
+
+/** Prêmio da semana passada ainda não resgatado: {posicao, moeda, bau} ({} se não há). */
+async function premio_pendente(s: Servico, ordem_id: string, banco: BancoSocial): Promise<Dados> {
+  const passada = semana_atual(s) - 1;
+  if (inteiro(social(s)["torneio"]["resgatada"] ?? -1) >= passada) return {};
+  const lista = await banco.torneio(passada, 200);
+  const minha = lista.find((x) => x.ordem_id === ordem_id)?.vitorias ?? 0;
+  if (minha === 0) return {}; // ordem que não jogou não ganha
+  const posicao = Ordem.posicao_no_torneio(minha, lista.filter((x) => x.ordem_id !== ordem_id).map((x) => x.vitorias));
+  const pr = Ordem.premio_do_torneio(posicao, cfg(s));
+  return { posicao, moeda: pr.moeda, bau: pr.bau };
 }
 
 /** Resgata o prêmio da semana passada, uma vez (a posição final é a da tabela daquela semana). */
@@ -275,17 +292,12 @@ export async function resgatar_torneio(s: Servico, jogador: string, banco: Banco
   const p = await meu_papel(banco, jogador);
   if (!p) return erro("sem_ordem");
   const t = social(s)["torneio"];
-  const passada = semana_atual(s) - 1;
-  if (inteiro(t["resgatada"] ?? -1) >= passada) return erro("sem_premio");
-  const lista = await banco.torneio(passada, 200);
-  const minha = lista.find((x) => x.ordem_id === p.ordem_id)?.vitorias ?? 0;
-  if (minha === 0) return erro("sem_premio"); // ordem que não jogou não ganha
-  const posicao = Ordem.posicao_no_torneio(minha, lista.filter((x) => x.ordem_id !== p.ordem_id).map((x) => x.vitorias));
-  const pr = Ordem.premio_do_torneio(posicao, cfg(s));
-  t["resgatada"] = passada;
-  social(s)["moeda"] = inteiro(social(s)["moeda"]) + pr.moeda;
-  const bau = pr.bau !== "" ? guardar_bau(s, pr.bau) : {};
-  return { ...concluir(), moeda: pr.moeda, bau_ganho: bau, posicao };
+  const pr = await premio_pendente(s, p.ordem_id, banco);
+  if (Object.keys(pr).length === 0) return erro("sem_premio");
+  t["resgatada"] = semana_atual(s) - 1;
+  social(s)["moeda"] = inteiro(social(s)["moeda"]) + pr["moeda"];
+  const bau = pr["bau"] !== "" ? guardar_bau(s, pr["bau"]) : {};
+  return { ...concluir(), moeda: pr["moeda"], bau_ganho: bau, posicao: pr["posicao"] };
 }
 
 /** Conta uma vitória de PvP para o torneio da ordem (efeito da conclusão da partida). */

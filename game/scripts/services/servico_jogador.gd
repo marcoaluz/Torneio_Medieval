@@ -1165,7 +1165,7 @@ func concluir_pvp(eventos: Array) -> Dictionary:
 		return _erro("sem_adversario")
 	var cfg := cfg_ligas()
 	var venceu := RegraPve.estrelas(eventos) > 0
-	if venceu and tem_ordem():
+	if venceu and tem_ordem() and not _social_no_servidor():
 		_virar_semana_torneio()
 		_social()["torneio"]["vitorias"] = int(_social()["torneio"]["vitorias"]) + 1
 	var antes := int(lg["pontos"])
@@ -2496,15 +2496,26 @@ func _social() -> Dictionary:
 func moeda_ordem() -> int:
 	return int(_social()["moeda"])
 
+## Ordem de verdade baixada do servidor (ServicoSocial); não vai para o save.
+var ordem_remota := {}
+
+## A ordem que vale: a do servidor, quando ele é o dono, ou a simulada do save.
+func _ordem_atual() -> Dictionary:
+	return ordem_remota if _social_no_servidor() else _social()["ordem"]
+
+func _social_no_servidor() -> bool:
+	var n := get_node_or_null("/root/Nuvem") as ServicoNuvem
+	return n != null and n._jog == self and n.usa_acao()
+
 func tem_ordem() -> bool:
-	return not (_social()["ordem"] as Dictionary).is_empty()
+	return not _ordem_atual().is_empty()
 
 func cargo_na_ordem() -> String:
-	return str(_social()["ordem"].get("cargo", ""))
+	return str(_ordem_atual().get("cargo", ""))
 
 ## Brasão da ordem ({} sem ordem), para a bandeira da vila.
 func brasao_da_ordem() -> Dictionary:
-	return (_social()["ordem"].get("brasao", {}) as Dictionary).duplicate(true)
+	return (_ordem_atual().get("brasao", {}) as Dictionary).duplicate(true)
 
 func pode_na_ordem(acao: String) -> bool:
 	return tem_ordem() and RegraOrdem.pode(cargo_na_ordem(), acao, cfg_ordem())
@@ -2513,7 +2524,7 @@ func pode_na_ordem(acao: String) -> bool:
 ## [{id, nome, cargo, poder, pontos, simulado}]}; {} se não tem. A linha do
 ## próprio jogador ("voce") sai com o poder e os pontos de agora.
 func ordem() -> Dictionary:
-	var o: Dictionary = (_social()["ordem"] as Dictionary).duplicate(true)
+	var o: Dictionary = _ordem_atual().duplicate(true)
 	if o.is_empty():
 		return o
 	for m: Dictionary in o["membros"]:
@@ -2956,7 +2967,7 @@ func loja_ordem() -> Array:
 			"restantes": int(it["limite_semana"]) - comprados, "erro": erro, "pode": erro == ""})
 	return r
 
-func comprar_da_ordem(id: String) -> Dictionary:
+func _cmd_comprar_da_ordem(id: String) -> Dictionary:
 	for it: Dictionary in loja_ordem():
 		if it["id"] != id:
 			continue
@@ -3128,6 +3139,9 @@ func meu_codigo() -> String:
 func amigos() -> Array:
 	return (_social()["amigos"] as Array).duplicate(true)
 
+func e_amigo(id: String) -> bool:
+	return _ehamigo(id) or (_social()["ordem"].get("membros", []) as Array).any(func(m): return m["id"] == id and _ehamigo("f%d" % int(m["n"])))
+
 func _ehamigo(id: String) -> bool:
 	return (_social()["amigos"] as Array).any(func(a): return a["id"] == id)
 
@@ -3244,7 +3258,7 @@ func _perfil_proprio() -> Dictionary:
 		"brasao": _brasao_da_casa(), "corpo": cav.get("corpo", "masculino"), "rosto": cav.get("rosto", "1"), "cabelo": cav.get("cabelo", "1"),
 		"pelagem": cavalo_ativo().get("pelagem", "alazao"), "liga": {"nome": lg["nome"], "divisao": lg["divisao"], "pontos": lg["pontos"]},
 		"melhor_liga": str(estado["liga"]["melhor"]), "poder": poder_jogador(), "titulo": titulo(), "titulos": titulos(), "renome": renome(),
-		"ordem_nome": str(_social()["ordem"].get("nome", "")), "cargo": cargo_na_ordem(), "amigo": false, "codigo": meu_codigo(),
+		"ordem_nome": str(_ordem_atual().get("nome", "")), "cargo": cargo_na_ordem(), "amigo": false, "codigo": meu_codigo(),
 		"melhores": {"vitorias": int(cont.get("vitoria", 0)), "tres_estrelas": int(cont.get("tres_estrelas", 0)),
 			"derrubadas": int(cont.get("derrubada", 0)), "regioes": int(cont.get("regiao_vencida", 0))}}
 
@@ -3283,7 +3297,15 @@ func cavaleiros_da_ordem() -> Array:
 	var r: Array = []
 	if not tem_ordem():
 		return r
-	var brasao: Dictionary = _social()["ordem"]["brasao"]
+	var brasao := brasao_da_ordem()
+	if _social_no_servidor():
+		for m: Dictionary in ordem_remota["membros"]:
+			var a: Dictionary = m.get("aparencia", {})
+			if m["id"] != "voce" and r.size() < int(cfg_ordem()["praca_max"]):
+				r.append({"id": m["id"], "nome": m["nome"], "corpo": a.get("corpo", "masculino"), "pelagem": a.get("pelagem", "alazao"),
+					"casa": {"principal": a.get("principal", "azul_real"), "secundaria": a.get("secundaria", "ouro_velho"), "metal": a.get("metal", "ferro"),
+						"pele": a.get("pele", "media"), "cabelo": a.get("cabelo", "castanho")}, "brasao": brasao.duplicate(true)})
+		return r
 	for m: Dictionary in _membros_visiveis():
 		if r.size() >= int(cfg_ordem()["praca_max"]):
 			break
@@ -3293,6 +3315,8 @@ func cavaleiros_da_ordem() -> Array:
 
 ## Vale chamar a atenção na vila? (prêmio do torneio esperando)
 func social_alerta() -> bool:
+	if _social_no_servidor():
+		return not (get_node("/root/Nuvem").social.torneio_semana().get("pendente", {}) as Dictionary).is_empty()
 	if tem_ordem():
 		_virar_semana_torneio()
 	return not (_social()["torneio"]["pendente"] as Dictionary).is_empty()
@@ -3544,6 +3568,9 @@ func definir_config(chave: String, valor: Variant) -> Dictionary:
 
 func definir_notificacao(tipo: String, ligada: bool) -> Dictionary:
 	return _comando("definir_notificacao", [tipo, ligada], _cmd_definir_notificacao)
+
+func comprar_da_ordem(id: String) -> Dictionary:
+	return _comando("comprar_da_ordem", [id], _cmd_comprar_da_ordem)
 
 func salvar_defesa() -> Dictionary:
 	return _comando("salvar_defesa", [], _cmd_salvar_defesa)

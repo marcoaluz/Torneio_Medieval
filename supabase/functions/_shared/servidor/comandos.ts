@@ -64,6 +64,8 @@ export const PUBLICOS: Record<string, Comando> = {
   concluir_disputa_conferida: D.concluir_disputa_conferida,
   abandonar_disputa: D.abandonar_disputa,
   salvar_defesa: L.salvar_defesa,
+  // Não muda nada: traz para o estado o que os outros fizeram (ajudas, doações, defesas) e o devolve.
+  sincronizar: () => ({ ok: true, erro: "" }),
   abrir_liga: L.abrir_liga,
   iniciar_pvp: L.iniciar_pvp,
   abandonar_pvp: L.abandonar_pvp,
@@ -112,6 +114,7 @@ export const ASSINCRONOS: Record<string, ComandoAssincrono> = {
     comprar_recibo(s, jogador, loja, produto, recibo, {
       verificador: ctx.verificador, loja_teste: ctx.loja_teste, compra_existente: ctx.banco.compra_existente.bind(ctx.banco),
     }),
+  ordens_para_entrar: async (_s, [idioma], ctx) => ({ ok: true, erro: "", ordens: await ctx.banco.ordens_abertas(idioma === "en" ? "en" : "pt", 20) }),
   criar_ordem: (s, [nome, brasao, idioma], ctx, j) => S.criar_ordem(s, j, nome, brasao, idioma, ctx.banco),
   entrar_ordem: (s, [id], ctx, j) => S.entrar_ordem(s, j, id, ctx.banco),
   sair_ordem: (s, _a, ctx, j) => S.sair_ordem(s, j, ctx.banco),

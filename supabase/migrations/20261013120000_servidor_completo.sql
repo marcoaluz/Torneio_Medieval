@@ -742,6 +742,28 @@ as $$
 $$;
 revoke all on function public.torneio_da_semana(integer, integer) from public, anon, authenticated;
 
+-- Ordens com vaga para a tela de entrar (só a Edge Function chama: a lista de
+-- membros das outras ordens não é visível ao app).
+create or replace function public.ordens_abertas(p_idioma text, p_limite integer)
+returns table (id uuid, nome text, brasao jsonb, membros integer, poder integer)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+	select o.id, o.nome, o.brasao, count(m.jogador_id)::integer, coalesce(avg(p.poder), 0)::integer
+	from public.ordem o
+	join public.ordem_membro m on m.ordem_id = o.id
+	left join public.jogador_publico p on p.jogador_id = m.jogador_id
+	where o.idioma = p_idioma
+	group by o.id
+	having count(m.jogador_id) < coalesce((select (b.dados ->> 'membros_max')::integer from public.balanceamento b
+		where b.nome = 'ordem' and b.ativa limit 1), 30)
+	order by count(m.jogador_id) desc, o.criada_em
+	limit p_limite;
+$$;
+revoke all on function public.ordens_abertas(text, integer) from public, anon, authenticated;
+
 -- Ordem de um jogador (null se não tem).
 create or replace function public.ordem_do_jogador(p_jogador uuid)
 returns uuid
@@ -934,3 +956,19 @@ begin
 end;
 $$;
 revoke all on function public.aplicar_acao(uuid, jsonb, bigint, uuid, text, jsonb, jsonb) from public, anon, authenticated;
+
+-- ------------------------------------------------------------- privilégios
+-- Projetos novos do Supabase não dão acesso às tabelas sozinhos: sem o grant o
+-- app recebe 403 mesmo com a política certa. Cada tabela só com o que a RLS
+-- dela prevê; o resto fica sem privilégio nenhum para o app.
+grant usage on schema public to authenticated, service_role;
+grant select on public.balanceamento, public.jogador_publico, public.defesa_pvp, public.partida_pvp, public.temporada,
+	public.campeonato, public.campeonato_participante, public.ordem, public.ordem_membro, public.ordem_pedido_ajuda,
+	public.ordem_ajuda, public.ordem_doacao, public.ordem_torneio, public.chat_mensagem, public.amigo, public.bloqueio,
+	public.compra, public.silenciamento to authenticated;
+grant delete on public.amigo, public.bloqueio to authenticated;
+grant insert on public.bloqueio, public.denuncia to authenticated;
+-- As Edge Functions (chave de serviço) leem e gravam tudo.
+grant select, insert, update, delete on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;

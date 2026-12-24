@@ -277,3 +277,11 @@ Formato: data · decisão · motivo.
 - **Zoom 1,15 → 1,10:** todos os prédios cabem livres da ficha e do botão Justar. O teste de legibilidade trocou o zoom mínimo por 140 px de largura na tela para o menor prédio no primeiro estágio, que é o que o zoom garantia.
 - **Povo da vila em metade do tamanho** (`vida.figura_escala` 0,5): antes um aldeão tinha a altura de meia casa.
 - **O shader `vivificar` saiu:** as cores claras já vêm na arte.
+
+## 2026-12-24 · Jogadores reais no cliente
+
+- **`iniciar_pvp` congela a partida:** sem isso, um treino que terminasse durante a justa mudava o lado do jogador e o servidor chegava a outro resultado. Também dá a hora de início para conferir o tempo mínimo.
+- **Justa começada e não concluída é derrota:** a semente já foi vista; deixar repetir seria escolher o resultado. Vale para fechar o jogo no meio.
+- **Pontos da defesa entram na próxima ação do defensor**, como as ajudas e doações: o estado de um jogador só é mexido por ele. O ranking público muda na hora.
+- **`ServicoSocial` com as mesmas funções do `ServicoJogador`** em vez de espalhar `if servidor` pelas telas. Descartado: guardar ordem e chat reais no save, porque o estado do servidor os apagaria a cada ação.
+- **Doação sem pedido:** com jogadores reais não há pedido de material no servidor; a tela sugere doar a cada membro o material de que o jogador tem mais.

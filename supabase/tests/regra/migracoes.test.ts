@@ -43,8 +43,19 @@ describe("migrações", () => {
       assert.match(limpo, revoga, `função ${n} não revoga o acesso do anon`);
     }
     // A única que o app executa (usada nas políticas de RLS) é a de pertencimento à ordem.
-    const concedidas = [...limpo.matchAll(/grant execute on function public\.(\w+)/g)].map((m) => m[1]);
+    const concedidas = [...limpo.matchAll(/grant execute on function public\.(\w+)[^;]*authenticated/g)].map((m) => m[1]);
     assert.deepEqual(concedidas, ["sou_da_ordem"]);
+  });
+
+  test("toda política do app em servidor_completo tem o privilégio correspondente, e nada além", () => {
+    const texto = readFileSync(new URL("20261013120000_servidor_completo.sql", PASTA), "utf-8").split("\n").map((l) => l.replace(/--.*$/, "")).join("\n");
+    const dados = new Set<string>();
+    for (const m of texto.matchAll(/grant ([a-z, ]+) on ([^;]*?) to authenticated;/g)) {
+      if (/schema|function/.test(m[2])) continue;
+      for (const acao of m[1].split(",")) for (const t of m[2].split(",")) dados.add(`${t.trim().replace("public.", "")}/${acao.trim()}`);
+    }
+    const precisa = new Set([...texto.matchAll(/create policy "[^"]+" on public\.(\w+)\s+for (\w+) to authenticated/g)].map((m) => `${m[1]}/${m[2]}`));
+    assert.deepEqual([...dados].sort(), [...precisa].sort());
   });
 
   test("views do painel não são acessíveis pelo app", () => {

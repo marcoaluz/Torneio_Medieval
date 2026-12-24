@@ -80,6 +80,14 @@ export class BancoSupabase implements Banco {
     }));
   }
 
+  async ordens_abertas(idioma: string, limite: number) {
+    const { data, error } = await this.cliente.rpc("ordens_abertas", { p_idioma: idioma, p_limite: limite });
+    if (error) throw new Error("ordens_abertas: " + error.message);
+    return ((data ?? []) as Dados[]).map((x) => ({
+      id: String(x.id), nome: String(x.nome), brasao: x.brasao as Dados, membros: Number(x.membros), poder: Number(x.poder),
+    }));
+  }
+
   async nome_de_ordem_livre(nome: string) {
     const r = await this.linhas(this.cliente.from("ordem").select("id").ilike("nome", nome.replace(/[%_]/g, "\\$&")).limit(1), "nome_livre");
     return r.length === 0;

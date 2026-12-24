@@ -157,11 +157,16 @@ describe("torneio semanal e loja da ordem", () => {
     // semana passada: terminou em 1º -> prêmio uma vez só
     banco.torneio_tabela.set(`${semana - 1}|${ordem_id}|${JOGADOR}`, 9);
     const moeda0 = banco.estados.get(JOGADOR)!.estado["social"]["moeda"] ?? 0;
+    const antes = await agir(dep, "torneio_semana", []);
+    assert.equal(antes.corpo["pendente"]["posicao"], 1);
+    const abertas = await agir(dep, "ordens_para_entrar", ["pt"]);
+    assert.ok(abertas.corpo["ordens"].some((o: Dados) => o["id"] === ordem_id && o["membros"] >= 1));
     const r = await agir(dep, "resgatar_torneio", []);
     assert.equal(r.corpo["ok"], true, JSON.stringify(r.corpo));
     assert.equal(r.corpo["posicao"], 1);
     assert.equal(banco.estados.get(JOGADOR)!.estado["social"]["moeda"], moeda0 + bal("ordem")["torneio"]["premios"][0]["moeda"]);
     assert.equal((await agir(dep, "resgatar_torneio", [])).corpo["erro"], "sem_premio");
+    assert.deepEqual((await agir(dep, "torneio_semana", [])).corpo["pendente"], {});
   });
 
   test("loja da ordem: compra por moeda com limite semanal", async () => {

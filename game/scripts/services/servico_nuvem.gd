@@ -38,6 +38,8 @@ var caminho_fila := FILA
 var fila: Array = []
 ## Ações recusadas pelo servidor nesta sessão (o estado dele já desfez o efeito).
 var recusadas := 0
+## Ordem, chat, amigos e moderação com jogadores de verdade (só com `usar_acao`).
+var social: ServicoSocial
 var estado := "desligado"
 ## {projeto, access_token, refresh_token, expira_em, usuario, anonimo, revisao, pendente}
 var sessao := {}
@@ -60,6 +62,8 @@ func _ready() -> void:
 	if _jog:
 		_jog.mudou.connect(func(_s): agendar_envio())
 		_jog.acao_feita.connect(enfileirar)
+	social = ServicoSocial.new(self, _jog)
+	add_child(social)
 
 ## A sessão só vale no projeto que a criou: trocado o banco (url em
 ## servidor.json), usuário, token e revisão do antigo não existem no novo. A
@@ -164,7 +168,7 @@ func chamar(tipo: String, args: Array) -> Dictionary:
 ## primeiros aparece no fim, com posicao 0.
 func ranking_jogadores(limite: int) -> Dictionary:
 	var eu := str(sessao.get("usuario", ""))
-	var r := await _ler_tabela("jogador_publico?select=jogador_id,nome,pontos&order=pontos.desc,jogador_id.asc&limit=%d" % limite)
+	var r := await ler_tabela("jogador_publico?select=jogador_id,nome,pontos&order=pontos.desc,jogador_id.asc&limit=%d" % limite)
 	if not r["ok"]:
 		return r
 	var lista: Array = []
@@ -178,7 +182,7 @@ func ranking_jogadores(limite: int) -> Dictionary:
 	return {"ok": true, "erro": "", "lista": lista}
 
 ## Linhas de uma leitura REST (a RLS decide o que o jogador vê): {ok, erro, linhas}.
-func _ler_tabela(consulta: String) -> Dictionary:
+func ler_tabela(consulta: String) -> Dictionary:
 	if not conectado():
 		return {"ok": false, "erro": "sem_conexao"}
 	var resp := await _autenticado(HTTPClient.METHOD_GET, _url("/rest/v1/" + consulta), "")
@@ -186,6 +190,16 @@ func _ler_tabela(consulta: String) -> Dictionary:
 	if int(resp["codigo"]) != 200 or not corpo is Array:
 		return {"ok": false, "erro": "sem_conexao"}
 	return {"ok": true, "erro": "", "linhas": ServicoJogador._inteiros(corpo)}
+
+## Grava ou apaga uma linha do próprio jogador (só tabelas que a RLS deixa:
+## bloqueio e denúncia). Linha repetida conta como feita.
+func gravar_linha(metodo: int, caminho: String, linha: Dictionary) -> Dictionary:
+	if not conectado():
+		return {"ok": false, "erro": "sem_conexao"}
+	var resp := await _autenticado(metodo, _url("/rest/v1/" + caminho), JSON.stringify(linha) if not linha.is_empty() else "",
+		["Prefer: return=minimal"])
+	var codigo := int(resp["codigo"])
+	return {"ok": true, "erro": ""} if (codigo >= 200 and codigo < 300) or codigo == 409 else {"ok": false, "erro": "sem_conexao"}
 
 func carregar_fila() -> void:
 	var f: Variant = null
@@ -383,6 +397,7 @@ func sincronizar() -> Dictionary:
 			return bs
 		if bs["existe"]:
 			_adotar(bs["dados"], int(bs["revisao"]))
+			await social.atualizar_ordem()
 			return {"ok": true, "erro": "", "origem": "servidor"}
 		return {"ok": true, "erro": "", "origem": "local"}
 	var b := await baixar_save()
