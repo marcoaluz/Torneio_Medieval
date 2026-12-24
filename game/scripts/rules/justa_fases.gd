@@ -127,6 +127,14 @@ func encerrar_corrida() -> Array[Dictionary]:
 		_fim_da_fase(eventos)
 	return eventos
 
+## Termina a Largada antes do teto de tempo (os dois já largaram). Fora da
+## Largada, não faz nada.
+func encerrar_largada() -> Array[Dictionary]:
+	var eventos: Array[Dictionary] = []
+	if fase == Fase.LARGADA:
+		_fim_da_fase(eventos)
+	return eventos
+
 ## Resultado da passada atual, calculado pela regra do impacto. Só vale na
 ## Mira ou no Impacto; devolve false (e ignora) fora delas. Registrar de novo
 ## na mesma passada substitui o anterior.

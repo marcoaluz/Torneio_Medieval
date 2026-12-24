@@ -21,7 +21,7 @@ func _initialize() -> void:
 	var passo := 1.0 / 30.0
 	var inicial := Vector2(Mira.ponta_inicial(c._cfg["mira"]))
 
-	c.iniciar(11)
+	c.iniciar(13)
 	# Largada perfeita e Corrida até a metade, tocando no compasso.
 	_ate_corrida(c, passo)
 	_checa("chega na corrida", c.fase() == JustaFases.Fase.CORRIDA)

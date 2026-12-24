@@ -2,8 +2,8 @@
 	"versao": 1,
 	"descricao": "Regra do impacto (game/scripts/rules/impacto.gd). Cada caso: Impacto.resolver(config, entrada, Aleatorio(semente)) == esperado. Config embutida.",
 	"config": {
-		"versao": 3,
-		"_nota": "Chances em milesimos (1000 = 100%). Teto suave: ate joelho_pct do teto o valor passa inteiro; acima, cada ponto rende menos e nunca passa do teto (GDD: perto do teto cada ponto rende menos). habilidade_carga_ms: tempo de Corrida ate a habilidade ativa poder ser acionada (GDD: carrega durante a corrida). v2 (3.16): habilidade tem grupo (ofensiva = ativa, botao que carrega; defensiva = passiva, dispara no impacto), familia (investida, bloqueio ou golpe_pesado: o ciclo vale pela familia) e vence (a familia que ela anula). As de conjunto (olhar_da_vigia, carga_andante, ...) sao versoes melhores de uma familia. GDD: nenhuma chega a 100% (bloqueio no maximo 70%, ativas uma vez por justa). v3 (2026-10-17): a largada da passada de quem bate define a base por zona e o teto da chance de derrubar (derrubada.por_largada); os modificadores (forca menos equilibrio, velocidade, ritmo, poder da lanca, defesa da peca, habilidades, exposicao, reducao) somam por cima, sem mudar, e o teto suave usa o teto da largada. Sem largada vale ruim (nao largou).",
+		"versao": 4,
+		"_nota": "Chances em milesimos (1000 = 100%). Teto suave: ate joelho_pct do teto o valor passa inteiro; acima, cada ponto rende menos e nunca passa do teto (GDD: perto do teto cada ponto rende menos). habilidade_carga_ms: tempo de Corrida ate a habilidade ativa poder ser acionada (GDD: carrega durante a corrida). v2 (3.16): habilidade tem grupo (ofensiva = ativa, botao que carrega; defensiva = passiva, dispara no impacto), familia (investida, bloqueio ou golpe_pesado: o ciclo vale pela familia) e vence (a familia que ela anula). As de conjunto (olhar_da_vigia, carga_andante, ...) sao versoes melhores de uma familia. GDD: nenhuma chega a 100% (bloqueio no maximo 70%, ativas uma vez por justa). v3 (2026-10-17): a largada da passada de quem bate define a base por zona e o teto da chance de derrubar (derrubada.por_largada); os modificadores (forca menos equilibrio, velocidade, ritmo, poder da lanca, defesa da peca, habilidades, exposicao, reducao) somam por cima, sem mudar, e o teto suave usa o teto da largada. Sem largada vale ruim (nao largou). v4 (2026-12-24): derrubada.firmeza (o ritmo do galope de quem leva o golpe, acima ou abaixo de neutro_milesimos, vezes por_ritmo_milesimos, tira ou soma na chance de ele cair), derrubada.guardas (soma por zona mirada quando quem leva ergueu a guarda: escudo alto abre o peito e segura melhor o golpe nele) e derrubada_bonus_milesimos das ativas maior: com 80 e 40 a habilidade nao mudava o resultado (tools/simular_jogador.gd).",
 		"pontos": {
 			"capacete": 3,
 			"peito": 2,
@@ -57,6 +57,16 @@
 			"forca_menos_equilibrio_milesimos": 3,
 			"velocidade_por_pct_milesimos": 4,
 			"ritmo_max_milesimos": 40,
+			"firmeza": {
+				"neutro_milesimos": 750,
+				"por_ritmo_milesimos": 500
+			},
+			"guardas": {
+				"alta": {
+					"peito": 150,
+					"escudo": -60
+				}
+			},
 			"poder_lanca_milesimos": 2,
 			"defesa_peca_milesimos": 2
 		},
@@ -84,7 +94,7 @@
 				"grupo": "ofensiva",
 				"familia": "investida",
 				"vence": "bloqueio",
-				"derrubada_bonus_milesimos": 80,
+				"derrubada_bonus_milesimos": 200,
 				"dano_bonus_pct": 0,
 				"bloqueio_milesimos": 0
 			},
@@ -93,7 +103,7 @@
 				"grupo": "ofensiva",
 				"familia": "golpe_pesado",
 				"vence": "investida",
-				"derrubada_bonus_milesimos": 40,
+				"derrubada_bonus_milesimos": 130,
 				"dano_bonus_pct": 50,
 				"bloqueio_milesimos": 0
 			},
@@ -120,7 +130,7 @@
 				"grupo": "ofensiva",
 				"familia": "investida",
 				"vence": "bloqueio",
-				"derrubada_bonus_milesimos": 100,
+				"derrubada_bonus_milesimos": 230,
 				"dano_bonus_pct": 10,
 				"bloqueio_milesimos": 0
 			},
@@ -129,7 +139,7 @@
 				"grupo": "ofensiva",
 				"familia": "golpe_pesado",
 				"vence": "investida",
-				"derrubada_bonus_milesimos": 50,
+				"derrubada_bonus_milesimos": 150,
 				"dano_bonus_pct": 65,
 				"bloqueio_milesimos": 0
 			},
@@ -147,7 +157,7 @@
 				"grupo": "ofensiva",
 				"familia": "golpe_pesado",
 				"vence": "investida",
-				"derrubada_bonus_milesimos": 60,
+				"derrubada_bonus_milesimos": 170,
 				"dano_bonus_pct": 80,
 				"bloqueio_milesimos": 0
 			},
@@ -156,23 +166,23 @@
 				"grupo": "ofensiva",
 				"familia": "investida",
 				"vence": "bloqueio",
-				"derrubada_bonus_milesimos": 120,
+				"derrubada_bonus_milesimos": 260,
 				"dano_bonus_pct": 20,
 				"bloqueio_milesimos": 0
 			},
 			"golpe_do_campeao": {
-				"_nota": "Conjunto campeao_invicto. Golpe pesado arriscado: derruba mais que o golpe pesado (90 contra 40, abaixo da lanca do sol) e fere bem (55%, abaixo da furia do dragao), mas quem usa fica 7% mais facil de derrubar na passada em que acionou.",
+				"_nota": "Conjunto campeao_invicto. Golpe pesado arriscado: derruba mais que o golpe pesado (210 contra 130, abaixo da lanca do sol) e fere bem (55%, abaixo da furia do dragao), mas quem usa fica 12% mais facil de derrubar na passada em que acionou.",
 				"tipo": "ativa",
 				"grupo": "ofensiva",
 				"familia": "golpe_pesado",
 				"vence": "investida",
-				"derrubada_bonus_milesimos": 90,
+				"derrubada_bonus_milesimos": 210,
 				"dano_bonus_pct": 55,
 				"bloqueio_milesimos": 0,
-				"exposicao_milesimos": 70
+				"exposicao_milesimos": 120
 			},
 			"fantasma_do_corcel": {
-				"_nota": "Conjunto corcel_ancestral. O cavalo segura o tranco da propria carga: -8% na chance de quem a tem ser derrubado (os bonus ofensivos vao de 4% a 12%). Familia bloqueio (a investida a anula), mas nao anula ninguem.",
+				"_nota": "Conjunto corcel_ancestral. O cavalo segura o tranco da propria carga: -8% na chance de quem a tem ser derrubado (os bonus ofensivos vao de 13% a 26%, numa passada so). Familia bloqueio (a investida a anula), mas nao anula ninguem.",
 				"tipo": "passiva",
 				"grupo": "defensiva",
 				"familia": "bloqueio",
@@ -368,7 +378,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 250,
+					"chance_derrubar_milesimos": 409,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -432,7 +442,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 200,
+					"chance_derrubar_milesimos": 403,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -496,8 +506,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 90,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 386,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -624,7 +634,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 200,
+					"chance_derrubar_milesimos": 403,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -641,7 +651,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 250,
+					"chance_derrubar_milesimos": 409,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -696,7 +706,7 @@
 					"bloqueio_por": "escudo",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 90,
+					"chance_derrubar_milesimos": 386,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -766,7 +776,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 250,
+					"chance_derrubar_milesimos": 409,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -830,7 +840,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 661,
+					"chance_derrubar_milesimos": 696,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -894,7 +904,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 0,
+					"chance_derrubar_milesimos": 73,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -969,7 +979,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 703,
+					"chance_derrubar_milesimos": 718,
 					"derrubou": true,
 					"habilidade": "investida",
 					"habilidades": [
@@ -1035,7 +1045,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 120,
+					"chance_derrubar_milesimos": 392,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -1105,7 +1115,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 190,
+					"chance_derrubar_milesimos": 402,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -1176,7 +1186,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 328,
+					"chance_derrubar_milesimos": 415,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -1244,7 +1254,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 240,
+					"chance_derrubar_milesimos": 415,
 					"derrubou": false,
 					"habilidade": "golpe_pesado",
 					"habilidades": [
@@ -1314,8 +1324,8 @@
 					"bloqueio_por": "habilidade",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 90,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 386,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "bloqueio",
@@ -1388,7 +1398,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 280,
+					"chance_derrubar_milesimos": 419,
 					"derrubou": true,
 					"habilidade": "investida",
 					"habilidades": [
@@ -1462,7 +1472,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 200,
+					"chance_derrubar_milesimos": 403,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -1536,7 +1546,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 240,
+					"chance_derrubar_milesimos": 415,
 					"derrubou": false,
 					"habilidade": "golpe_pesado",
 					"habilidades": [
@@ -1555,8 +1565,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 200,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 403,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -1608,8 +1618,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 200,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 403,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -1676,8 +1686,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 200,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 403,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -1820,8 +1830,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 328,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 421,
+					"derrubou": true,
 					"habilidade": "investida",
 					"habilidades": [
 						"investida",
@@ -1840,7 +1850,7 @@
 					"bloqueio_por": "habilidade",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 90,
+					"chance_derrubar_milesimos": 386,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -1895,7 +1905,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 200,
+					"chance_derrubar_milesimos": 403,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -1973,7 +1983,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 300,
+					"chance_derrubar_milesimos": 420,
 					"derrubou": true,
 					"habilidade": "carga_andante",
 					"habilidades": [
@@ -2051,8 +2061,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 200,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 403,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -2129,7 +2139,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 260,
+					"chance_derrubar_milesimos": 417,
 					"derrubou": true,
 					"habilidade": "furia_do_dragao",
 					"habilidades": [
@@ -2148,7 +2158,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 200,
+					"chance_derrubar_milesimos": 403,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -2213,7 +2223,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 200,
+					"chance_derrubar_milesimos": 403,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -2230,7 +2240,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 290,
+					"chance_derrubar_milesimos": 418,
 					"derrubou": true,
 					"habilidade": "golpe_pesado",
 					"habilidades": [
@@ -2291,8 +2301,8 @@
 					"bloqueio_por": "habilidade",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 90,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 386,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "baluarte_real",
@@ -2368,8 +2378,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 200,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 403,
+					"derrubou": true,
 					"habilidade": "bloqueio",
 					"habilidades": [
 						"bloqueio"
@@ -2387,7 +2397,7 @@
 					"bloqueio_por": "habilidade",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 90,
+					"chance_derrubar_milesimos": 386,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -2442,7 +2452,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 596,
+					"chance_derrubar_milesimos": 690,
 					"derrubou": true,
 					"habilidade": "lanca_do_sol",
 					"habilidades": [
@@ -2514,7 +2524,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 250,
+					"chance_derrubar_milesimos": 409,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -2586,8 +2596,8 @@
 					"bloqueio_por": "habilidade",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 90,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 386,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "baluarte_real",
@@ -2658,7 +2668,7 @@
 					"bloqueio_por": "habilidade",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 90,
+					"chance_derrubar_milesimos": 386,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -2730,8 +2740,8 @@
 					"bloqueio_por": "habilidade",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 90,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 386,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "baluarte_real",
@@ -2796,7 +2806,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 622,
+					"chance_derrubar_milesimos": 684,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -2860,8 +2870,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 622,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 684,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -2924,7 +2934,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 392,
+					"chance_derrubar_milesimos": 423,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -2988,7 +2998,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 392,
+					"chance_derrubar_milesimos": 423,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -3052,7 +3062,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 77,
+					"chance_derrubar_milesimos": 79,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -3116,7 +3126,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 622,
+					"chance_derrubar_milesimos": 684,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -3186,7 +3196,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 310,
+					"chance_derrubar_milesimos": 401,
 					"derrubou": true,
 					"habilidade": "golpe_do_campeao",
 					"habilidades": [
@@ -3275,7 +3285,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 290,
+					"chance_derrubar_milesimos": 386,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -3330,8 +3340,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 339,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -3347,7 +3357,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -3408,7 +3418,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 310,
+					"chance_derrubar_milesimos": 401,
 					"derrubou": false,
 					"habilidade": "golpe_do_campeao",
 					"habilidades": [
@@ -3427,7 +3437,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 290,
+					"chance_derrubar_milesimos": 386,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -3488,7 +3498,7 @@
 					"bloqueio_por": "habilidade",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 110,
+					"chance_derrubar_milesimos": 235,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -3505,7 +3515,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "baluarte_real",
 					"habilidades": [
@@ -3562,7 +3572,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "fantasma_do_corcel",
 					"habilidades": [
@@ -3581,7 +3591,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 140,
+					"chance_derrubar_milesimos": 265,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -3642,7 +3652,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -3659,7 +3669,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 300,
+					"chance_derrubar_milesimos": 400,
 					"derrubou": false,
 					"habilidade": "investida",
 					"habilidades": [
@@ -3722,7 +3732,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "fantasma_do_corcel",
 					"habilidades": [
@@ -3741,7 +3751,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 190,
+					"chance_derrubar_milesimos": 372,
 					"derrubou": false,
 					"habilidade": "martelo_negro",
 					"habilidades": [
@@ -3798,7 +3808,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 110,
+					"chance_derrubar_milesimos": 235,
 					"derrubou": true,
 					"habilidade": "fantasma_do_corcel",
 					"habilidades": [
@@ -3872,8 +3882,8 @@
 					"bloqueio_por": "habilidade",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 110,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 235,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "manto_do_corvo",
@@ -3889,7 +3899,7 @@
 					"bloqueio_por": "escudo",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 110,
+					"chance_derrubar_milesimos": 235,
 					"derrubou": false,
 					"habilidade": "manto_do_corvo",
 					"habilidades": [
@@ -3946,8 +3956,8 @@
 					"bloqueio_por": "habilidade",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 110,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 235,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "manto_do_corvo",
@@ -3963,7 +3973,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "manto_do_corvo",
 					"habilidades": [
@@ -4020,8 +4030,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 339,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -4037,7 +4047,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "manto_do_corvo",
 					"habilidades": [
@@ -4094,7 +4104,7 @@
 					"bloqueio_por": "escudo",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 110,
+					"chance_derrubar_milesimos": 235,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4111,7 +4121,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "manto_do_corvo",
 					"habilidades": [
@@ -4174,7 +4184,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4191,7 +4201,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "manto_do_corvo",
 					"habilidades": [
@@ -4254,7 +4264,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "mira_do_falcao",
 					"habilidades": [
@@ -4273,7 +4283,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 270,
+					"chance_derrubar_milesimos": 392,
 					"derrubou": false,
 					"habilidade": "martelo_negro",
 					"habilidades": [
@@ -4324,7 +4334,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 470,
+					"chance_derrubar_milesimos": 578,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -4341,7 +4351,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 400,
+					"chance_derrubar_milesimos": 525,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4390,7 +4400,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 270,
+					"chance_derrubar_milesimos": 365,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4407,7 +4417,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4456,7 +4466,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 59,
+					"chance_derrubar_milesimos": 76,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4473,7 +4483,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 50,
+					"chance_derrubar_milesimos": 75,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4522,7 +4532,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 270,
+					"chance_derrubar_milesimos": 365,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4539,8 +4549,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 110,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 235,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -4588,7 +4598,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 59,
+					"chance_derrubar_milesimos": 76,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4605,7 +4615,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 50,
+					"chance_derrubar_milesimos": 75,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4654,7 +4664,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 400,
+					"chance_derrubar_milesimos": 525,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -4671,7 +4681,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 50,
+					"chance_derrubar_milesimos": 75,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4720,7 +4730,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 200,
+					"chance_derrubar_milesimos": 325,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4737,8 +4747,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 110,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 235,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -4792,7 +4802,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 674,
+					"chance_derrubar_milesimos": 695,
 					"derrubou": true,
 					"habilidade": "lanca_do_sol",
 					"habilidades": [
@@ -4811,8 +4821,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 470,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 578,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -4866,7 +4876,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 78,
+					"chance_derrubar_milesimos": 79,
 					"derrubou": false,
 					"habilidade": "lanca_do_sol",
 					"habilidades": [
@@ -4885,7 +4895,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 59,
+					"chance_derrubar_milesimos": 76,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -4934,7 +4944,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 470,
+					"chance_derrubar_milesimos": 578,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -4951,7 +4961,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 470,
+					"chance_derrubar_milesimos": 578,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -5000,7 +5010,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 470,
+					"chance_derrubar_milesimos": 578,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -5017,8 +5027,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 470,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 578,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -5066,8 +5076,8 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 400,
-					"derrubou": false,
+					"chance_derrubar_milesimos": 525,
+					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
 					"habilidade_bloqueio": "",
@@ -5083,7 +5093,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 400,
+					"chance_derrubar_milesimos": 525,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -5132,7 +5142,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 400,
+					"chance_derrubar_milesimos": 525,
 					"derrubou": true,
 					"habilidade": "",
 					"habilidades": [],
@@ -5149,7 +5159,7 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 3,
-					"chance_derrubar_milesimos": 270,
+					"chance_derrubar_milesimos": 365,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -5204,7 +5214,7 @@
 					"bloqueio_por": "habilidade",
 					"falta": false,
 					"pontos": 1,
-					"chance_derrubar_milesimos": 200,
+					"chance_derrubar_milesimos": 325,
 					"derrubou": false,
 					"habilidade": "",
 					"habilidades": [],
@@ -5221,12 +5231,619 @@
 					"bloqueio_por": "",
 					"falta": false,
 					"pontos": 2,
-					"chance_derrubar_milesimos": 220,
+					"chance_derrubar_milesimos": 339,
 					"derrubou": false,
 					"habilidade": "baluarte_real",
 					"habilidades": [
 						"baluarte_real"
 					],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				}
+			}
+		},
+		{
+			"nome": "firmeza: compasso perfeito de quem leva segura a queda",
+			"semente": 71,
+			"entrada": {
+				"jogador": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 750,
+					"largada": "boa"
+				},
+				"rival": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 1000,
+					"largada": "boa"
+				}
+			},
+			"esperado": {
+				"jogador": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 105,
+					"derrubou": false,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				},
+				"rival": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 240,
+					"derrubou": true,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				}
+			}
+		},
+		{
+			"nome": "firmeza: fora do compasso cai mais facil",
+			"semente": 71,
+			"entrada": {
+				"jogador": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 750,
+					"largada": "boa"
+				},
+				"rival": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 0,
+					"largada": "boa"
+				}
+			},
+			"esperado": {
+				"jogador": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 407,
+					"derrubou": false,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				},
+				"rival": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 200,
+					"derrubou": true,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				}
+			}
+		},
+		{
+			"nome": "firmeza: divisao trunca para zero dos dois lados",
+			"semente": 72,
+			"entrada": {
+				"jogador": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "capacete",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 749,
+					"largada": "boa"
+				},
+				"rival": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "capacete",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 751,
+					"largada": "boa"
+				}
+			},
+			"esperado": {
+				"jogador": {
+					"zona": "capacete",
+					"zona_final": "capacete",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 3,
+					"chance_derrubar_milesimos": 279,
+					"derrubou": true,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"elmo": 20
+					},
+					"dano_lanca": 4
+				},
+				"rival": {
+					"zona": "capacete",
+					"zona_final": "capacete",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 3,
+					"chance_derrubar_milesimos": 280,
+					"derrubou": false,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"elmo": 20
+					},
+					"dano_lanca": 4
+				}
+			}
+		},
+		{
+			"nome": "firmeza: ritmo fora da faixa e limitado",
+			"semente": 73,
+			"entrada": {
+				"jogador": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 1500,
+					"largada": "boa"
+				},
+				"rival": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": -200,
+					"largada": "boa"
+				}
+			},
+			"esperado": {
+				"jogador": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 408,
+					"derrubou": false,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				},
+				"rival": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 75,
+					"derrubou": false,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				}
+			}
+		},
+		{
+			"nome": "guarda alta: golpe no peito aberto derruba mais",
+			"semente": 74,
+			"entrada": {
+				"jogador": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 500,
+					"largada": "boa"
+				},
+				"rival": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 500,
+					"largada": "boa",
+					"guarda": "alta"
+				}
+			},
+			"esperado": {
+				"jogador": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 392,
+					"derrubou": true,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				},
+				"rival": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 339,
+					"derrubou": false,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				}
+			}
+		},
+		{
+			"nome": "guarda alta: golpe no escudo derruba menos",
+			"semente": 74,
+			"entrada": {
+				"jogador": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "escudo",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 500,
+					"largada": "boa"
+				},
+				"rival": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 500,
+					"largada": "boa",
+					"guarda": "alta"
+				}
+			},
+			"esperado": {
+				"jogador": {
+					"zona": "escudo",
+					"zona_final": "escudo",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 1,
+					"chance_derrubar_milesimos": 175,
+					"derrubou": false,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"escudo": 10
+					},
+					"dano_lanca": 4
+				},
+				"rival": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 339,
+					"derrubou": false,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				}
+			}
+		},
+		{
+			"nome": "guarda alta: capacete nao muda",
+			"semente": 74,
+			"entrada": {
+				"jogador": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "capacete",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 500,
+					"largada": "boa"
+				},
+				"rival": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 500,
+					"largada": "boa",
+					"guarda": "alta"
+				}
+			},
+			"esperado": {
+				"jogador": {
+					"zona": "capacete",
+					"zona_final": "capacete",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 3,
+					"chance_derrubar_milesimos": 365,
+					"derrubou": true,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"elmo": 20
+					},
+					"dano_lanca": 4
+				},
+				"rival": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 339,
+					"derrubou": false,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				}
+			}
+		},
+		{
+			"nome": "guarda alta: peito bloqueado usa o ajuste da zona mirada",
+			"semente": 1,
+			"entrada": {
+				"jogador": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 500,
+					"largada": "perfeita"
+				},
+				"rival": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 500,
+					"largada": "boa",
+					"guarda": "alta",
+					"habilidades": [
+						{
+							"nome": "baluarte_real",
+							"ativa": true
+						}
+					]
+				}
+			},
+			"esperado": {
+				"jogador": {
+					"zona": "peito",
+					"zona_final": "escudo",
+					"bloqueado": true,
+					"bloqueio_por": "habilidade",
+					"falta": false,
+					"pontos": 1,
+					"chance_derrubar_milesimos": 475,
+					"derrubou": false,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "baluarte_real",
+					"dano": {
+						"escudo": 10
+					},
+					"dano_lanca": 4
+				},
+				"rival": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 339,
+					"derrubou": false,
+					"habilidade": "baluarte_real",
+					"habilidades": [
+						"baluarte_real"
+					],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				}
+			}
+		},
+		{
+			"nome": "guarda desconhecida nao muda nada",
+			"semente": 74,
+			"entrada": {
+				"jogador": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 500,
+					"largada": "boa"
+				},
+				"rival": {
+					"cavaleiro": {
+						"forca": 50,
+						"precisao": 50,
+						"equilibrio": 50
+					},
+					"zona": "peito",
+					"velocidade": 95,
+					"velocidade_nominal": 95,
+					"ritmo_milesimos": 500,
+					"largada": "boa",
+					"guarda": "baixa"
+				}
+			},
+			"esperado": {
+				"jogador": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 339,
+					"derrubou": true,
+					"habilidade": "",
+					"habilidades": [],
+					"habilidade_bloqueio": "",
+					"dano": {
+						"peitoral": 15
+					},
+					"dano_lanca": 4
+				},
+				"rival": {
+					"zona": "peito",
+					"zona_final": "peito",
+					"bloqueado": false,
+					"bloqueio_por": "",
+					"falta": false,
+					"pontos": 2,
+					"chance_derrubar_milesimos": 339,
+					"derrubou": false,
+					"habilidade": "",
+					"habilidades": [],
 					"habilidade_bloqueio": "",
 					"dano": {
 						"peitoral": 15

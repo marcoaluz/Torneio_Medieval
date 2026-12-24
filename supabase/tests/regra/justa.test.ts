@@ -33,8 +33,10 @@ describe("IA do rival", () => {
       for (let i = 0; i < caso["passadas"].length; i++) {
         const r = ia.reacao_largada_ms(dados["config_largada"]);
         const g = ia.plano_galope(500, 6000);
+        const ultimo_golpe = caso["passadas"][i]["ultimo_golpe"];
+        const guarda = ia.escolher_guarda(ultimo_golpe);
         const m = ia.ponto_mira(cfg_mira);
-        obtido.push({ reacao_ms: r, galope: g, mira: [m.x, m.y] });
+        obtido.push({ reacao_ms: r, galope: g, ultimo_golpe, guarda, mira: [m.x, m.y] });
       }
       assert.equal(normalizar(obtido), normalizar(caso["passadas"]));
     });

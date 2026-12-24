@@ -1,11 +1,13 @@
 {
 	"versao": 1,
-	"descricao": "IA do rival (game/scripts/ai/ia_rival.gd). Para cada caso: IaRival(perfil, semente_ia); por passada chame reacao_largada_ms(config_largada), plano_galope(500, 6000), ponto_mira(mira) nessa ordem. semente_ia = (semente_justa ^ 0x5DEECE66) & 0xFFFFFFFF. Esperado gerado por tools/oraculo_ia_rival.py.",
+	"descricao": "IA do rival (game/scripts/ai/ia_rival.gd). Para cada caso: IaRival(perfil, semente_ia); por passada chame reacao_largada_ms(config_largada), plano_galope(500, 6000), escolher_guarda(ultimo_golpe), ponto_mira(mira) nessa ordem. semente_ia = (semente_justa ^ 0x5DEECE66) & 0xFFFFFFFF. Esperado gerado por tools/oraculo_ia_rival.py.",
 	"config_ia": {
-		"versao": 2,
-		"_nota": "Perfis da IA do rival. Tempos em ms, erros de mira em px do quadro do alvo, chances em milesimos. 'acelera': 'cedo' = toca todas as batidas ate metade_batidas e depois uma sim, uma nao; 'tarde' = o contrario. habilidade_batida: batida da corrida em que aciona a habilidade ativa (0 = nunca). deslocamento_mira_px: [x, y] somado ao centro da zona (o centro do peito fica atras do escudo pequeno do ombro; a parte livre e a frente do tronco). v2 (2026-10-17): a largada sai do perfil: largada_perfeita_milesimos e largada_boa_milesimos (o resto e ruim), com o instante sorteado dentro da faixa de galope.json > largada; a ruim atrasa ate largada_ruim_atraso_ms depois da faixa boa. Campeoes somam ajuste_campeao (antes do perfil_ajuste do proprio rival). Substitui reacao_media_ms/reacao_variacao_ms. A largada da a base e o teto da derrubada (impacto.json).",
+		"versao": 3,
+		"_nota": "Perfis da IA do rival. Tempos em ms, erros de mira em px do quadro do alvo, chances em milesimos. 'acelera': 'cedo' = toca todas as batidas ate metade_batidas e depois uma sim, uma nao; 'tarde' = o contrario. habilidade_batida: batida da corrida em que aciona a habilidade ativa (0 = nunca). deslocamento_mira_px: [x, y] somado ao centro da zona (o centro do peito fica atras do escudo pequeno do ombro; a parte livre e a frente do tronco). v2 (2026-10-17): a largada sai do perfil: largada_perfeita_milesimos e largada_boa_milesimos (o resto e ruim), com o instante sorteado dentro da faixa de galope.json > largada; a ruim atrasa ate largada_ruim_atraso_ms depois da faixa boa. Campeoes somam ajuste_campeao (antes do perfil_ajuste do proprio rival). Substitui reacao_media_ms/reacao_variacao_ms. A largada da a base e o teto da derrubada (impacto.json). v3 (2026-12-24): guarda_alta_milesimos = chance de cobrir o capacete com o escudo na passada (mira.json > guardas; o peito fica aberto); guarda_aprende_milesimos soma se o ultimo golpe do jogador foi no capacete e subtrai se foi no peito. Sem guarda_alta_milesimos, o rival nunca ergue o escudo.",
 		"perfis": {
 			"novato": {
+				"guarda_alta_milesimos": 200,
+				"guarda_aprende_milesimos": 0,
 				"largada_perfeita_milesimos": 100,
 				"largada_boa_milesimos": 350,
 				"largada_ruim_atraso_ms": 250,
@@ -23,6 +25,8 @@
 				]
 			},
 			"equilibrado": {
+				"guarda_alta_milesimos": 450,
+				"guarda_aprende_milesimos": 350,
 				"largada_perfeita_milesimos": 300,
 				"largada_boa_milesimos": 550,
 				"largada_ruim_atraso_ms": 200,
@@ -40,6 +44,8 @@
 				]
 			},
 			"agressivo": {
+				"guarda_alta_milesimos": 400,
+				"guarda_aprende_milesimos": 300,
 				"largada_perfeita_milesimos": 450,
 				"largada_boa_milesimos": 400,
 				"largada_ruim_atraso_ms": 150,
@@ -58,9 +64,10 @@
 			}
 		},
 		"ajuste_campeao": {
-			"_nota": "Somado ao perfil de todo rival com campeao: true (pve.json), antes do perfil_ajuste dele: campeao larga perfeito mais vezes.",
+			"_nota": "Somado ao perfil de todo rival com campeao: true (pve.json), antes do perfil_ajuste dele: campeao larga perfeito mais vezes e aprende mais rapido onde o jogador mira.",
 			"largada_perfeita_milesimos": 200,
-			"largada_boa_milesimos": -100
+			"largada_boa_milesimos": -100,
+			"guarda_aprende_milesimos": 100
 		}
 	},
 	"config_mira": {
@@ -177,7 +184,7 @@
 			"semente_ia": 1575931495,
 			"passadas": [
 				{
-					"reacao_ms": 257,
+					"reacao_ms": 347,
 					"galope": [
 						474,
 						1036,
@@ -190,32 +197,35 @@
 						4992,
 						6050
 					],
+					"ultimo_golpe": "",
+					"guarda": "",
 					"mira": [
-						15,
-						-1412
+						38,
+						-1384
 					]
 				},
 				{
-					"reacao_ms": 50,
+					"reacao_ms": 532,
 					"galope": [
-						551,
-						969,
-						1510,
-						1968,
-						2492,
-						2994,
-						3460,
-						4005,
-						5018,
-						5978
+						540,
+						949,
+						1519,
+						1991,
+						2500,
+						2990,
+						4024,
+						5047,
+						5944
 					],
+					"ultimo_golpe": "capacete",
+					"guarda": "alta",
 					"mira": [
 						-59,
 						-1339
 					]
 				},
 				{
-					"reacao_ms": 71,
+					"reacao_ms": 203,
 					"galope": [
 						490,
 						967,
@@ -228,9 +238,11 @@
 						5034,
 						6002
 					],
+					"ultimo_golpe": "peito",
+					"guarda": "",
 					"mira": [
-						-10,
-						-1372
+						34,
+						-1420
 					]
 				}
 			]
@@ -241,7 +253,7 @@
 			"semente_ia": 1575931397,
 			"passadas": [
 				{
-					"reacao_ms": 217,
+					"reacao_ms": 387,
 					"galope": [
 						514,
 						983,
@@ -254,46 +266,53 @@
 						5038,
 						5964
 					],
+					"ultimo_golpe": "",
+					"guarda": "",
 					"mira": [
-						4,
-						-1435
+						10,
+						-1394
 					]
 				},
 				{
-					"reacao_ms": 248,
+					"reacao_ms": 376,
 					"galope": [
-						1022,
-						1475,
-						1990,
-						2521,
-						2985,
-						3471,
-						3975,
-						5005,
-						5960
+						522,
+						975,
+						1490,
+						2021,
+						2485,
+						2971,
+						3475,
+						4005,
+						4960,
+						6011
 					],
+					"ultimo_golpe": "capacete",
+					"guarda": "",
 					"mira": [
-						-17,
-						-1436
-					]
-				},
-				{
-					"reacao_ms": 182,
-					"galope": [
-						476,
-						1015,
-						1457,
-						1958,
-						2475,
-						2981,
-						3502,
-						3956,
-						4989,
-						5960
-					],
-					"mira": [
-						63,
+						5,
 						-1417
+					]
+				},
+				{
+					"reacao_ms": 117,
+					"galope": [
+						481,
+						976,
+						1506,
+						1982,
+						2481,
+						3029,
+						3451,
+						4048,
+						4951,
+						6004
+					],
+					"ultimo_golpe": "peito",
+					"guarda": "alta",
+					"mira": [
+						-44,
+						-1395
 					]
 				}
 			]
@@ -304,7 +323,7 @@
 			"semente_ia": 1575955494,
 			"passadas": [
 				{
-					"reacao_ms": 62,
+					"reacao_ms": 76,
 					"galope": [
 						484,
 						1509,
@@ -315,46 +334,53 @@
 						4972,
 						5967
 					],
+					"ultimo_golpe": "",
+					"guarda": "alta",
 					"mira": [
-						8,
-						-1399
+						20,
+						-1391
 					]
 				},
 				{
-					"reacao_ms": 125,
+					"reacao_ms": 548,
 					"galope": [
-						479,
-						1013,
-						1470,
-						2024,
-						2962,
-						3455,
-						3991,
-						4966,
-						5938
+						461,
+						1011,
+						1433,
+						1965,
+						2462,
+						2955,
+						3491,
+						3966,
+						4938,
+						5985
 					],
+					"ultimo_golpe": "capacete",
+					"guarda": "alta",
 					"mira": [
-						32,
-						-1416
+						-39,
+						-1365
 					]
 				},
 				{
-					"reacao_ms": 282,
+					"reacao_ms": 320,
 					"galope": [
-						447,
-						985,
-						1480,
-						2016,
-						2532,
-						3033,
-						3470,
-						3997,
-						4953,
-						6001
+						426,
+						971,
+						1519,
+						2010,
+						2518,
+						3000,
+						3463,
+						3957,
+						5005,
+						5997
 					],
+					"ultimo_golpe": "peito",
+					"guarda": "",
 					"mira": [
-						37,
-						-1382
+						16,
+						-1430
 					]
 				}
 			]
@@ -365,7 +391,7 @@
 			"semente_ia": 1575931495,
 			"passadas": [
 				{
-					"reacao_ms": 257,
+					"reacao_ms": 347,
 					"galope": [
 						519,
 						976,
@@ -377,43 +403,50 @@
 						4975,
 						5977
 					],
+					"ultimo_golpe": "",
+					"guarda": "",
 					"mira": [
-						85,
-						-1078
+						77,
+						-1084
 					]
 				},
 				{
-					"reacao_ms": 143,
+					"reacao_ms": 281,
 					"galope": [
-						448,
-						1511,
-						1968,
-						2487,
-						2974,
-						4013,
-						4975
+						1051,
+						1565,
+						1951,
+						2488,
+						2937,
+						4020,
+						4991,
+						6029
 					],
+					"ultimo_golpe": "capacete",
+					"guarda": "alta",
 					"mira": [
-						99,
-						-1027
+						21,
+						-1035
 					]
 				},
 				{
-					"reacao_ms": 120,
+					"reacao_ms": 84,
 					"galope": [
-						454,
-						981,
-						1509,
-						2017,
-						2461,
-						3030,
-						4016,
-						4949,
-						5935
+						502,
+						1043,
+						1516,
+						1941,
+						2522,
+						3066,
+						3983,
+						4921,
+						5958
 					],
+					"ultimo_golpe": "peito",
+					"guarda": "",
 					"mira": [
-						91,
-						-1102
+						101,
+						-1090
 					]
 				}
 			]
@@ -424,7 +457,7 @@
 			"semente_ia": 1575931397,
 			"passadas": [
 				{
-					"reacao_ms": 217,
+					"reacao_ms": 387,
 					"galope": [
 						510,
 						1483,
@@ -435,45 +468,49 @@
 						5029,
 						5953
 					],
+					"ultimo_golpe": "",
+					"guarda": "alta",
 					"mira": [
-						98,
-						-1053
+						114,
+						-1088
 					]
 				},
 				{
-					"reacao_ms": 252,
+					"reacao_ms": 352,
 					"galope": [
-						461,
-						980,
-						1466,
-						2071,
-						2443,
-						2973,
-						4017,
-						4994,
-						6016
+						497,
+						984,
+						1469,
+						2430,
+						2995,
+						5017,
+						5994
 					],
+					"ultimo_golpe": "capacete",
+					"guarda": "alta",
 					"mira": [
-						65,
-						-1062
+						106,
+						-1085
 					]
 				},
 				{
-					"reacao_ms": 153,
+					"reacao_ms": 52,
 					"galope": [
-						465,
-						1006,
-						1530,
-						1963,
-						2490,
-						2989,
-						3962,
-						4935,
-						6035
+						562,
+						974,
+						1482,
+						1986,
+						2497,
+						3053,
+						3961,
+						4983,
+						5995
 					],
+					"ultimo_golpe": "peito",
+					"guarda": "alta",
 					"mira": [
-						149,
-						-1034
+						97,
+						-1024
 					]
 				}
 			]
@@ -484,7 +521,7 @@
 			"semente_ia": 1575955494,
 			"passadas": [
 				{
-					"reacao_ms": 169,
+					"reacao_ms": 409,
 					"galope": [
 						495,
 						1488,
@@ -493,43 +530,48 @@
 						4949,
 						6025
 					],
+					"ultimo_golpe": "",
+					"guarda": "",
 					"mira": [
-						114,
-						-1042
+						150,
+						-1054
 					]
 				},
 				{
-					"reacao_ms": 70,
+					"reacao_ms": 282,
 					"galope": [
-						472,
+						528,
 						1038,
-						1498,
-						1968,
-						2570,
-						2968,
-						4002,
-						5996
+						1995,
+						2500,
+						2930,
+						5002
 					],
+					"ultimo_golpe": "capacete",
+					"guarda": "alta",
 					"mira": [
-						88,
-						-1029
+						86,
+						-1062
 					]
 				},
 				{
-					"reacao_ms": 32,
+					"reacao_ms": 292,
 					"galope": [
-						518,
-						976,
-						1481,
-						1963,
-						2547,
-						3066,
-						3977,
+						496,
+						1002,
+						1515,
+						2017,
+						2449,
+						3023,
+						4005,
+						4944,
 						5980
 					],
+					"ultimo_golpe": "peito",
+					"guarda": "",
 					"mira": [
-						38,
-						-1100
+						33,
+						-1109
 					]
 				}
 			]
@@ -540,7 +582,7 @@
 			"semente_ia": 1575931495,
 			"passadas": [
 				{
-					"reacao_ms": 507,
+					"reacao_ms": 607,
 					"galope": [
 						1031,
 						2485,
@@ -551,31 +593,34 @@
 						5121,
 						5501
 					],
+					"ultimo_golpe": "",
+					"guarda": "",
 					"mira": [
-						132,
-						-908
+						118,
+						-898
 					]
 				},
 				{
-					"reacao_ms": 498,
+					"reacao_ms": 358,
 					"galope": [
-						1122,
-						2032,
-						2402,
-						2938,
-						3479,
-						4023,
-						4536,
+						2532,
+						2902,
+						3438,
+						3979,
+						4523,
 						5036,
-						5539
+						5536,
+						6039
 					],
+					"ultimo_golpe": "capacete",
+					"guarda": "",
 					"mira": [
 						20,
 						-1119
 					]
 				},
 				{
-					"reacao_ms": 99,
+					"reacao_ms": 84,
 					"galope": [
 						1084,
 						2042,
@@ -584,9 +629,11 @@
 						3994,
 						5091
 					],
+					"ultimo_golpe": "peito",
+					"guarda": "alta",
 					"mira": [
-						-40,
-						-1125
+						23,
+						-1166
 					]
 				}
 			]
@@ -597,7 +644,7 @@
 			"semente_ia": 1575931397,
 			"passadas": [
 				{
-					"reacao_ms": 467,
+					"reacao_ms": 567,
 					"galope": [
 						1110,
 						2627,
@@ -608,29 +655,32 @@
 						5667,
 						5964
 					],
+					"ultimo_golpe": "",
+					"guarda": "",
 					"mira": [
-						-26,
-						-1092
+						41,
+						-1023
 					]
 				},
 				{
-					"reacao_ms": 532,
+					"reacao_ms": 576,
 					"galope": [
-						1097,
-						2050,
-						2530,
-						3921,
-						4436,
-						5085,
-						5479
+						1051,
+						3030,
+						4421,
+						4936,
+						5585,
+						5979
 					],
+					"ultimo_golpe": "capacete",
+					"guarda": "",
 					"mira": [
 						-10,
 						-1050
 					]
 				},
 				{
-					"reacao_ms": 122,
+					"reacao_ms": 52,
 					"galope": [
 						1066,
 						2550,
@@ -641,9 +691,11 @@
 						5563,
 						6089
 					],
+					"ultimo_golpe": "peito",
+					"guarda": "",
 					"mira": [
-						-28,
-						-1036
+						-19,
+						-972
 					]
 				}
 			]
@@ -654,38 +706,41 @@
 			"semente_ia": 1575955494,
 			"passadas": [
 				{
-					"reacao_ms": 169,
+					"reacao_ms": 409,
 					"galope": [
 						1062,
 						2471,
 						4009,
 						6087
 					],
+					"ultimo_golpe": "",
+					"guarda": "",
 					"mira": [
-						84,
-						-1006
+						18,
+						-945
 					]
 				},
 				{
-					"reacao_ms": 328,
+					"reacao_ms": 470,
 					"galope": [
-						2601,
-						2995,
-						3665,
-						4130,
-						5084,
-						5564,
-						6017
+						2101,
+						2495,
+						3165,
+						3630,
+						4584,
+						5064,
+						5517
 					],
+					"ultimo_golpe": "capacete",
+					"guarda": "",
 					"mira": [
-						-56,
-						-1217
+						-157,
+						-1114
 					]
 				},
 				{
-					"reacao_ms": 398,
+					"reacao_ms": 562,
 					"galope": [
-						1013,
 						2597,
 						3568,
 						4193,
@@ -694,19 +749,23 @@
 						5664,
 						6045
 					],
+					"ultimo_golpe": "peito",
+					"guarda": "",
 					"mira": [
-						-119,
-						-1053
+						38,
+						-1138
 					]
 				}
 			]
 		}
 	],
 	"config_largada": {
-		"bandeira_ms": 250,
-		"bandeira_variacao_ms": 350,
-		"perfeita_ms": 150,
-		"boa_ms": 350,
+		"bandeira_ms": 350,
+		"bandeira_variacao_ms": 1000,
+		"perfeita_ms": 280,
+		"boa_ms": 450,
+		"espera_ms": 700,
+		"saida_ms": 200,
 		"velocidade_inicial_pct": {
 			"perfeita": 115,
 			"boa": 100,

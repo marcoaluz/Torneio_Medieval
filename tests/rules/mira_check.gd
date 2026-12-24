@@ -16,7 +16,7 @@ func _initialize() -> void:
 		_checa("crescimento precisao %d bonus %d = %d (obtido %d)" % [int(c["precisao"]), int(c["bonus"]), int(c["esperado"]), g],
 			g == int(c["esperado"]))
 	for z: Dictionary in dados["zonas"]:
-		var obtida := Mira.zona_no_ponto(cfg, Vector2i(int(z["x"]), int(z["y"])), int(z["precisao"]), int(z["bonus"]))
+		var obtida := Mira.zona_no_ponto(cfg, Vector2i(int(z["x"]), int(z["y"])), int(z["precisao"]), int(z["bonus"]), str(z.get("guarda", "")))
 		_checa("%s -> %s (obtido %s)" % [z["nome"], z["esperado"], obtida], obtida == z["esperado"])
 	for l: Dictionary in dados["limites"]:
 		var p := Mira.limitar(cfg, Vector2i(int(l["x"]), int(l["y"])))

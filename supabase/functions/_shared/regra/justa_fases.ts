@@ -117,6 +117,13 @@ export class JustaFases {
     return eventos;
   }
 
+  /** Termina a Largada antes do teto de tempo (os dois já largaram). Fora da Largada, não faz nada. */
+  encerrar_largada(): Evento[] {
+    const eventos: Evento[] = [];
+    if (this.fase === Fase.LARGADA) this._fim_da_fase(eventos);
+    return eventos;
+  }
+
   /** Resultado da passada atual; só vale na Mira ou no Impacto. */
   registrar_resultado(pontos_jogador: number, pontos_rival: number, derrubado: number = Lado.NENHUM,
     desclassificado: number = Lado.NENHUM): boolean {

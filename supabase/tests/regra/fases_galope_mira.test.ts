@@ -63,6 +63,9 @@ describe("fases da justa", () => {
         case "encerrar_corrida":
           anotar(saida, j.encerrar_corrida());
           break;
+        case "encerrar_largada":
+          anotar(saida, j.encerrar_largada());
+          break;
         case "resultado":
           j.registrar_resultado(
             Math.trunc(a["jogador"]), Math.trunc(a["rival"]),
@@ -155,7 +158,7 @@ describe("mira", () => {
   }
   for (const z of dados["zonas"]) {
     test(`zona: ${z["nome"]}`, () => {
-      const obtida = Mira.zona_no_ponto(cfg, { x: Math.trunc(z["x"]), y: Math.trunc(z["y"]) }, Math.trunc(z["precisao"]), Math.trunc(z["bonus"]));
+      const obtida = Mira.zona_no_ponto(cfg, { x: Math.trunc(z["x"]), y: Math.trunc(z["y"]) }, Math.trunc(z["precisao"]), Math.trunc(z["bonus"]), z["guarda"] ?? "");
       assert.equal(obtida, z["esperado"]);
     });
   }

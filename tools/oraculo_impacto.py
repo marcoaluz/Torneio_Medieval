@@ -105,6 +105,15 @@ def dano(cfg, r, a, d, zona, ha):
     r["dano_lanca"] = int(dn["lanca_por_contato"])
 
 
+def firmeza(cfg, d):
+    """Firmeza na sela: o compasso de quem leva o golpe tira (ou soma) chance de cair."""
+    f = cfg["derrubada"].get("firmeza")
+    if not f:
+        return 0
+    ritmo = min(max(int(d.get("ritmo_milesimos", 0)), 0), 1000)
+    return div((ritmo - int(f["neutro_milesimos"])) * int(f["por_ritmo_milesimos"]), 1000)
+
+
 def golpe(cfg, a, d, ha, hd, rng):
     zona = a.get("zona", ERRO)
     r = {"zona": zona, "zona_final": zona, "bloqueado": False, "bloqueio_por": "", "falta": False, "pontos": 0,
@@ -146,6 +155,8 @@ def golpe(cfg, a, d, ha, hd, rng):
         c += div(int(dr["ritmo_max_milesimos"]) * min(max(int(a.get("ritmo_milesimos", 0)), 0), 1000), 1000)
         c += stat(a.get("equipamento"), "lanca", "poder") * int(dr["poder_lanca_milesimos"])
         c -= stat(d.get("equipamento"), peca, "defesa") * int(dr["defesa_peca_milesimos"])
+        c -= firmeza(cfg, d)
+        c += int(dr.get("guardas", {}).get(d.get("guarda", ""), {}).get(zona, 0))
         c += soma(cfg, ha, "derrubada_bonus_milesimos")
         c += soma(cfg, hd, "exposicao_milesimos")
         c -= soma(cfg, hd, "derrubada_reducao_milesimos")
@@ -169,10 +180,12 @@ def cav(f=50, p=50, e=50):
     return {"forca": f, "precisao": p, "equilibrio": e}
 
 
-def lado(zona, habs=(), f=50, e=50, vel=95, largada="boa"):
-    d = {"cavaleiro": cav(f, 50, e), "zona": zona, "velocidade": vel, "velocidade_nominal": 95, "ritmo_milesimos": 500}
+def lado(zona, habs=(), f=50, e=50, vel=95, largada="boa", ritmo=500, guarda=None):
+    d = {"cavaleiro": cav(f, 50, e), "zona": zona, "velocidade": vel, "velocidade_nominal": 95, "ritmo_milesimos": ritmo}
     if largada is not None:
         d["largada"] = largada
+    if guarda is not None:
+        d["guarda"] = guarda
     if habs:
         d["habilidades"] = [{"nome": n, "ativa": a} for n, a in habs]
     return d
@@ -225,6 +238,16 @@ CASOS_NOVOS = [
     ("manto do corvo falha e o escudo segura semente 68", 68, lado("peito"), lado("peito", [("manto_do_corvo", True)])),
     ("manto do corvo anula o golpe do campeao", 13, lado("peito", [("golpe_do_campeao", True)]), lado("peito", [("manto_do_corvo", True)])),
     ("mira do falcao nao muda o impacto nem anula ninguem", 15, lado("peito", [("mira_do_falcao", True)]), lado("peito", [("martelo_negro", True)])),
+
+    ("firmeza: compasso perfeito de quem leva segura a queda", 71, lado("peito", ritmo=750), lado("peito", ritmo=1000)),
+    ("firmeza: fora do compasso cai mais facil", 71, lado("peito", ritmo=750), lado("peito", ritmo=0)),
+    ("firmeza: divisao trunca para zero dos dois lados", 72, lado("capacete", ritmo=749), lado("capacete", ritmo=751)),
+    ("firmeza: ritmo fora da faixa e limitado", 73, lado("peito", ritmo=1500), lado("peito", ritmo=-200)),
+    ("guarda alta: golpe no peito aberto derruba mais", 74, lado("peito"), lado("peito", guarda="alta")),
+    ("guarda alta: golpe no escudo derruba menos", 74, lado("escudo"), lado("peito", guarda="alta")),
+    ("guarda alta: capacete nao muda", 74, lado("capacete"), lado("peito", guarda="alta")),
+    ("guarda alta: peito bloqueado usa o ajuste da zona mirada", 1, lado("peito", largada="perfeita"), lado("peito", [("baluarte_real", True)], guarda="alta")),
+    ("guarda desconhecida nao muda nada", 74, lado("peito"), lado("peito", guarda="baixa")),
 ]
 
 

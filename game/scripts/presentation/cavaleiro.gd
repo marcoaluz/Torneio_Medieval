@@ -41,6 +41,8 @@ var cor_casa: Color:
 
 var caido := false
 var _posicao_lanca := Vector2.ZERO
+var _posicao_escudo := Vector2.ZERO
+var _tween_guarda: Tween
 
 ## Gesto do golpe (só apresentação): -1 = recolhido (preparando), 0 = em
 ## guarda, 1 = estocada. O tronco (Visual/Cavaleiro) gira em torno da sela e a
@@ -85,6 +87,9 @@ func _ready() -> void:
 	var lanca := get_node_or_null("Visual/Lanca") as Node2D
 	if lanca:
 		_posicao_lanca = lanca.position
+	var escudo := get_node_or_null("Visual/Cavaleiro/Escudo") as Node2D
+	if escudo:
+		_posicao_escudo = escudo.position
 
 func camadas() -> CamadasPersonagem:
 	return get_node_or_null("Camadas") as CamadasPersonagem
@@ -179,6 +184,30 @@ func golpear(ida := 0.06, segura := 0.6, volta := 0.5) -> void:
 	t.tween_interval(maxf(segura - 0.25, 0.0))
 	t.tween_property(self, "gesto", 0.0, volta).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
+## Guarda: leva o escudo (com o brasão) para `desloc` px do lugar dele, no
+## quadro do cavaleiro (mira.json > guardas: o mesmo tanto que a regra move a
+## zona). Vector2.ZERO baixa.
+func erguer_escudo(desloc: Vector2, duracao := 0.2) -> void:
+	if caido:
+		return
+	if _tween_guarda and _tween_guarda.is_valid():
+		_tween_guarda.kill()
+	_tween_guarda = create_tween()
+	_tween_guarda.tween_method(_mover_escudo, _deslocamento_escudo(), desloc, duracao) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _deslocamento_escudo() -> Vector2:
+	var escudo := get_node_or_null("Visual/Cavaleiro/Escudo") as Node2D
+	return escudo.position - _posicao_escudo if escudo else Vector2.ZERO
+
+func _mover_escudo(desloc: Vector2) -> void:
+	var escudo := get_node_or_null("Visual/Cavaleiro/Escudo") as Node2D
+	if escudo:
+		escudo.position = _posicao_escudo + desloc
+	var c := camadas()
+	if c:
+		c.deslocar_ponto("brasao", desloc)
+
 ## Lança treme no contato e para sozinha (vale também para o rival).
 func tremer(duracao := 0.45) -> void:
 	if caido:
@@ -241,8 +270,11 @@ func quebrar_lanca(escala: float) -> void:
 func restaurar() -> void:
 	if _tween_gesto and _tween_gesto.is_valid():
 		_tween_gesto.kill()
+	if _tween_guarda and _tween_guarda.is_valid():
+		_tween_guarda.kill()
 	caido = false
 	_tremor = 0.0
+	_mover_escudo(Vector2.ZERO)
 	mira_lanca = 0.0
 	gesto = 0.0
 	var corpo := get_node_or_null("Visual/Cavaleiro") as Node2D

@@ -62,6 +62,8 @@ func _rodar(cfg: Dictionary, acoes: Array, pedaco: int) -> Array:
 				_anotar(saida, j.pular())
 			"encerrar_corrida":
 				_anotar(saida, j.encerrar_corrida())
+			"encerrar_largada":
+				_anotar(saida, j.encerrar_largada())
 			"resultado":
 				var lado := JustaFases.NOMES_LADO.find(a.get("derrubado", "nenhum"))
 				var dq := JustaFases.NOMES_LADO.find(a.get("desclassificado", "nenhum"))

@@ -68,8 +68,8 @@ export function validar(cfg: Dados): string {
   erro = Impacto.validar(cfg["impacto"]);
   if (erro !== "") return "impacto.json: " + erro;
   const l = cfg["galope"]["largada"];
-  if (Math.trunc(l["bandeira_ms"]) + Math.trunc(l["bandeira_variacao_ms"]) >= Math.trunc(cfg["justa"]["fases_ms"]["largada"])) {
-    return "a bandeira precisa baixar antes do fim da Largada";
+  if (Math.trunc(l["bandeira_ms"]) + Math.trunc(l["bandeira_variacao_ms"]) + Math.trunc(l["espera_ms"] ?? 1) > Math.trunc(cfg["justa"]["fases_ms"]["largada"])) {
+    return "a bandeira (e a espera depois dela) precisa caber na Largada";
   }
   return "";
 }
@@ -101,11 +101,14 @@ export class Justa {
   habilidade_na_passada_rival = false;
   ultimo_impacto: Dados = {};
   qualidade_largada_rival = "";
+  /** Guarda do rival nesta passada ("" = escudo no lugar, "alta" = no capacete). */
+  guarda_rival = "";
   ia: IaRival | null = null;
   ia_jogador: IaRival | null = null;
 
   private _rival_largada_ms = -1;
   private _rival_largou = false;
+  private _ultimo_golpe = "";
   private _plano_rival: number[] = [];
   private _plano_ix = 0;
   private _jog_largada_ms = -1;
@@ -165,6 +168,11 @@ export class Justa {
     return t;
   }
 
+  /** Zona do rival sob um ponto da Mira nesta passada (com a guarda dele). */
+  zona_sob(ponto: Ponto): string {
+    return Mira.zona_no_ponto(this._cfg["mira"], ponto, this.precisao_jogador, this.bonus_precisao_pct(), this.guarda_rival);
+  }
+
   habilidade_carregada(do_jogador: boolean): boolean {
     return (do_jogador ? this.jogador : this.rival).t_ms >= Math.trunc(this._cfg["impacto"]["habilidade_carga_ms"]);
   }
@@ -216,8 +224,7 @@ export class Justa {
         ms -= 1;
         eventos.push(...this._corrida_1ms());
       } else if (this.fases.fase === Fase.LARGADA) {
-        const ate_fase = this.fases.duracao_ms(this.fases.fase) - this.fases.tempo_na_fase_ms;
-        let passo = Math.min(ms, ate_fase);
+        let passo = Math.min(ms, this._fim_da_largada_ms() - this.fases.tempo_na_fase_ms);
         if (!this.bandeira_baixou) passo = Math.min(passo, this.bandeira_ms - this.fases.tempo_na_fase_ms);
         if (!this._rival_largou && this._rival_largada_ms >= 0) passo = Math.min(passo, this._rival_largada_ms - this.fases.tempo_na_fase_ms);
         if (this.ia_jogador && !this.tocou_largada && this._jog_largada_ms >= 0) passo = Math.min(passo, this._jog_largada_ms - this.fases.tempo_na_fase_ms);
@@ -236,6 +243,7 @@ export class Justa {
           if (this.ia_jogador && !this.tocou_largada && this._jog_largada_ms >= 0 && this.fases.tempo_na_fase_ms >= this._jog_largada_ms) {
             eventos.push(...this.tocar());
           }
+          if (this.fases.tempo_na_fase_ms >= this._fim_da_largada_ms()) eventos.push(...this._observar(this.fases.encerrar_largada()));
         }
       } else {
         const ate_fase = this.fases.duracao_ms(this.fases.fase) - this.fases.tempo_na_fase_ms;
@@ -245,6 +253,19 @@ export class Justa {
       }
     }
     return eventos;
+  }
+
+  /** Instante (dentro da Largada) em que ela acaba: saida_ms depois que os dois largaram, no máximo espera_ms depois da bandeira. */
+  private _fim_da_largada_ms(): number {
+    const l = this._cfg["galope"]["largada"];
+    const teto = this.fases.duracao_ms(Fase.LARGADA);
+    if (!("espera_ms" in l)) return teto;
+    let fim = Math.min(this.bandeira_ms + Math.trunc(l["espera_ms"]), teto);
+    if (this.bandeira_baixou && this.tocou_largada && (this.ia === null || this._rival_largou)) {
+      const ultimo = Math.max(this.bandeira_ms + Math.max(this.reacao_largada_ms, 0), this._rival_largada_ms);
+      fim = Math.min(fim, ultimo + Math.trunc(l["saida_ms"]));
+    }
+    return fim;
   }
 
   /** Toque do jogador no instante atual. */
@@ -351,6 +372,7 @@ export class Justa {
         case Fase.APRESENTACAO:
           this.habilidade_na_passada_jogador = false;
           this.habilidade_na_passada_rival = false;
+          this.guarda_rival = "";
           break;
         case Fase.LARGADA: {
           const l = this._cfg["galope"]["largada"];
@@ -389,6 +411,10 @@ export class Justa {
             this.rival.nova_passada(this.qualidade_largada_rival);
             this._plano_rival = this.ia.plano_galope(this.rival.compasso_ms(), this.fases.duracao_ms(Fase.CORRIDA));
             this._plano_ix = 0;
+            if (this.ia.tem_guarda()) {
+              this.guarda_rival = this.ia.escolher_guarda(this._ultimo_golpe);
+              saida.push({ tipo: "guarda_rival", passada: this.fases.passada, guarda: this.guarda_rival, t: this.fases.tempo_total_ms });
+            }
           } else {
             this.rival.nova_passada("boa");
           }
@@ -419,10 +445,11 @@ export class Justa {
   private _avaliar_golpe(t: number): Evento {
     const sem_golpe = !this.solto && !this.segurando;
     const automatico = !this.solto && this.segurando;
-    const zona = sem_golpe ? Mira.ERRO : Mira.zona_no_ponto(this._cfg["mira"], this.ponta, this.precisao_jogador, this.bonus_precisao_pct());
+    const zona = sem_golpe ? Mira.ERRO : this.zona_sob(this.ponta);
     const t_mira = this.solto ? this.t_soltou_ms : this.fases.duracao_ms(Fase.MIRA);
     this.solto = true;
     this.segurando = false;
+    this._ultimo_golpe = zona;
     return { tipo: "golpe", passada: this.fases.passada, zona, x: this.ponta.x, y: this.ponta.y, t_mira_ms: t_mira, automatico, sem_golpe, t };
   }
 
@@ -441,6 +468,7 @@ export class Justa {
       rival: this._golpeador(this.lado_rival, zona_rival, this.rival, this.habilidade_na_passada_rival,
         this.qualidade_largada_rival !== "" ? this.qualidade_largada_rival : "boa"),
     };
+    entrada["rival"]["guarda"] = this.guarda_rival;
     const res = Impacto.resolver(this._cfg["impacto"], entrada, this._rng);
     this.ultimo_impacto = res;
     const rj = res["jogador"];

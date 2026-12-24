@@ -85,6 +85,14 @@
 			"amplitude_px": 3,
 			"frequencia_x_milesimos": 1300,
 			"frequencia_y_milesimos": 1700
+		},
+		"guardas": {
+			"alta": {
+				"escudo": [
+					-12,
+					-22
+				]
+			}
 		}
 	},
 	"crescimento": [
@@ -278,6 +286,69 @@
 			"precisao": 0,
 			"bonus": 0,
 			"esperado": "erro"
+		},
+		{
+			"nome": "guarda alta: escudo cobre o centro do capacete",
+			"x": 0,
+			"y": -1400,
+			"precisao": 0,
+			"bonus": 0,
+			"guarda": "alta",
+			"esperado": "escudo"
+		},
+		{
+			"nome": "sem guarda: o mesmo ponto e capacete",
+			"x": 0,
+			"y": -1400,
+			"precisao": 0,
+			"bonus": 0,
+			"guarda": "",
+			"esperado": "capacete"
+		},
+		{
+			"nome": "guarda alta: o peito que o escudo cobria fica aberto",
+			"x": 80,
+			"y": -1100,
+			"precisao": 0,
+			"bonus": 0,
+			"guarda": "alta",
+			"esperado": "peito"
+		},
+		{
+			"nome": "sem guarda: o mesmo ponto e escudo",
+			"x": 80,
+			"y": -1100,
+			"precisao": 0,
+			"bonus": 0,
+			"guarda": "",
+			"esperado": "escudo"
+		},
+		{
+			"nome": "guarda alta: a precisao cresce o escudo erguido",
+			"x": -70,
+			"y": -1400,
+			"precisao": 50,
+			"bonus": 0,
+			"guarda": "alta",
+			"esperado": "escudo"
+		},
+		{
+			"nome": "guarda alta: sem precisao o canto do capacete aparece",
+			"x": -70,
+			"y": -1400,
+			"precisao": 0,
+			"bonus": 0,
+			"guarda": "alta",
+			"esperado": "capacete"
+		},
+		{
+			"nome": "guarda desconhecida: zonas no lugar",
+			"x": 0,
+			"y": -1400,
+			"precisao": 0,
+			"bonus": 0,
+			"guarda": "baixa",
+			"esperado": "capacete"
 		}
 	],
 	"limites": [

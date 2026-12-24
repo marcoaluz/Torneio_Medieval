@@ -4,7 +4,7 @@
 // da bandeira e do impacto.
 // Ordem dos sorteios por passada: largada (2: a qualidade pelo perfil e o
 // instante dentro da faixa dela), galope (por batida: perder? 1; se toca,
-// desvio 2), mira (4). Variação "triangular": média de dois sorteios
+// desvio 2), guarda (1, só se o perfil tiver guarda_alta_milesimos), mira (4). Variação "triangular": média de dois sorteios
 // uniformes, com divisão só de número não negativo.
 
 import { Aleatorio, MASCARA } from "./aleatorio.ts";
@@ -92,6 +92,20 @@ export class IaRival {
       if (t >= 1 && (plano.length === 0 || t > plano[plano.length - 1])) plano.push(t);
     }
     return plano;
+  }
+
+  tem_guarda(): boolean {
+    return "guarda_alta_milesimos" in this.perfil;
+  }
+
+  /** Guarda desta passada: "alta" ou "" (escudo no lugar). `ultimo_golpe` = zona do golpe anterior do jogador. */
+  escolher_guarda(ultimo_golpe: string): string {
+    if (!this.tem_guarda()) return "";
+    let chance = Math.trunc(this.perfil["guarda_alta_milesimos"]);
+    const aprende = Math.trunc(this.perfil["guarda_aprende_milesimos"] ?? 0);
+    if (ultimo_golpe === "capacete") chance += aprende;
+    else if (ultimo_golpe === "peito") chance -= aprende;
+    return this._rng.chance_milesimos(Math.min(Math.max(chance, 0), 1000)) ? "alta" : "";
   }
 
   /** Ponto da mira (décimos de px do quadro do alvo): centro da zona preferida + deslocamento + erro. */

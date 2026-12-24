@@ -209,6 +209,12 @@ func _mostrar_quadro() -> void:
 	_posicionar_pontos()
 	quadro_mudou.emit(animacao, quadro)
 
+var _deslocamento_pontos := {}  ## ponto -> px somados no quadro (escudo erguido)
+
+func deslocar_ponto(ponto: String, desloc: Vector2) -> void:
+	_deslocamento_pontos[ponto] = desloc
+	_posicionar_pontos()
+
 ## Brasões (escudo, sobreveste, caparação) no ponto de encaixe do quadro
 ## atual (coordenadas a partir da origem do quadro), convertidos para o pai.
 func _posicionar_pontos() -> void:
@@ -227,7 +233,7 @@ func _posicionar_pontos() -> void:
 		if dona != "":
 			var c := camada(dona)
 			no.visible = c != null and c.visible and c.texture != null and (dona != "caparacao" or _peca_cobre(c, ponto))
-		no.position = (no.get_parent() as Node2D).to_local(visual.to_global(Vector2(float(p[0]), float(p[1]))))
+		no.position = (no.get_parent() as Node2D).to_local(visual.to_global(Vector2(float(p[0]), float(p[1])) + _deslocamento_pontos.get(ponto, Vector2.ZERO)))
 
 ## A origem do quadro fica na origem do personagem (Visual), mesmo com a
 ## camada dentro de um encaixe deslocado.

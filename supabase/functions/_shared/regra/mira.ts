@@ -38,7 +38,19 @@ export function validar(cfg: Cfg): string {
   for (const chave of ["crescimento_por_ponto_milesimos", "crescimento_max_pct"]) {
     if (!(chave in cfg["precisao"])) return `falta "precisao.${chave}"`;
   }
+  for (const nome of Object.keys(cfg["guardas"] ?? {})) {
+    for (const z of Object.keys(cfg["guardas"][nome])) {
+      const d = cfg["guardas"][nome][z];
+      if (!Array.isArray(d) || d.length !== 2) return `guarda ${nome}: o deslocamento de ${z} deve ter 2 números`;
+    }
+  }
   return "";
+}
+
+/** Deslocamento (px) de uma zona na guarda; zero se a guarda não mexe nela. */
+export function deslocamento_da_guarda(cfg: Cfg, guarda: string, zona: string): Ponto {
+  const d = ((cfg["guardas"] ?? {})[guarda] ?? {})[zona];
+  return Array.isArray(d) ? { x: Math.trunc(d[0]), y: Math.trunc(d[1]) } : { x: 0, y: 0 };
 }
 
 /** Crescimento das zonas em % (Precisão e bônus somados, com teto suave). */
@@ -49,11 +61,12 @@ export function crescimento_pct(cfg: Cfg, precisao: number, bonus_pct: number): 
 }
 
 /** Retângulos efetivos (décimos de px) por zona, na ordem de prioridade. */
-export function zonas_efetivas(cfg: Cfg, precisao: number, bonus_pct: number): { nome: string; retangulos: Ret[] }[] {
+export function zonas_efetivas(cfg: Cfg, precisao: number, bonus_pct: number, guarda = ""): { nome: string; retangulos: Ret[] }[] {
   const g = crescimento_pct(cfg, precisao, bonus_pct);
   const saida: { nome: string; retangulos: Ret[] }[] = [];
   for (const z of cfg["zonas"]) {
     const rets: Ret[] = [];
+    const desl = deslocamento_da_guarda(cfg, guarda, z["nome"]);
     for (const r of z["retangulos"]) {
       let ret: Ret = { px: Math.trunc(r[0]) * 10, py: Math.trunc(r[1]) * 10, sx: Math.trunc(r[2]) * 10, sy: Math.trunc(r[3]) * 10 };
       if (z["cresce"]) {
@@ -62,7 +75,7 @@ export function zonas_efetivas(cfg: Cfg, precisao: number, bonus_pct: number): {
         const gy = div(ret.sy * g, 200);
         ret = { px: ret.px - gx, py: ret.py - gy, sx: ret.sx + gx + gx, sy: ret.sy + gy + gy };
       }
-      rets.push(ret);
+      rets.push({ px: ret.px + desl.x * 10, py: ret.py + desl.y * 10, sx: ret.sx, sy: ret.sy });
     }
     saida.push({ nome: z["nome"], retangulos: rets });
   }
@@ -70,8 +83,8 @@ export function zonas_efetivas(cfg: Cfg, precisao: number, bonus_pct: number): {
 }
 
 /** Zona atingida pelo ponto (décimos de px): nome da zona ou "erro". Borda inclusiva. */
-export function zona_no_ponto(cfg: Cfg, ponto: Ponto, precisao: number, bonus_pct: number): string {
-  for (const z of zonas_efetivas(cfg, precisao, bonus_pct)) {
+export function zona_no_ponto(cfg: Cfg, ponto: Ponto, precisao: number, bonus_pct: number, guarda = ""): string {
+  for (const z of zonas_efetivas(cfg, precisao, bonus_pct, guarda)) {
     for (const ret of z.retangulos) {
       if (ponto.x >= ret.px && ponto.x <= ret.px + ret.sx && ponto.y >= ret.py && ponto.y <= ret.py + ret.sy) {
         return z.nome;
