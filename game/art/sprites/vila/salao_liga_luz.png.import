@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bhavpyu56u6td"
-path="res://.godot/imported/muro.png-bb1f4fe451a89152d72d72474e70e5c1.ctex"
+uid="uid://dti3p8jglv3ak"
+path="res://.godot/imported/salao_liga_luz.png-0c4f99ec65c18015b35a02072dd8cd4f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/art/sprites/vila/chao/muro.png"
-dest_files=["res://.godot/imported/muro.png-bb1f4fe451a89152d72d72474e70e5c1.ctex"]
+source_file="res://game/art/sprites/vila/salao_liga_luz.png"
+dest_files=["res://.godot/imported/salao_liga_luz.png-0c4f99ec65c18015b35a02072dd8cd4f.ctex"]
 
 [params]
 

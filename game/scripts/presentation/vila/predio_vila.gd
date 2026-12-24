@@ -1,14 +1,16 @@
 class_name PredioVila
 extends Node2D
 ## Um prédio da vila (vista de cima, três quartos). Arte provisória desenhada
-## por código: paredes e telhado crescem com o estágio (nível). Encaixe para
-## a arte real: o nó Sprite (Sprite2D) recebe a folha de estágios
-## (game/art/sprites/vila/<nome>.png, um quadro por estágio) quando existir;
-## sem ela, desenha o provisório.
+## por código: paredes e telhado crescem com o estágio (nível). A arte real sai
+## de tools/desenhar_vila.py: a folha de estágios (game/art/sprites/vila/
+## <nome>.png, um quadro por estágio), as janelas acesas da noite
+## (<nome>_luz.png) e as medidas (game/data/vila/predios_arte.json: centro do
+## terreno no quadro, chaminé e recorte). Sem a arte, desenha o provisório.
 ## Mostra o nome, o balão do timer quando ocupado, o ícone "!" quando algo
 ## está pronto e o cadeado quando ainda não foi liberado.
 
 const PASTA_ARTE := "res://game/art/sprites/vila/"
+const DADOS_ARTE := "res://game/data/vila/predios_arte.json"
 
 var nome := ""
 var tamanho := Vector2(120, 80)
@@ -58,8 +60,45 @@ func configurar(n: String, dados: Dictionary) -> void:
 	if ResourceLoader.exists(arte):
 		_sprite.texture = load(arte)
 		_sprite.hframes = estagios
+		_encaixar_arte()
 	_texto_nome()
 	_vestir_rotulos()
+
+## Janelas acesas (AmbienteVila liga à noite, pelo grupo "janela_vila").
+var acesa := false:
+	set(v):
+		acesa = v
+		if _luz:
+			_luz.visible = v and not bloqueado
+
+var _medidas := {}
+var _luz: Sprite2D
+var _fumaca: CPUParticles2D
+
+## Põe o centro do terreno desenhado `centro_do_terreno_y` abaixo da posição do
+## prédio (o mesmo que tools/desenhar_mapa.py usa para o chão), com a camada das
+## janelas acesas e a fumaça da chaminé.
+func _encaixar_arte() -> void:
+	var arte: Dictionary = Balanceamento.ler_json(DADOS_ARTE)
+	var amb: Dictionary = Balanceamento.ler_json(AmbienteVila.DADOS)
+	_medidas = arte["predios"].get(nome, {})
+	_sprite.centered = false
+	_sprite.offset = Vector2(-float(arte["chao"][0]), float(amb["chao"]["centro_do_terreno_y"]) - float(arte["chao"][1]))
+	add_to_group("janela_vila")
+	var luz := PASTA_ARTE + nome + "_luz.png"
+	if ResourceLoader.exists(luz):
+		_luz = Sprite2D.new()
+		_luz.name = "Luz"
+		_luz.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_luz.texture = load(luz)
+		_luz.hframes = estagios
+		_luz.centered = false
+		_luz.offset = _sprite.offset
+		_luz.modulate = Color(1, 1, 1, 0.85)
+		_luz.visible = acesa
+		_sprite.add_sibling(_luz)
+	_fumaca = Fumaca.criar(amb["fumaca"], OpcoesAcessibilidade.fator(self))
+	add_child(_fumaca)
 
 ## Nome e balão em etiquetas do tema (legíveis sobre o chão e os aldeões),
 ## centradas no prédio; o selo "!" e a seta de melhoria vão no canto da etiqueta.
@@ -94,13 +133,25 @@ func _vestir_rotulos() -> void:
 	_seta.offset_top = -13
 	_seta.offset_bottom = 11
 	_nome.add_child(_seta)
+	_cadeado = Sprite2D.new()
+	_cadeado.texture = ArteUi.textura("icone_cadeado")
+	_cadeado.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	if _cadeado.texture:
+		_cadeado.scale = Vector2.ONE * 40.0 / _cadeado.texture.get_width()
+	_cadeado.position = Vector2(0, -34)
+	_cadeado.z_index = 25
+	add_child(_cadeado)
 	_marcas()
 
+var _cadeado: Sprite2D
 var _selo: Control
 var _seta: Control
 
 func _marcas() -> void:
 	if _selo:
+		_cadeado.visible = bloqueado
+		_balao.offset_top = 10.0 if bloqueado else -tamanho.y * 0.5 - 4
+		_balao.offset_bottom = _balao.offset_top
 		_selo.visible = pronto
 		_seta.visible = pode_melhorar and not pronto and not bloqueado
 
@@ -112,6 +163,9 @@ func figura() -> Texture2D:
 	a.atlas = _sprite.texture
 	var w := _sprite.texture.get_width() / estagios
 	a.region = Rect2(estagio() * w, 0, w, _sprite.texture.get_height())
+	if _medidas.has("recorte"):  # só o desenho, sem o vazio em volta
+		var c: Array = _medidas["recorte"][estagio()]
+		a.region = Rect2(estagio() * w + float(c[0]), float(c[1]), float(c[2]), float(c[3]))
 	return a
 
 ## Tamanho dos textos do prédio (nome e balão do timer) em px do mapa: a vila
@@ -194,11 +248,18 @@ func retangulo() -> Rect2:
 func _process(_delta: float) -> void:
 	if _sprite.texture:
 		_sprite.frame = estagio()
-		_sprite.modulate = Color(0.45, 0.45, 0.45) if bloqueado else Color.WHITE
+		_sprite.modulate = Color(0.55, 0.55, 0.62) if bloqueado else Color.WHITE
+		if _luz:
+			_luz.frame = estagio()
+			_luz.visible = acesa and not bloqueado
+		if _fumaca:
+			var p: Variant = _medidas["fumaca"][estagio()] if _medidas.has("fumaca") else null
+			_fumaca.visible = p != null and not bloqueado
+			if p != null:
+				_fumaca.position = _sprite.offset + Vector2(float(p[0]), float(p[1]))
 
 func _draw() -> void:
 	if _sprite.texture:
-		_desenhar_marcas()
 		return
 	var e := estagio()
 	var w := tamanho.x * (0.7 + 0.3 * float(e + 1) / estagios)
@@ -230,10 +291,39 @@ func _draw() -> void:
 	if e >= 3:
 		draw_line(Vector2(-w * 0.3, -h * 0.5), Vector2(-w * 0.3, -h * 0.95), Color(0.3, 0.2, 0.12), 2)
 		draw_rect(Rect2(-w * 0.3, -h * 0.95, 14, 9), telhado.lightened(0.15))
-	_desenhar_marcas()
 
-func _desenhar_marcas() -> void:
-	if bloqueado:
-		var c := ArteUi.textura("icone_cadeado")
-		if c:
-			draw_texture_rect(c, Rect2(-20, -26, 40, 40), false)
+## Fumaça da chaminé: bolinhas claras que sobem, crescem e somem.
+class Fumaca:
+	static var _bola: ImageTexture
+
+	static func criar(cfg: Dictionary, fator: float) -> CPUParticles2D:
+		if _bola == null:
+			var img := Image.create_empty(7, 7, false, Image.FORMAT_RGBA8)
+			for y in 7:
+				for x in 7:
+					if Vector2(x - 3, y - 3).length() < 3.4:
+						img.set_pixel(x, y, Color(1, 1, 1) if x + y < 7 else Color(0.86, 0.86, 0.92))
+			_bola = ImageTexture.create_from_image(img)
+		var f := CPUParticles2D.new()
+		f.name = "Fumaca"
+		f.texture = _bola
+		f.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		f.amount = maxi(1, roundi(int(cfg["particulas"]) * fator))
+		f.lifetime = float(cfg["vida_s"])
+		f.preprocess = f.lifetime
+		f.direction = Vector2(0.25, -1)
+		f.spread = 9.0
+		f.gravity = Vector2(3, -2)
+		f.initial_velocity_min = 9.0
+		f.initial_velocity_max = 13.0
+		var cresce := Curve.new()
+		cresce.max_value = 2.0
+		cresce.add_point(Vector2(0, 0.5))
+		cresce.add_point(Vector2(1, 1.7))
+		f.scale_amount_curve = cresce
+		var cor := Gradient.new()
+		cor.set_color(0, Color(0.95, 0.94, 0.98, 0.75))
+		cor.set_color(1, Color(0.95, 0.94, 0.98, 0.0))
+		f.color_ramp = cor
+		f.z_index = 6
+		return f

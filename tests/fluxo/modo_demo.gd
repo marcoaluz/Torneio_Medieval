@@ -5,7 +5,7 @@ extends Node
 ## TM_PREDIO/TM_ABA, habilidades [TM_CONJUNTO], missoes com TM_ABA, torneios com TM_REGIAO);
 ## social (TM_ABA, TM_SUB, TM_CANAL, TM_ORDEM=0); TM_TITULO dá um título ao jogador na arena; historia (TM_CENA, TM_FALA) mostra
 ## a vila tocando uma cena; ficha (TM_RIVAL, TM_REVANCHE=1, TM_PVP=1), duelo (TM_RIVAL, TM_REVANCHE=1) e
-## trofeus (TM_TROFEU) dos campeões; vila (TM_NIVEL, TM_ORDEM=1 com a ordem criada, TM_HORA, TM_CLIMA); estabulo (TM_PELAGEM, TM_TROCAR=1); campo (TM_ATRIBUTO, TM_TREINANDO=1). Save em
+## trofeus (TM_TROFEU) dos campeões; vila (TM_NIVEL, TM_ORDEM=1 com a ordem criada, TM_PREDIOS=nível de todos os prédios, TM_HORA, TM_CLIMA); estabulo (TM_PELAGEM, TM_TROCAR=1); campo (TM_ATRIBUTO, TM_TREINANDO=1). Save em
 ## user://teste_modo_demo/.
 
 func _ready() -> void:
@@ -216,6 +216,9 @@ func _ready() -> void:
 		jog.estado["inventario"]["ouro"] = 3000
 		if OS.get_environment("TM_ORDEM") == "1":
 			jog.criar_ordem("Ordem da Rosa")
+		if OS.get_environment("TM_PREDIOS") != "":  # nível de todos os prédios (o visual de cada estágio)
+			for p: String in Balanceamento.ler("vila")["ordem"]:
+				jog.estado["vila"]["predios"][p] = {"nivel": int(OS.get_environment("TM_PREDIOS"))}
 		var vila_demo: Node = load("res://game/scenes/village/vila.tscn").instantiate()
 		# Hora (0 a 24) e clima fixos para conferir o brilho: TM_HORA=23 TM_CLIMA=chuva.
 		if OS.get_environment("TM_HORA") != "":

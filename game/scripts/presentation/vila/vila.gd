@@ -132,7 +132,6 @@ func _ready() -> void:
 	_icones_do_topo()
 	_montar_topo()
 	_chao_com_arte()
-	_cores_vivas()
 	var bandeirolas := Bandeirolas.new()
 	bandeirolas.name = "Bandeirolas"
 	add_child(bandeirolas)
@@ -189,40 +188,18 @@ static func nome_da_tela_som(t: Node) -> String:
 		return str(t.get("predio"))
 	return str(t.name).to_snake_case()
 
-## Chão da vila com arte (ChaoVila); trilhas até a frente de cada prédio.
+## Terreno desenhado (ChaoVila); sem a imagem fica o chão provisório.
 func _chao_com_arte() -> void:
 	var chao := ChaoVila.new()
 	chao.name = "Arte"
 	$Chao.add_child(chao)
 	$Chao.move_child(chao, 0)
-	var destinos := []
-	var predios := []
-	for p: PredioVila in $Predios.get_children():
-		destinos.append(p.position + Vector2(0, p.tamanho.y * 0.45))
-		predios.append({"nome": p.nome, "pos": p.position, "tam": p.tamanho})
-	if chao.montar(destinos, predios, ambiente.configuracao().get("chao", {})):
+	if chao.montar(ambiente.configuracao()["chao"]):
 		for f in $Chao.get_children():
 			if f.is_in_group("provisorio"):
 				f.visible = false
 	else:
 		chao.queue_free()
-
-## Chão e prédios com a paleta da arena (clara, saturada): o shader vivificar,
-## com a grama mais amarelada que a do resto (ambiente.json > paleta).
-func _cores_vivas() -> void:
-	var grama := ambiente.material_vivo("tom_grama")
-	var predios_mat := ambiente.material_vivo("tom_predios")
-	for n in $Chao.find_children("*", "CanvasItem", true, false):
-		if n is Sprite2D or n is Line2D or n is Polygon2D:
-			n.material = grama if (n.get_parent().name == "Arte" and n is Sprite2D and (n as Sprite2D).region_enabled) else predios_mat
-	# Telhado de cada prédio tingido com uma cor da arena (shader, só nos pixels de telha).
-	var telhados: Dictionary = ambiente.configuracao()["paleta"].get("telhados", {})
-	for p: PredioVila in $Predios.get_children():
-		var m := ambiente.material_vivo("tom_predios")
-		if telhados.has(p.nome):
-			m.set_shader_parameter("cor_telhado", Color(str(telhados[p.nome])))
-			m.set_shader_parameter("forca_telhado", float(ambiente.configuracao()["paleta"].get("forca_telhado", 0.0)))
-		p.get_node("Sprite").material = m
 
 var _recursos := {}  ## ouro/gemas -> Label do número (etiqueta com ícone)
 var _avisos := {}  ## botão do topo -> selo "!" no canto
@@ -352,7 +329,7 @@ func _atualizar_topo() -> void:
 	if nivel >= tabela.size():
 		_topo_xp.max_value = 1
 		_topo_xp.value = 1
-		(_topo_xp.get_node("Texto") as Label).text = tr("PERFIL_NIVEL_MAXIMO")
+		(_topo_xp.get_node("Texto") as Label).text = tr("VILA_XP_MAX")
 	else:
 		var base := int(tabela[nivel - 1]) if nivel > 1 else 0
 		_topo_xp.max_value = maxi(int(tabela[nivel]) - base, 1)

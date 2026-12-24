@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cobdmlmqijd8x"
-path="res://.godot/imported/arvore.png-cd8d10c8afdc65b5386e7fdd951bce69.ctex"
+uid="uid://drnwqf732foih"
+path="res://.godot/imported/campo_treino_luz.png-fb23b6332db5a612008c533da8e25be7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/art/sprites/vila/chao/arvore.png"
-dest_files=["res://.godot/imported/arvore.png-cd8d10c8afdc65b5386e7fdd951bce69.ctex"]
+source_file="res://game/art/sprites/vila/campo_treino_luz.png"
+dest_files=["res://.godot/imported/campo_treino_luz.png-fb23b6332db5a612008c533da8e25be7.ctex"]
 
 [params]
 

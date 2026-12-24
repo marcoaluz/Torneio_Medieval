@@ -6,7 +6,7 @@ extends Node2D
 ## game/data/vila/ambiente.json. A interface (CanvasLayer) não escurece.
 ## A vila segue a arena da justa (clara e saturada): a cor do mundo nunca
 ## fica abaixo de `brilho_minimo` (85%) em nenhum canal, nem à noite nem com
-## clima. A arte passa pelo shader vivificar (paleta) e ganha bandeirolas.
+## clima. À noite acendem as tochas e as janelas dos prédios.
 
 const DADOS := "res://game/data/vila/ambiente.json"
 
@@ -73,19 +73,6 @@ func cor_da_hora(h: float) -> Color:
 static func limitar_brilho(cor: Color, minimo: float) -> Color:
 	return Color(maxf(cor.r, minimo), maxf(cor.g, minimo), maxf(cor.b, minimo), 1.0)
 
-## Material do shader vivificar com a paleta dos dados (`tom` = "tom_grama"
-## ou "tom_predios").
-func material_vivo(tom: String) -> ShaderMaterial:
-	var p: Dictionary = _cfg["paleta"]
-	var m := ShaderMaterial.new()
-	m.shader = load("res://game/art/shaders/vivificar.gdshader")
-	m.set_shader_parameter("gama", float(p["gama"]))
-	m.set_shader_parameter("brilho", float(p["brilho"]))
-	m.set_shader_parameter("saturacao", float(p["saturacao"]))
-	var t: Array = p[tom]
-	m.set_shader_parameter("tom", Color(float(t[0]), float(t[1]), float(t[2])))
-	return m
-
 func configuracao() -> Dictionary:
 	return _cfg
 
@@ -109,6 +96,8 @@ func _aplicar() -> void:
 	var acesas := tochas_acesas()
 	for t in get_tree().get_nodes_in_group("tocha"):
 		t.acesa = acesas
+	for p in get_tree().get_nodes_in_group("janela_vila"):
+		p.acesa = acesas
 
 static func _dia_de_hoje() -> int:
 	return int(Time.get_unix_time_from_system() / 86400.0)

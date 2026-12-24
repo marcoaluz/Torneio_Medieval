@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dwrtkokk0dvvq"
-path="res://.godot/imported/trilha.png-58844d6edabee7d7934dc67df7f3f78f.ctex"
+uid="uid://bkq1mlcjhl50o"
+path="res://.godot/imported/feno.png-1aecec5c021c3709a6007ca2a4b46b03.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/art/sprites/vila/chao/trilha.png"
-dest_files=["res://.godot/imported/trilha.png-58844d6edabee7d7934dc67df7f3f78f.ctex"]
+source_file="res://game/art/sprites/vila/objetos/feno.png"
+dest_files=["res://.godot/imported/feno.png-1aecec5c021c3709a6007ca2a4b46b03.ctex"]
 
 [params]
 

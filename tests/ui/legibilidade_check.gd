@@ -47,7 +47,11 @@ func _initialize() -> void:
 	# Câmera aproximada: o zoom aumenta os prédios, o nome do prédio lê 22 px na tela
 	# e o dedo arrasta a vila sem abrir prédio (só toque curto abre).
 	var cam := vila.get_node("Camera") as Camera2D
-	_checa("vila: camera aproximada (zoom %.2f)" % cam.zoom.x, cam.zoom.x >= 1.149)
+	_checa("vila: camera aproximada (zoom %.2f)" % cam.zoom.x, cam.zoom.x > 1.0)
+	# O que o zoom garante: o menor prédio, no primeiro estágio, com 140 px de largura na tela.
+	for nome: String in vila.predios:
+		var larg: float = vila.predios[nome].figura().get_width() * cam.zoom.x
+		_checa("vila: %s com %d px de largura na tela" % [nome, int(larg)], larg >= 140.0)
 	var nome_px: int = vila.predios["estabulo"].get_node("Nome").get_theme_font_size("font_size")
 	_checa("vila: nome do predio le %d px na tela" % int(nome_px * cam.zoom.x), nome_px * cam.zoom.x >= TEXTO_MIN)
 	var antes := cam.position

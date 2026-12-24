@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bkysuv4a18ed4"
-path="res://.godot/imported/praca.png-b0e40e9df70be1b9d726c495d8790fc9.ctex"
+uid="uid://4rxt8h5ftba7"
+path="res://.godot/imported/estabulo_luz.png-32b8ab82cb96680b660477c2d275f748.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/art/sprites/vila/chao/praca.png"
-dest_files=["res://.godot/imported/praca.png-b0e40e9df70be1b9d726c495d8790fc9.ctex"]
+source_file="res://game/art/sprites/vila/estabulo_luz.png"
+dest_files=["res://.godot/imported/estabulo_luz.png-32b8ab82cb96680b660477c2d275f748.ctex"]
 
 [params]
 

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://uosdd6ltm5ce"
-path="res://.godot/imported/grama.png-2d160dfdc7bc82dab73bc7174c2b9e2c.ctex"
+uid="uid://d2geojo0wbfa6"
+path="res://.godot/imported/bigorna.png-03a311099323f9377f313ac89a1946d0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://game/art/sprites/vila/chao/grama.png"
-dest_files=["res://.godot/imported/grama.png-2d160dfdc7bc82dab73bc7174c2b9e2c.ctex"]
+source_file="res://game/art/sprites/vila/objetos/bigorna.png"
+dest_files=["res://.godot/imported/bigorna.png-03a311099323f9377f313ac89a1946d0.ctex"]
 
 [params]
 
