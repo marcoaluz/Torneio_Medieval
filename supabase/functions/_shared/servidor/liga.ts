@@ -14,14 +14,14 @@ import { Aleatorio } from "../regra/aleatorio.ts";
 import * as Liga from "../regra/liga.ts";
 import * as Forja from "../regra/forja.ts";
 import * as Pve from "../regra/pve.ts";
-import { concluir, copiar, div, erro, inteiro, semente_servico } from "./base.ts";
+import { concluir, copiar, div, erro, inteiro, semana_atual, semente_servico } from "./base.ts";
 import type { Dados, Resultado, Servico } from "./base.ts";
 import { configuracao_justa } from "./pve.ts";
 import {
   _evento, cfg_baus, dar_recompensa, derrota_por_pouco, disparar_oferta, ganhar, guardar_bau, guardar_vitoria, lado_para_justa,
-  poder_jogador, sorteio_milesimos,
+  poder_jogador, registrar_justa, sorteio_milesimos,
 } from "./jogador.ts";
-import { refazer_justa, validar_entradas } from "./disputa.ts";
+import { duracao_minima_s, refazer_justa, validar_entradas } from "./disputa.ts";
 import type { Entrada } from "./disputa.ts";
 
 export function cfg_ligas(s: Servico): Dados {
@@ -137,6 +137,27 @@ export function fantasma(s: Servico, n: number, pontos_alvo: number, extra_poder
   };
 }
 
+/**
+ * Desiste do adversário pendente: derrota nos pontos (campeonato: eliminado só se a
+ * justa já tinha começado). Sem adversário, não faz nada. Devolve se desistiu.
+ */
+export function desistir(s: Servico): boolean {
+  const lg = s.estado["liga"];
+  const pendente = lg["adversario"];
+  if (!pendente || Object.keys(pendente).length === 0) return false;
+  const camp: boolean = pendente["campeonato"] ?? false;
+  lg["adversario"] = {};
+  if (camp && !pendente["partida"]) return false;
+  const antes = inteiro(lg["pontos"]);
+  if (camp) lg["campeonato"]["eliminado"] = true;
+  else lg["pontos"] = Liga.depois_da_partida(antes, false, cfg_ligas(s));
+  (lg["partidas"] as Dados[]).unshift({
+    quando: s.agora(), adversario: pendente["nome"], venceu: false, pontos: inteiro(lg["pontos"]) - antes, campeonato: camp, abandonou: true,
+  });
+  while (lg["partidas"].length > 30) lg["partidas"].pop();
+  return true;
+}
+
 /** Candidato real do banco (outro jogador com defesa salva). */
 export interface Candidato {
   jogador_id: string;
@@ -159,15 +180,7 @@ export function escolher_adversario(s: Servico, candidatos: Candidato[]): Result
   const lg = s.estado["liga"];
   // Procurar outro com um adversário ainda pendente é desistir da partida: conta como derrota
   // (senão dava para espiar adversários de graça até achar um fraco).
-  const pendente = lg["adversario"];
-  if (pendente && Object.keys(pendente).length > 0 && !(pendente["campeonato"] ?? false)) {
-    const antes = inteiro(lg["pontos"]);
-    lg["pontos"] = Liga.depois_da_partida(antes, false, cfg);
-    (lg["partidas"] as Dados[]).unshift({
-      quando: s.agora(), adversario: pendente["nome"], venceu: false, pontos: inteiro(lg["pontos"]) - antes, campeonato: false, abandonou: true,
-    });
-    while (lg["partidas"].length > 30) lg["partidas"].pop();
-  }
+  desistir(s);
   const meu = poder_jogador(s);
   const por_id: Record<string, Candidato> = {};
   for (const c of candidatos) por_id[c.jogador_id] = c;
@@ -193,6 +206,81 @@ export function escolher_adversario(s: Servico, candidatos: Candidato[]): Result
 // --------------------------------------------------------------- partida
 
 /**
+ * Começa a justa contra o adversário pendente: congela a configuração e o lado do
+ * jogador (o que muda na vila durante a justa não desalinha a conferência) e
+ * devolve tudo com a semente do servidor. Uma partida começada e não concluída
+ * é desistência: pedir de novo não repete a mesma justa, conta como derrota.
+ */
+export function iniciar_pvp(s: Servico): Resultado {
+  sincronizar_liga(s);
+  const a = s.estado["liga"]["adversario"];
+  if (!a || Object.keys(a).length === 0) return erro("sem_adversario");
+  if (a["partida"]) {
+    desistir(s);
+    return { ...concluir(), abandonada: true };
+  }
+  const perfil_nome: string = cfg_ligas(s)["fantasmas"]["perfil"];
+  a["partida"] = {
+    iniciada_em: s.agora(), cfg: configuracao_justa(s), lado_jogador: lado_para_justa(s),
+    perfil: s.bal("ia_rival")["perfis"][perfil_nome],
+  };
+  const p = a["partida"];
+  return { ...concluir(), semente: a["semente"], cfg: p["cfg"], lado_jogador: p["lado_jogador"], perfil: p["perfil"], perfil_nome };
+}
+
+/** Sair da justa de PvP no meio: derrota. */
+export function abandonar_pvp(s: Servico): Resultado {
+  sincronizar_liga(s);
+  if (!s.estado["liga"]["adversario"]?.["partida"]) return erro("sem_adversario");
+  desistir(s);
+  return { ...concluir(), abandonada: true };
+}
+
+/** Abrir o salão: vira a temporada vencida e fecha uma justa que ficou pela metade. */
+export function abrir_liga(s: Servico): Resultado {
+  const fechou = sincronizar_liga(s);
+  const abandonada = s.estado["liga"]["adversario"]?.["partida"] ? desistir(s) : false;
+  return { ...concluir(), temporada_fechada: fechou, abandonada };
+}
+
+// ------------------------------------------------------------- campeonato
+
+/** Campeonato de fim de semana (porte de ServicoJogador.campeonato): chave da semana e se está aberto. */
+export function campeonato(s: Servico): Dados {
+  const cfg = cfg_ligas(s)["campeonato"];
+  const dia_semana = new Date(s.agora() * 1000).getUTCDay();
+  const semana = semana_atual(s);
+  const lg = s.estado["liga"];
+  if (inteiro(lg["campeonato"]["semana"] ?? -1) !== semana) {
+    const chave: string[] = [];
+    for (let i = 0; i < 8; i++) chave.push(fantasma(s, 700000 + semana * 10 + i, inteiro(lg["pontos"]), i)["nome"]);
+    lg["campeonato"] = { semana, rodada: 0, eliminado: false, chave };
+  }
+  const c = lg["campeonato"];
+  return {
+    aberto: (cfg["dias_semana"] as number[]).some((x) => inteiro(x) === dia_semana), rodada: inteiro(c["rodada"]),
+    rodadas: inteiro(cfg["rodadas"]), eliminado: c["eliminado"], chave: [...c["chave"]], premios: copiar(cfg["premios"]),
+  };
+}
+
+/** Próxima luta do campeonato (porte de ServicoJogador.jogar_campeonato), com a semente do servidor. */
+export function jogar_campeonato(s: Servico): Resultado {
+  sincronizar_liga(s);
+  const info = campeonato(s);
+  if (!info["aberto"]) return erro("campeonato_fechado");
+  if (info["eliminado"] || info["rodada"] >= info["rodadas"]) return erro("campeonato_encerrado");
+  if (desistir(s) && s.estado["liga"]["campeonato"]["eliminado"]) return erro("campeonato_encerrado");
+  const lg = s.estado["liga"];
+  const f = fantasma(s, 800000 + semana_atual(s) * 10 + info["rodada"], inteiro(lg["pontos"]), 4 * info["rodada"], poder_jogador(s));
+  f["nome"] = info["chave"][info["rodada"] * 2 + 1] ?? f["nome"];
+  f["campeonato"] = true;
+  f["semente"] = new Aleatorio(semente_servico(s)).proximo();
+  f["procurado_em"] = s.agora();
+  lg["adversario"] = f;
+  return { ...concluir(), adversario: copiar(f) };
+}
+
+/**
  * Conclui a partida de PvP com as entradas do cliente (conferidas): refaz a
  * justa contra o retrato do adversário com a semente que o servidor sorteou,
  * aplica pontos, ouro, XP e baú (mesma regra do GDScript) e devolve os efeitos
@@ -203,21 +291,18 @@ export function concluir_pvp_conferido(s: Servico, entradas: unknown): Resultado
   const lg = s.estado["liga"];
   const a = lg["adversario"];
   if (!a || Object.keys(a).length === 0) return erro("sem_adversario");
+  const p = a["partida"];
+  if (!p) return erro("partida_nao_iniciada");
   const aviso = validar_entradas(entradas, s.bal("servidor")["anticheat"]);
   if (aviso !== "") return erro(aviso);
-  const cfg_j = configuracao_justa(s);
-  const decorrido = s.agora() - inteiro(a["procurado_em"]);
-  const f = cfg_j["justa"]["fases_ms"];
-  const minimo = Math.floor(inteiro(cfg_j["justa"]["passadas"]) * (inteiro(f["largada"]) + inteiro(f["mira"]) + inteiro(f["impacto"])) / 1000);
-  if (decorrido < minimo) return erro("tempo_impossivel");
-  const perfil = s.bal("ia_rival")["perfis"][cfg_ligas(s)["fantasmas"]["perfil"]];
-  const d: Dados = {
-    cfg: cfg_j, lado_jogador: lado_para_justa(s), lado_rival: copiar(a["lado"]), semente: a["semente"], perfil_rival: perfil,
-  };
+  if (s.agora() - inteiro(p["iniciada_em"]) < duracao_minima_s(p["cfg"])) return erro("tempo_impossivel");
+  const d: Dados = { cfg: p["cfg"], lado_jogador: p["lado_jogador"], lado_rival: copiar(a["lado"]), semente: a["semente"], perfil_rival: p["perfil"] };
   const { eventos, justa } = refazer_justa(d, entradas as Entrada[]);
   if (!justa.terminou()) return erro("justa_incompleta");
   const efeitos: Dados = {};
   const r = concluir_pvp(s, eventos, efeitos);
+  // O desgaste das peças e o fôlego do cavalo valem também no PvP (como no aparelho).
+  registrar_justa(s, { equipamento_final: justa.equipamento_final(true), gasta_folego: true });
   r["placar"] = [justa.fases.placar_jogador, justa.fases.placar_rival];
   if (a["jogador_id"]) {
     efeitos["partida"] = {

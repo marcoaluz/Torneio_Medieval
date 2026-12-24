@@ -119,7 +119,7 @@ func _ready() -> void:
 	tela_torneios.pedir_revanche.connect(pedir_revanche)
 	tela_perfil.pedir_revanche.connect(func(c): tela_perfil.fechar(); pedir_revanche(c))
 	tela_liga.pedir_justa.connect(func(): preparar_luta(_jog.preparar_pvp().get("rival", {}),
-		func(): return _jog.preparar_pvp().get("rival", {}), func(): (get_node("/root/Fluxo") as FluxoTelas).justar_pvp()))
+		func(): return _jog.preparar_pvp().get("rival", {}), func(): tela_liga.justar_direto()))
 	_acao.pressed.connect(func(): fechar_painel(); tela_torneios.abrir(); abrir_justa.emit())
 	_botao_baus.pressed.connect(func(): fechar_painel(); tela_baus.abrir())
 	_topo_retrato.pressed.connect(func(): fechar_painel(); tela_perfil.abrir(); retrato_tocado.emit())

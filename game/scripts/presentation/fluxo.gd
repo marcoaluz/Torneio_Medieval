@@ -20,6 +20,8 @@ const ARENA := "res://game/scenes/arena/arena.tscn"
 var modo_justa := "livre"
 ## Disputa do PvE em andamento: {torneio, indice} ({} = nenhuma).
 var disputa := {}
+## Partida de PvP que o servidor começou (`iniciar_pvp`; {} = simulada no aparelho).
+var partida_pvp := {}
 ## Resultado da última disputa (para a vila mostrar ao voltar).
 var ultimo_resultado := {}
 ## O jogador escolheu pular o tutorial.
@@ -138,11 +140,23 @@ func justar_revanche(campeao: String) -> Dictionary:
 	_justa("disputa")
 	return {"ok": true, "erro": ""}
 
-## Justa de PvP contra o adversário escolhido no salão da liga (3.17).
-func justar_pvp() -> void:
+## Justa de PvP contra o adversário escolhido no salão da liga (3.17). Com o
+## servidor, ele congela os dois lados e a semente (`iniciar_pvp`) e confere no
+## fim; sem conexão a justa não começa. {ok, erro}.
+func justar_pvp() -> Dictionary:
+	var p := {}
+	var nuvem := get_node_or_null("/root/Nuvem") as ServicoNuvem
+	if nuvem and nuvem.usa_acao():
+		p = await nuvem.chamar("iniciar_pvp", [])
+		if not p.get("ok", false):
+			return {"ok": false, "erro": p.get("erro", "sem_conexao")}
+		if p.get("abandonada", false):
+			return {"ok": false, "erro": "partida_abandonada"}
+	partida_pvp = p
 	disputa = {}
 	ultimo_resultado = {}
 	_justa("pvp")
+	return {"ok": true, "erro": ""}
 
 ## Justa livre (treino, sem PvE).
 func justa_livre() -> void:

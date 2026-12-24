@@ -1300,3 +1300,12 @@ NIVEL_HABILIDADE,2º espaço de habilidade,2nd ability slot
 NIVEL_SEGUIR,Seguir,Continue
 TEMPO_DIAS,{d} d {h} h,{d} d {h} h
 VILA_XP_MAX,Máximo,Max
+ERRO_PARTIDA_ABANDONADA,A última justa ficou pela metade e contou como derrota.,Your last joust was left unfinished and counted as a loss.
+ERRO_PARTIDA_NAO_INICIADA,Essa justa não chegou a começar.,That joust never started.
+LIGA_CAVALEIRO_DO_REINO,(cavaleiro do reino),(knight of the realm)
+LIGA_OUTRO_AVISO,Trocar de adversário conta como derrota.,Switching opponents counts as a loss.
+LIGA_SEM_DEFESAS,Ninguém desafiou a sua defesa ainda.,No one has challenged your defense yet.
+LIGA_CARREGANDO,Buscando no reino...,Asking around the realm...
+LIGA_RANKING_DICA,Os cavaleiros com mais pontos nesta temporada.,The knights with the most points this season.
+LIGA_RANKING_ORDENS_DICA,Vitórias dos membros na liga nesta semana.,League wins by members this week.
+LIGA_RANKING_VAZIO,Ninguém no ranking ainda.,No one is ranked yet.

@@ -5,7 +5,7 @@
 // conferir. Cada função recebe (servico, ...argumentos) e devolve {ok, erro, ...}.
 
 import { Aleatorio } from "../regra/aleatorio.ts";
-import { semente_servico } from "./base.ts";
+import { semana_atual, semente_servico } from "./base.ts";
 import * as J from "./jogador.ts";
 import * as P from "./pve.ts";
 import * as D from "./disputa.ts";
@@ -64,6 +64,10 @@ export const PUBLICOS: Record<string, Comando> = {
   concluir_disputa_conferida: D.concluir_disputa_conferida,
   abandonar_disputa: D.abandonar_disputa,
   salvar_defesa: L.salvar_defesa,
+  abrir_liga: L.abrir_liga,
+  iniciar_pvp: L.iniciar_pvp,
+  abandonar_pvp: L.abandonar_pvp,
+  jogar_campeonato: L.jogar_campeonato,
   comprar_da_ordem: S.comprar_da_ordem,
   remover_amigo: (s, id) => S.remover_amigo(s, id),
 };
@@ -118,6 +122,8 @@ export const ASSINCRONOS: Record<string, ComandoAssincrono> = {
   pedir_ajuda: (s, [timer], ctx, j) => S.pedir_ajuda(s, j, timer, ctx.banco),
   ajudar_pedido: (s, [id], ctx, j) => S.ajudar_pedido(s, j, id, ctx.banco),
   doar: (s, [para, material, qtd], ctx, j) => S.doar(s, j, para, material, qtd, ctx.banco),
+  // Ranking das ordens pelas vitórias da semana: qualquer jogador vê, com ou sem ordem.
+  ranking_ordens: async (s, _a, ctx) => ({ ok: true, erro: "", ordens: await ctx.banco.torneio(semana_atual(s), 20) }),
   torneio_semana: (s, _a, ctx, j) => S.torneio_semana(s, j, ctx.banco),
   resgatar_torneio: (s, _a, ctx, j) => S.resgatar_torneio(s, j, ctx.banco),
   chat_enviar: async (s, [canal, texto, rapida, idioma], ctx, j) => {

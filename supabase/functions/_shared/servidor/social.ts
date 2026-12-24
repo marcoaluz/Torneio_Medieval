@@ -45,6 +45,8 @@ export interface BancoSocial {
   /** Vitórias de PvP de cada ordem na semana (maiores primeiro), com o nome. */
   torneio(semana: number, limite: number): Promise<{ ordem_id: string; nome: string; vitorias: number }[]>;
   amigos(jogador: string): Promise<string[]>;
+  /** Justas de PvP que outros jogadores fizeram contra a defesa deste e que ele ainda não viu (mais antigas primeiro). */
+  defesas_pendentes(jogador: string): Promise<{ id: number; atacante: string; venceu: boolean; pontos: number; quando: number }[]>;
 }
 
 type Op = Dados;
@@ -220,6 +222,14 @@ export async function aplicar_pendencias(s: Servico, jogador: string, banco: Ban
     const mats = s.estado["inventario"]["materiais"];
     mats[d.material] = inteiro(mats[d.material] ?? 0) + d.quantidade;
     feitas.push({ op: "doacao_aplicada", id: d.id });
+  }
+  // Defesas de PvP: os pontos ganhos entram no estado (o dono da pontuação) e o resultado no histórico.
+  const lg = s.estado["liga"];
+  for (const d of await banco.defesas_pendentes(jogador)) {
+    lg["pontos"] = inteiro(lg["pontos"]) + d.pontos;
+    (lg["defesas"] as Dados[]).unshift({ quando: d.quando, atacante: d.atacante, defendeu: !d.venceu, pontos: d.pontos, simulado: false });
+    while (lg["defesas"].length > 20) lg["defesas"].pop();
+    feitas.push({ op: "defesa_aplicada", id: d.id });
   }
   return feitas;
 }

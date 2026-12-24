@@ -114,6 +114,20 @@ export class BancoSupabase implements Banco {
     return r.map((d) => ({ id: Number(d.id), material: String(d.material), quantidade: Number(d.quantidade) }));
   }
 
+  async defesas_pendentes(jogador: string) {
+    const r = await this.linhas(
+      this.cliente.from("partida_pvp").select("id, atacante_id, venceu, pontos_defensor, criado_em")
+        .eq("defensor_id", jogador).eq("aplicada", false).order("id", { ascending: true }).limit(100), "defesas");
+    if (r.length === 0) return [];
+    const pub = await this.linhas(
+      this.cliente.from("jogador_publico").select("jogador_id, nome").in("jogador_id", r.map((x) => x.atacante_id)), "defesas_nomes");
+    const nome = new Map(pub.map((p) => [String(p.jogador_id), String(p.nome)]));
+    return r.map((x) => ({
+      id: Number(x.id), atacante: nome.get(String(x.atacante_id)) ?? "", venceu: Boolean(x.venceu),
+      pontos: Number(x.pontos_defensor), quando: Math.floor(Date.parse(String(x.criado_em)) / 1000),
+    }));
+  }
+
   async doado_no_dia(jogador: string, dia: number) {
     const r = await this.linhas(this.cliente.from("ordem_doacao").select("quantidade").eq("de_id", jogador).eq("dia", dia), "doado");
     return r.reduce((t, d) => t + Number(d.quantidade), 0);

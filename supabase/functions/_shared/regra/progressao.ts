@@ -1,6 +1,7 @@
 // Evolução do cavaleiro e do cavalo. Porte de game/scripts/rules/progressao.gd
 // (mesmos casos em tests/shared/progressao.json).
-import type { Dados } from "./util.ts";
+// deno-lint-ignore no-explicit-any
+type Dados = Record<string, any>;
 
 /** Pontos que um treino dá, pelo valor atual do atributo (treino.json > ganho_por_faixa). */
 export function ganho_treino(valor: number, faixas: number[][]): number {

@@ -120,6 +120,7 @@ describe("partida de PvP conferida", () => {
     }
     const r = await agir(m.dep, "procurar_adversario", []);
     assert.equal(r.corpo["ok"], true);
+    assert.equal((await agir(m.dep, "iniciar_pvp", [])).corpo["ok"], true);
     const e2 = m.banco.estados.get(JOGADOR)!.estado;
     return { ...m, adversario: e2["liga"]["adversario"], estado: e2 };
   }
@@ -161,6 +162,73 @@ describe("partida de PvP conferida", () => {
     assert.equal(ef["partida"]["defensor_id"], OUTRO);
     assert.equal(ef["partida"]["venceu"], false);
     assert.ok(Number.isInteger(ef["partida"]["semente"]));
+    // O defensor, na próxima ação dele: pontos no estado (e no ranking), aviso no histórico, uma vez só.
+    await agir(dep, "criar_personagem", [PERS], undefined, OUTRO);
+    const d1 = banco.estados.get(OUTRO)!.estado["liga"];
+    if (d1["defesas"].length === 0) await agir(dep, "abrir_liga", [], undefined, OUTRO);
+    await agir(dep, "abrir_liga", [], undefined, OUTRO);
+    const lg = banco.estados.get(OUTRO)!.estado["liga"];
+    assert.equal(lg["pontos"], bal("economia")["ligas"]["defesa_vencida"]);
+    assert.equal(lg["defesas"].length, 1);
+    assert.deepEqual([lg["defesas"][0]["atacante"], lg["defesas"][0]["defendeu"], lg["defesas"][0]["simulado"]], ["Isolda", true, false]);
+    assert.equal(banco.efeitos[banco.efeitos.length - 1].efeitos["publico"]["pontos"], lg["pontos"]);
+  });
+
+  test("a justa de PvP gasta o fôlego do cavalo e as peças, com o lado congelado no começo", async () => {
+    const { banco, dep, relogio, adversario, estado } = await preparar_partida(false);
+    const entradas = entradas_para(estado, adversario);
+    relogio.avancar(60);
+    // O que muda no meio da justa não muda a conferência dela.
+    banco.estados.get(JOGADOR)!.estado["cavaleiro"]["atributos"]["precisao"] = 99;
+    const folego0 = banco.estados.get(JOGADOR)!.estado["cavalos"][0]["folego"];
+    const r = await agir(dep, "concluir_pvp_conferido", [entradas]);
+    assert.equal(r.corpo["venceu"], true);
+    const e = banco.estados.get(JOGADOR)!.estado;
+    assert.ok(e["cavalos"][0]["folego"] < folego0);
+  });
+
+  test("começar de novo uma justa pela metade, ou sair dela, é derrota; concluir sem começar não vale", async () => {
+    const m = await preparar_partida(false);
+    m.banco.estados.get(JOGADOR)!.estado["liga"]["pontos"] = 200;
+    const r = await agir(m.dep, "iniciar_pvp", []);
+    assert.equal(r.corpo["abandonada"], true);
+    const derrota = bal("economia")["ligas"]["derrota"];
+    let lg = m.banco.estados.get(JOGADOR)!.estado["liga"];
+    assert.equal(lg["pontos"], 200 + derrota);
+    assert.equal(Object.keys(lg["adversario"]).length, 0);
+    await agir(m.dep, "procurar_adversario", []);
+    m.relogio.avancar(60);
+    assert.equal((await agir(m.dep, "concluir_pvp_conferido", [[]])).corpo["erro"], "partida_nao_iniciada");
+    await agir(m.dep, "iniciar_pvp", []);
+    assert.equal((await agir(m.dep, "abandonar_pvp", [])).corpo["abandonada"], true);
+    lg = m.banco.estados.get(JOGADOR)!.estado["liga"];
+    assert.equal(lg["pontos"], 200 + 2 * derrota);
+    assert.equal((await agir(m.dep, "abandonar_pvp", [])).corpo["erro"], "sem_adversario");
+  });
+
+  test("campeonato: fechado na semana, aberto no sábado, avança ao vencer e elimina ao perder", async () => {
+    const m = await pronto();
+    const dia = 86400;
+    let t = Math.floor(1793000000 / dia) * dia + 3600;
+    while (new Date(t * 1000).getUTCDay() !== 3) t += dia;
+    m.relogio.ir_para(t);
+    assert.equal((await agir(m.dep, "jogar_campeonato", [])).corpo["erro"], "campeonato_fechado");
+    m.relogio.ir_para(t + 3 * dia);
+    const r = await agir(m.dep, "jogar_campeonato", []);
+    assert.equal(r.corpo["ok"], true, JSON.stringify(r.corpo).slice(0, 200));
+    await agir(m.dep, "iniciar_pvp", []);
+    const e = m.banco.estados.get(JOGADOR)!.estado;
+    const entradas = entradas_para(e, e["liga"]["adversario"]);
+    m.relogio.avancar(60);
+    const v = await agir(m.dep, "concluir_pvp_conferido", [entradas]);
+    assert.equal(v.corpo["venceu"], true);
+    assert.equal(v.corpo["premio"]["ouro"], bal("economia")["ligas"]["campeonato"]["premios"][0]["ouro"]);
+    assert.equal(m.banco.estados.get(JOGADOR)!.estado["liga"]["campeonato"]["rodada"], 1);
+    await agir(m.dep, "jogar_campeonato", []);
+    await agir(m.dep, "iniciar_pvp", []);
+    m.relogio.avancar(60);
+    assert.equal((await agir(m.dep, "concluir_pvp_conferido", [[]])).corpo["venceu"], false);
+    assert.equal((await agir(m.dep, "jogar_campeonato", [])).corpo["erro"], "campeonato_encerrado");
   });
 
   test("procurar outro adversário com um pendente é desistir: conta como derrota", async () => {

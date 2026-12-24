@@ -49,6 +49,8 @@ export class BancoFalso implements Banco {
   pedidos = new Map<string, { id: string; ordem_id: string; jogador_id: string; timer_id: string; tipo: string; ajudas: number; ajudas_max: number; expira_em: number }>();
   ajudas: { pedido_id: string; ajudante_id: string; aplicada: boolean }[] = [];
   doacoes: { id: number; ordem_id: string; de_id: string; para_id: string; material: string; quantidade: number; dia: number; aplicada: boolean }[] = [];
+  /** Partidas de PvP contra a defesa de cada jogador (partida_pvp). */
+  partidas: { id: number; atacante: string; defensor_id: string; venceu: boolean; pontos: number; quando: number; aplicada: boolean }[] = [];
   chat: { canal: string; de_id: string; de_nome: string; texto: string; chave: string }[] = [];
   amizades = new Set<string>(); // "a|b" nos dois sentidos
   codigos = new Map<string, string>(); // codigo -> jogador
@@ -99,6 +101,11 @@ export class BancoFalso implements Banco {
     this.estados.set(j, { estado: structuredClone(estado), revisao: nova });
     this.respostas.set(`${j}/${log.id}`, structuredClone(log.resposta));
     this.efeitos.push({ jogador: j, efeitos: structuredClone(efeitos) });
+    const pt = efeitos["partida"];
+    if (pt) {
+      this.partidas.push({ id: this.partidas.length + 1, atacante: this.nomes.get(j) ?? String(estado["cavaleiro"]?.["nome"] ?? ""), defensor_id: pt["defensor_id"],
+        venceu: pt["venceu"], pontos: pt["pontos_defensor"], quando: this.agora_banco(), aplicada: false });
+    }
     const c = efeitos["compra"];
     if (c) this.compras.set(`${c["loja"]}/${c["recibo_hash"]}`, { jogador_id: j, produto: c["produto"], estado: "validada" });
     const ce = efeitos["compra_estado"];
@@ -154,6 +161,10 @@ export class BancoFalso implements Banco {
   }
   async doacoes_pendentes(j: string) {
     return this.doacoes.filter((d) => d.para_id === j && !d.aplicada).map((d) => ({ id: d.id, material: d.material, quantidade: d.quantidade }));
+  }
+  async defesas_pendentes(j: string) {
+    return this.partidas.filter((p) => p.defensor_id === j && !p.aplicada)
+      .map(({ id, atacante, venceu, pontos, quando }) => ({ id, atacante, venceu, pontos, quando }));
   }
   async doado_no_dia(j: string, dia: number) {
     return this.doacoes.filter((d) => d.de_id === j && d.dia === dia).reduce((a, d) => a + d.quantidade, 0);
@@ -255,6 +266,12 @@ export class BancoFalso implements Banco {
         case "doacao_aplicada": {
           const d = this.doacoes.find((x) => x.id === op["id"]);
           if (d && d.para_id === j) d.aplicada = true;
+          break;
+        }
+        case "defesa_aplicada": {
+          const d = this.partidas.find((x) => x.id === op["id"] && x.defensor_id === j && !x.aplicada);
+          if (!d) conflito();
+          d!.aplicada = true;
           break;
         }
         case "chat_inserir":

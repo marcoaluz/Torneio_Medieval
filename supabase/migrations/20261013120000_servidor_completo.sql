@@ -126,8 +126,11 @@ create table if not exists public.partida_pvp (
 	venceu boolean not null,
 	pontos_atacante integer not null default 0,
 	pontos_defensor integer not null default 0,
+	-- o defensor já recebeu os pontos e o aviso (na próxima ação dele)
+	aplicada boolean not null default false,
 	criado_em timestamptz not null default now()
 );
+create index if not exists partida_pvp_pendente on public.partida_pvp (defensor_id) where not aplicada;
 create index if not exists partida_pvp_atacante on public.partida_pvp (atacante_id, criado_em desc);
 create index if not exists partida_pvp_defensor on public.partida_pvp (defensor_id, criado_em desc);
 alter table public.partida_pvp enable row level security;
@@ -667,6 +670,12 @@ begin
 		elsif t = 'doacao_aplicada' then
 			update public.ordem_doacao set aplicada = true
 			where id = (op ->> 'id')::bigint and para_id = p_jogador;
+
+		elsif t = 'defesa_aplicada' then
+			-- marcada por outra ação ao mesmo tempo: desfaz, senão os pontos entrariam duas vezes
+			update public.partida_pvp set aplicada = true
+			where id = (op ->> 'id')::bigint and defensor_id = p_jogador and not aplicada;
+			if not found then raise exception 'conflito_de_revisao'; end if;
 
 		elsif t = 'chat_inserir' then
 			if exists (select 1 from public.silenciamento where jogador_id = p_jogador and ate > now()) then

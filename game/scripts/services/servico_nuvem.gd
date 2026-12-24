@@ -159,6 +159,34 @@ func chamar(tipo: String, args: Array) -> Dictionary:
 			await get_tree().create_timer(1.0 * (i + 1)).timeout
 	return {"ok": false, "erro": "sem_conexao"}
 
+## Jogadores de verdade com mais pontos (jogador_publico, só leitura):
+## {ok, erro, lista: [{posicao, nome, pontos, voce}]}. Quem está fora dos
+## primeiros aparece no fim, com posicao 0.
+func ranking_jogadores(limite: int) -> Dictionary:
+	var eu := str(sessao.get("usuario", ""))
+	var r := await _ler_tabela("jogador_publico?select=jogador_id,nome,pontos&order=pontos.desc,jogador_id.asc&limit=%d" % limite)
+	if not r["ok"]:
+		return r
+	var lista: Array = []
+	var achou := false
+	for x: Dictionary in r["linhas"]:
+		var voce := str(x["jogador_id"]) == eu
+		achou = achou or voce
+		lista.append({"posicao": lista.size() + 1, "nome": str(x["nome"]), "pontos": int(x["pontos"]), "voce": voce})
+	if not achou and _jog != null and lista.size() >= limite:
+		lista.append({"posicao": 0, "nome": str(_jog.cavaleiro().get("nome", "")), "pontos": int(_jog.estado["liga"]["pontos"]), "voce": true})
+	return {"ok": true, "erro": "", "lista": lista}
+
+## Linhas de uma leitura REST (a RLS decide o que o jogador vê): {ok, erro, linhas}.
+func _ler_tabela(consulta: String) -> Dictionary:
+	if not conectado():
+		return {"ok": false, "erro": "sem_conexao"}
+	var resp := await _autenticado(HTTPClient.METHOD_GET, _url("/rest/v1/" + consulta), "")
+	var corpo: Variant = _json(str(resp["corpo"]))
+	if int(resp["codigo"]) != 200 or not corpo is Array:
+		return {"ok": false, "erro": "sem_conexao"}
+	return {"ok": true, "erro": "", "linhas": ServicoJogador._inteiros(corpo)}
+
 func carregar_fila() -> void:
 	var f: Variant = null
 	if FileAccess.file_exists(caminho_fila):

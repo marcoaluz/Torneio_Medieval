@@ -7,8 +7,9 @@ extends PanelContainer
 ##     salvos) e o histórico de defesas.
 ##   Ranking: jogadores e ordens. Temporada: tempo e recompensas por liga.
 ##   Campeonato: chave de fim de semana.
-## Até o servidor, adversários, defesas, ranking e campeonato são simulados
-## (a tela avisa). Tudo pelo serviço Jogador. Justar pede a ficha do
+## Com o servidor (`usar_acao`), o adversário, a semente, os pontos, as defesas
+## e o ranking são dele: a tela pede, espera e mostra. Sem ele, tudo é simulado
+## pelo serviço Jogador (a tela avisa). Justar pede a ficha do
 ## adversário a quem hospeda a tela (a vila); sem ninguém ouvindo, vai direto.
 
 ## A vila mostra a ficha do adversário e, ao lutar, chama Fluxo.justar_pvp.
@@ -17,6 +18,10 @@ signal pedir_justa
 var aba := "liga"
 var ranking := "jogadores"
 var _jog: ServicoJogador
+## Esperando a resposta do servidor (os botões de ação ficam presos).
+var _esperando := false
+## Rankings baixados do servidor: {jogadores: [...], ordens: [...]}.
+var _rankings := {}
 
 ## Cor da liga (quadro do posto) pelas mesmas molduras das raridades.
 const QUADRO_LIGA := {"bronze": "comum", "prata": "comum", "ouro": "lendario", "platina": "incomum", "diamante": "raro", "campeao": "epico"}
@@ -36,15 +41,70 @@ func _ready() -> void:
 func abrir(qual := "liga") -> void:
 	aba = qual
 	visible = true
+	_mensagem.text = ""
+	_rankings.clear()
+	if _servidor():
+		montar()
+		var antes := _defesas_vistas()
+		var s := await _pedir("abrir_liga")
+		if s["ok"]:
+			var novas := 0
+			for x: Dictionary in _jog.estado["liga"]["defesas"]:
+				novas += 1 if int(x["quando"]) > antes and not x.get("simulado", false) else 0
+			_novidades(s.get("temporada_fechada", {}), novas, s.get("abandonada", false))
+		return
 	var r := _jog.atualizar_liga()
+	_novidades(r["temporada_fechada"], int(r["defesas_novas"]))
+
+## O que mudou enquanto o jogador esteve fora.
+func _novidades(fechada: Dictionary, defesas_novas: int, abandonada := false) -> void:
 	var msgs: Array[String] = []
-	if not (r["temporada_fechada"] as Dictionary).is_empty():
-		var f: Dictionary = r["temporada_fechada"]
+	if abandonada:
+		msgs.append(tr("ERRO_PARTIDA_ABANDONADA"))
+	if not fechada.is_empty():
+		var f := fechada
 		msgs.append(tr("LIGA_TEMPORADA_FECHOU").format({"n": f["temporada"], "liga": tr("LIGA_" + str(f["liga"]).to_upper()), "bau": tr("BAU_" + str(f["bau"]).to_upper())}))
-	if int(r["defesas_novas"]) > 0:
-		msgs.append(tr("LIGA_DEFESAS_NOVAS").format({"n": r["defesas_novas"]}))
+	if defesas_novas > 0:
+		msgs.append(tr("LIGA_DEFESAS_NOVAS").format({"n": defesas_novas}))
 	_mensagem.text = "  ".join(msgs)
 	montar()
+
+## A Nuvem, se o servidor é o dono da liga (senão null: tudo simulado aqui).
+func _servidor() -> ServicoNuvem:
+	var n := get_node_or_null("/root/Nuvem") as ServicoNuvem
+	return n if n and n.usa_acao() else null
+
+## Pede algo ao servidor com os botões presos; erro vira mensagem na tela.
+func _pedir(tipo: String) -> Dictionary:
+	if _esperando:
+		return {"ok": false, "erro": ""}
+	_esperando = true
+	montar()
+	var r := await _servidor().chamar(tipo, [])
+	_esperando = false
+	if not is_inside_tree():
+		return r
+	_mensagem.text = "" if r["ok"] else tr("ERRO_" + str(r["erro"]).to_upper())
+	montar()
+	return r
+
+## Horário da defesa mais nova que o jogador já viu (as seguintes são novidade).
+func _defesas_vistas() -> int:
+	var d: Array = _jog.estado["liga"]["defesas"]
+	return int(d[0]["quando"]) if not d.is_empty() else 0
+
+func _procurar() -> void:
+	if _servidor():
+		await _pedir("procurar_adversario")
+	else:
+		_jog.procurar_adversario()
+		montar()
+
+## Aviso de que o adversário não é um jogador de verdade ("" se é).
+func _origem(simulado: bool) -> String:
+	if _servidor():
+		return tr("LIGA_CAVALEIRO_DO_REINO") if simulado else ""
+	return tr("LIGA_SIMULADO")
 
 func montar() -> void:
 	_cab.titulo = tr("LIGA_TITULO")
@@ -85,28 +145,34 @@ func _montar_liga() -> void:
 		c.add_child(l)
 		l.add_child(Ui.quadro(ArteUi.textura("icone_lancas"), "vazio", 84))
 		l.add_child(Ui.rotulo(tr("LIGA_PROCURAR_DICA")))
-		l.add_child(_acao(tr("LIGA_PROCURAR"), "BotaoVerde", "lancas", func(): _jog.procurar_adversario(); montar()))
+		l.add_child(_acao(tr("LIGA_PROCURAR"), "BotaoVerde", "lancas", _procurar))
 	else:
 		var c := Ui.cartao("Destaque")
 		_lista.add_child(c)
 		var l := Ui.linha(14)
 		c.add_child(l)
-		l.add_child(Ui.quadro(ArteUi.textura("icone_lancas"), str(a["raridade"]), 84))
+		var real: bool = not a.get("simulado", true)
+		l.add_child(Ui.quadro(ArteUi.textura("icone_lancas"), "raro" if real else str(a["raridade"]), 84))
 		var meio := Ui.coluna(4)
 		l.add_child(meio)
-		meio.add_child(Ui.rotulo(str(a["nome"]) + "  " + tr("LIGA_SIMULADO"), "Destaque"))
+		meio.add_child(Ui.rotulo((str(a["nome"]) + "  " + _origem(not real)).strip_edges(), "Destaque"))
 		var ch := HFlowContainer.new()
 		ch.mouse_filter = Control.MOUSE_FILTER_PASS
 		ch.add_child(Ui.chip("lancas", tr("LIGA_PODER").format({"n": a["poder"]}), "Erro" if int(a["poder"]) > _jog.poder_jogador() else "Certo"))
 		ch.add_child(Ui.chip("taca", tr("LIGA_PONTOS").format({"n": a["pontos"]})))
 		meio.add_child(ch)
 		var hab: Array = a["lado"]["habilidades"].map(func(h): return tr("HABILIDADE_" + str(h).to_upper()))
-		meio.add_child(Ui.rotulo(tr("LIGA_ADVERSARIO_EQUIP").format({"raridade": tr("RARIDADE_" + str(a["raridade"]).to_upper()), "nivel": a["nivel_pecas"],
-			"habilidades": ", ".join(hab)}), "Suave"))
+		if real:
+			meio.add_child(Ui.rotulo(", ".join(hab), "Suave"))
+		else:
+			meio.add_child(Ui.rotulo(tr("LIGA_ADVERSARIO_EQUIP").format({"raridade": tr("RARIDADE_" + str(a["raridade"]).to_upper()), "nivel": a["nivel_pecas"],
+				"habilidades": ", ".join(hab)}), "Suave"))
 		var bts := Ui.coluna(6, false)
 		l.add_child(bts)
 		bts.add_child(_acao(tr("LIGA_JUSTAR"), "BotaoVerde", "lancas", _justar))
-		bts.add_child(_acao(tr("LIGA_OUTRO"), "", "", func(): _jog.procurar_adversario(); montar()))
+		bts.add_child(_acao(tr("LIGA_OUTRO"), "", "", _procurar))
+		if _servidor() and not a.get("campeonato", false):
+			meio.add_child(Ui.rotulo(tr("LIGA_OUTRO_AVISO"), "Suave"))
 	_lista.add_child(Ui.secao(tr("LIGA_PARTIDAS"), "missoes"))
 	var partidas: Array = (_jog.estado["liga"]["partidas"] as Array).slice(0, 6)
 	if partidas.is_empty():
@@ -150,7 +216,9 @@ func _montar_defesa() -> void:
 		if not habs.is_empty():
 			meio.add_child(Ui.rotulo(", ".join(habs), "Suave"))
 	_lista.add_child(_acao(tr("LIGA_SALVAR_DEFESA"), "BotaoVerde", "", func(): _jog.salvar_defesa(); _mensagem.text = tr("LIGA_DEFESA_SALVA"); montar()))
-	_lista.add_child(Ui.secao(tr("LIGA_HISTORICO_DEFESAS") + "  " + tr("LIGA_SIMULADO"), "missoes"))
+	_lista.add_child(Ui.secao((tr("LIGA_HISTORICO_DEFESAS") + "  " + ("" if _servidor() else tr("LIGA_SIMULADO"))).strip_edges(), "missoes"))
+	if (_jog.estado["liga"]["defesas"] as Array).is_empty():
+		_lista.add_child(Ui.vazio(tr("LIGA_SEM_DEFESAS")))
 	for x: Dictionary in _jog.estado["liga"]["defesas"]:
 		_resultado(tr("LIGA_DEFENDEU" if x["defendeu"] else "LIGA_NAO_DEFENDEU").format({"nome": x["atacante"]}), x["defendeu"], int(x["pontos"]))
 
@@ -161,21 +229,51 @@ func _montar_ranking() -> void:
 		var b := Ui.botao(tr("LIGA_RANKING_" + r.to_upper()), "BotaoOuro" if r == ranking else "", "", func(): ranking = r; montar())
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		linha.add_child(b)
-	_lista.add_child(Ui.rotulo(tr("LIGA_SIMULADO"), "Suave"))
-	for x: Dictionary in (_jog.ranking_jogadores() if ranking == "jogadores" else _jog.ranking_ordens()):
+	var linhas: Array
+	if _servidor():
+		if not _rankings.has(ranking):
+			_lista.add_child(Ui.vazio(tr("LIGA_CARREGANDO")))
+			_baixar_ranking(ranking)
+			return
+		linhas = _rankings[ranking]
+		_lista.add_child(Ui.rotulo(tr("LIGA_RANKING_ORDENS_DICA" if ranking == "ordens" else "LIGA_RANKING_DICA"), "Suave"))
+		if linhas.is_empty():
+			_lista.add_child(Ui.vazio(tr("LIGA_RANKING_VAZIO")))
+	else:
+		_lista.add_child(Ui.rotulo(tr("LIGA_SIMULADO"), "Suave"))
+		linhas = _jog.ranking_jogadores() if ranking == "jogadores" else _jog.ranking_ordens()
+	for x: Dictionary in linhas:
 		var voce: bool = x.get("voce", false)
 		var c := Ui.cartao("Destaque" if voce else "")
 		_lista.add_child(c)
 		var l := Ui.linha()
 		c.add_child(l)
 		var pos := int(x["posicao"])
-		if pos <= 3:
+		if pos >= 1 and pos <= 3:
 			l.add_child(Ui.icone(["coroa", "taca", "taca"][pos - 1], 32))
-		var n := Ui.rotulo("%d" % pos, "Destaque" if pos <= 3 or voce else "Suave", false)
-		n.custom_minimum_size.x = 44 if pos > 3 else 12
+		var n := Ui.rotulo(str(pos) if pos > 0 else "%d+" % linhas.size(), "Destaque" if pos <= 3 or voce else "Suave", false)
+		n.custom_minimum_size.x = 44 if pos > 3 or pos < 1 else 12
 		l.add_child(n)
 		l.add_child(Ui.rotulo(str(x["nome"]), "Destaque" if voce else ""))
 		l.add_child(Ui.chip("taca", str(int(x["pontos"]))))
+
+## Baixa um ranking uma vez por abertura da tela.
+func _baixar_ranking(qual: String) -> void:
+	var lista: Array = []
+	var r: Dictionary
+	if qual == "jogadores":
+		r = await _servidor().ranking_jogadores(int(_jog.cfg_ligas()["ranking_simulado"]))
+		lista = r.get("lista", [])
+	else:
+		r = await _servidor().chamar("ranking_ordens", [])
+		for o: Dictionary in r.get("ordens", []):
+			lista.append({"posicao": lista.size() + 1, "nome": str(o["nome"]), "pontos": int(o["vitorias"])})
+	if not is_inside_tree():
+		return
+	_rankings[qual] = lista
+	_mensagem.text = "" if r["ok"] else tr("ERRO_" + str(r["erro"]).to_upper())
+	if visible:
+		montar()
 
 func _montar_temporada() -> void:
 	var t := _jog.temporada()
@@ -195,7 +293,7 @@ func _montar_temporada() -> void:
 
 func _montar_campeonato() -> void:
 	var c := _jog.campeonato()
-	_lista.add_child(Ui.secao(tr("LIGA_CAMPEONATO_ABERTO" if c["aberto"] else "LIGA_CAMPEONATO_FECHADO") + "  " + tr("LIGA_SIMULADO"), "coroa"))
+	_lista.add_child(Ui.secao((tr("LIGA_CAMPEONATO_ABERTO" if c["aberto"] else "LIGA_CAMPEONATO_FECHADO") + "  " + ("" if _servidor() else tr("LIGA_SIMULADO"))).strip_edges(), "coroa"))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -225,23 +323,31 @@ func _montar_campeonato() -> void:
 		_lista.add_child(Ui.secao(tr("LIGA_CAMPEAO_DO_FIM_DE_SEMANA"), "coroa"))
 	else:
 		var b := _acao(tr("LIGA_JOGAR_RODADA").format({"n": int(c["rodada"]) + 1}), "BotaoVerde", "lancas", func():
-			var r := _jog.jogar_campeonato()
+			var r: Dictionary = await _pedir("jogar_campeonato") if _servidor() else _jog.jogar_campeonato()
 			if r["ok"]:
 				_justar()
-			else:
+			elif r["erro"] != "":
 				_mensagem.text = tr("ERRO_" + str(r["erro"]).to_upper())
 				_mensagem.visible = true)
-		b.disabled = not c["aberto"]
+		b.disabled = not c["aberto"] or _esperando
 		_lista.add_child(b)
 
 func _acao(texto: String, variacao: String, nome_icone: String, acao: Callable) -> Button:
 	var b := Ui.botao(texto, variacao, nome_icone, acao)
 	b.custom_minimum_size.x = 180
+	b.disabled = _esperando
 	return b
 
 ## Justar no PvP: a ficha do adversário antes (pela vila); sem vila, direto.
 func _justar() -> void:
 	if pedir_justa.get_connections().is_empty():
-		(get_node("/root/Fluxo") as FluxoTelas).justar_pvp()
+		justar_direto()
 	else:
 		pedir_justa.emit()
+
+## Abre a arena (com o servidor, ele começa a partida antes; sem rede, avisa).
+func justar_direto() -> void:
+	var r := await (get_node("/root/Fluxo") as FluxoTelas).justar_pvp()
+	if not r["ok"] and is_inside_tree():
+		_mensagem.text = tr("ERRO_" + str(r["erro"]).to_upper())
+		montar()

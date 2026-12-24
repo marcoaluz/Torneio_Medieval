@@ -23,6 +23,7 @@ var _recusar_tipo := ""
 var _disputa_srv := {}
 var _eventos_servidor: Array = []
 var _resultado_servidor := {}
+var _pvp_srv := {}
 
 func _initialize() -> void:
 	await process_frame
@@ -133,11 +134,96 @@ func _initialize() -> void:
 	_checa("mesmas estrelas no aparelho e no servidor", int(_resultado_servidor.get("estrelas", -1)) == int(c.resultado_disputa.get("estrelas", -2)))
 	fluxo.disputa = {}
 	arena.queue_free()
+	await _quadros(2)
+
+	await _pvp(jog, nuvem, fluxo)
 
 	for arq in ["jogador.json", "jogador.json.bak", "servidor.json", "servidor.json.bak", "sessao.json", "acoes.json"]:
 		DirAccess.remove_absolute(PASTA + arq)
 	print("NUVEM_ACAO %s" % ("TUDO OK" if _falhas == 0 else "%d FALHA(S)" % _falhas))
 	quit(0 if _falhas == 0 else 1)
+
+## PvP pelo servidor: adversário real escolhido por ele, partida congelada
+## (iniciar_pvp), arena com a semente dele e as entradas conferidas no fim;
+## o salão pede em vez de simular, baixa o ranking e fecha a justa abandonada.
+func _pvp(jog: ServicoJogador, nuvem: ServicoNuvem, fluxo: FluxoTelas) -> void:
+	var tela: TelaLiga = load("res://game/scenes/ui/tela_liga.tscn").instantiate()
+	root.add_child(tela)
+	await process_frame
+	_srv.estado["liga"]["defesas"] = [{"quando": 100, "atacante": "Rival Real", "defendeu": true, "pontos": 5, "simulado": false}]
+	_aplicadas.clear()
+	await tela.abrir("liga")
+	_checa("abrir o salao pede ao servidor", _aplicadas == ["abrir_liga"])
+	_checa("defesa nova vira aviso", tela._mensagem.text == tr("LIGA_DEFESAS_NOVAS").format({"n": 1}))
+	await tela._procurar()
+	var a := jog.adversario()
+	_checa("adversario real vem do servidor", a.get("nome", "") == "Rival Real" and not a.get("simulado", true))
+	_checa("rotulo de simulado some", not _tem_texto(tela, tr("LIGA_SIMULADO")) and _tem_texto(tela, "Rival Real"))
+	_checa("brasao do adversario real", jog.preparar_pvp()["rival"]["brasao"].get("simbolo", "") == "torre")
+	tela.aba = "ranking"
+	tela.montar()
+	await _quadros(4)
+	_checa("ranking de verdade, com voce", _tem_texto(tela, "Primeira") and _tem_texto(tela, "Isolda"))
+	tela.ranking = "ordens"
+	tela.montar()
+	await _quadros(8)
+	_checa("ranking das ordens", _tem_texto(tela, "Ordem do Leão"))
+	_aplicadas.clear()
+	jog.salvar_defesa()
+	await _esperar_fila(nuvem)
+	_checa("defesa salva no servidor", _aplicadas == ["salvar_defesa"])
+
+	# A justa: o servidor começa, a arena joga com o que ele congelou
+	_rede_fora = true
+	await tela.justar_direto()
+	_checa("sem rede a justa nao comeca", tela._mensagem.text == tr("ERRO_SEM_CONEXAO") and fluxo.modo_justa != "pvp")
+	_rede_fora = false
+	var ini := await nuvem.chamar("iniciar_pvp", [])
+	fluxo.partida_pvp = ini
+	fluxo.modo_justa = "pvp"
+	tela.queue_free()
+	var arena: Arena = load("res://game/scenes/arena/arena.tscn").instantiate()
+	root.add_child(arena)
+	await process_frame
+	var c: ControladorJusta = arena.get_node("Justa")
+	c.set_process(false)
+	c.iniciar()
+	_checa("pvp usa a semente do servidor", c.semente == 9876)
+	_aplicadas.clear()
+	_eventos_servidor = []
+	var quadros := 0
+	while not c.justa.terminou() and quadros < 30 * 90:
+		_robo(c, quadros)
+		c._process(1.0 / 30.0)
+		quadros += 1
+	await _esperar_fila(nuvem)
+	_checa("pvp conferido com os mesmos eventos (%d)" % _eventos_servidor.size(),
+		_aplicadas == ["concluir_pvp_conferido"] and _eventos_servidor.size() > 0 and _strs(_eventos_servidor) == _strs(c.eventos_justa))
+	_checa("mesmo resultado nos dois lados", _resultado_servidor["venceu"] == c.resultado_disputa["venceu"]
+		and int(jog.estado["liga"]["pontos"]) == int(_srv.estado["liga"]["pontos"]) and jog.adversario().is_empty())
+	arena.queue_free()
+	await _quadros(2)
+	_checa("terminar nao conta como abandono", not _aplicadas.has("abandonar_pvp"))
+
+	# Sair no meio avisa o servidor
+	await nuvem.chamar("procurar_adversario", [])
+	fluxo.partida_pvp = await nuvem.chamar("iniciar_pvp", [])
+	arena = load("res://game/scenes/arena/arena.tscn").instantiate()
+	root.add_child(arena)
+	await process_frame
+	(arena.get_node("Justa") as ControladorJusta).iniciar()
+	_aplicadas.clear()
+	arena.queue_free()
+	await _quadros(3)
+	await _esperar_fila(nuvem)
+	_checa("sair no meio do pvp avisa o servidor", _aplicadas == ["abandonar_pvp"] and jog.adversario().is_empty())
+	fluxo.partida_pvp = {}
+	fluxo.modo_justa = "livre"
+
+func _tem_texto(n: Node, texto: String) -> bool:
+	if n is Label and texto in (n as Label).text:
+		return true
+	return n.get_children().any(func(f): return _tem_texto(f, texto))
 
 ## Robô: toca no compasso na Corrida; na 1ª passada mira arrastando e solta,
 ## nas outras segura arrastando até o choque (golpe automático).
@@ -187,6 +273,9 @@ func _falso(metodo: int, url: String, _cab: PackedStringArray, corpo: String) ->
 		return {"codigo": 0, "corpo": ""}
 	if caminho == "/rest/v1/save_jogador" and metodo == HTTPClient.METHOD_GET:
 		return {"codigo": 200, "corpo": JSON.stringify([{"versao": ServicoJogador.VERSAO, "revisao": _revisao, "dados": _srv.estado}])}
+	if caminho == "/rest/v1/jogador_publico" and metodo == HTTPClient.METHOD_GET:
+		return {"codigo": 200, "corpo": JSON.stringify([{"jogador_id": "u9", "nome": "Primeira", "pontos": 900},
+			{"jogador_id": "u1", "nome": "Isolda", "pontos": 10}])}
 	if caminho != "/functions/v1/acao":
 		return {"codigo": 404, "corpo": "{}"}
 	var a: Dictionary = ServicoJogador._inteiros(JSON.parse_string(corpo))
@@ -225,6 +314,32 @@ func _aplicar(tipo: String, args: Array) -> Dictionary:
 			_srv.registrar_justa({"equipamento_final": justa.equipamento_final(true), "gasta_folego": true})
 			_resultado_servidor = _srv.concluir_disputa(_disputa_srv["torneio"], _disputa_srv["indice"], _eventos_servidor)
 			return _resultado_servidor
+		"abrir_liga":
+			return {"ok": true, "erro": "", "temporada_fechada": {}, "abandonada": false}
+		"procurar_adversario":
+			var r := _srv.procurar_adversario()
+			var a: Dictionary = _srv.estado["liga"]["adversario"]
+			for k in ["raridade", "nivel_pecas"]:
+				a.erase(k)
+			a.merge({"nome": "Rival Real", "simulado": false, "jogador_id": "u9", "semente": 9876, "brasao": {"simbolo": "torre"}}, true)
+			return r
+		"iniciar_pvp":
+			var prep := _srv.preparar_pvp()
+			_pvp_srv = {"semente": 9876, "cfg": prep["cfg"], "lado_jogador": prep["lado_jogador"], "lado_rival": prep["rival"]["lado"],
+				"perfil_rival": prep["rival"]["perfil"]}
+			return {"ok": true, "erro": "", "semente": 9876, "cfg": prep["cfg"], "lado_jogador": prep["lado_jogador"],
+				"perfil": prep["rival"]["perfil"], "perfil_nome": prep["rival"]["perfil_nome"]}
+		"concluir_pvp_conferido":
+			var refeita := _refazer(_pvp_srv, args[0])
+			_eventos_servidor = refeita["eventos"]
+			_resultado_servidor = _srv.concluir_pvp(_eventos_servidor)
+			_srv.registrar_justa({"equipamento_final": (refeita["justa"] as Justa).equipamento_final(true), "gasta_folego": true})
+			return _resultado_servidor
+		"abandonar_pvp":
+			_srv.estado["liga"]["adversario"] = {}
+			return {"ok": true, "erro": "", "abandonada": true}
+		"ranking_ordens":
+			return {"ok": true, "erro": "", "ordens": [{"ordem_id": "o1", "nome": "Ordem do Leão", "vitorias": 12}]}
 	return _srv.callv("_cmd_" + tipo, args)
 
 ## O mesmo que supabase/functions/_shared/servidor/disputa.ts > refazer_justa.

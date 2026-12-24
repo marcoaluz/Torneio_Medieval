@@ -153,6 +153,8 @@ var modo := "livre"
 ## Disputa do PvE desta justa ({} = livre) e o resultado dela no Jogador.
 var disputa := {}
 var resultado_disputa := {}
+## Partida de PvP começada pelo servidor ({} = simulada no aparelho).
+var partida_pvp := {}
 ## Disputa do PvE: provocação do campeão (chave de texto), desafios do
 ## torneio e se o cavalo do jogador cansa (cavalo emprestado não).
 var provocacao := ""
@@ -216,6 +218,7 @@ func iniciar(semente_fixa := -1) -> void:
 	modo = fluxo.modo_justa if fluxo else "livre"
 	disputa = fluxo.disputa.duplicate() if fluxo and fluxo.em_disputa() else {}
 	resultado_disputa = {}
+	partida_pvp = {}
 	nome_rival = "RIVAL_" + perfil_rival.to_upper() if perfil_rival != "" else ""
 	nome_jogador = str(jog_d.cavaleiro().get("nome", "")) if jog_d and modo in ["disputa", "livre", "pvp"] else ""
 	var rv := {}
@@ -254,6 +257,14 @@ func iniciar(semente_fixa := -1) -> void:
 					_cfg = prep_p["cfg"]
 					lado_jogador = prep_p["lado_jogador"]
 					rv = prep_p["rival"]
+					# Com o servidor: exatamente a configuração, o lado e a semente que ele vai conferir.
+					partida_pvp = fluxo.partida_pvp if fluxo else {}
+					if not partida_pvp.is_empty():
+						semente_fixa = int(partida_pvp["semente"])
+						_cfg = partida_pvp["cfg"]
+						lado_jogador = partida_pvp["lado_jogador"]
+						rv["perfil"] = partida_pvp["perfil"]
+						rv["perfil_nome"] = partida_pvp["perfil_nome"]
 		"tutorial":
 			if jog_d:
 				rv = jog_d.rival_tutorial()
@@ -434,10 +445,11 @@ func _notification(what: int) -> void:
 		if justa != null and not justa.terminou() and modo != "exibicao" and not _desistencia_registrada:
 			_desistencia_registrada = true
 			# Saiu no meio da disputa do servidor: avisa (conta como derrota na sequência).
-			if disputa.has("servidor") and what != NOTIFICATION_APPLICATION_PAUSED:
+			var do_servidor := "abandonar_disputa" if disputa.has("servidor") else ("abandonar_pvp" if not partida_pvp.is_empty() else "")
+			if do_servidor != "" and what != NOTIFICATION_APPLICATION_PAUSED:
 				var nuvem := get_node_or_null("/root/Nuvem") as ServicoNuvem
 				if nuvem:
-					nuvem.enfileirar("abandonar_disputa", [])
+					nuvem.enfileirar(do_servidor, [])
 			_metrica("desistencia", {"modo": modo, "fase": JustaFases.NOMES_FASE[justa.fases.fase],
 				"passada": justa.fases.passada, "rival": nome_rival})
 
@@ -622,6 +634,11 @@ func _registrar_no_jogador(e: Dictionary) -> void:
 	var jog := get_node_or_null("/root/Jogador") as ServicoJogador
 	if jog and modo == "pvp" and not jog.adversario().is_empty():
 		resultado_disputa = jog.concluir_pvp(eventos_justa)
+		if not partida_pvp.is_empty():
+			_gravar_mira_pendente()
+			var nuvem_p := get_node_or_null("/root/Nuvem") as ServicoNuvem
+			if nuvem_p:
+				nuvem_p.enfileirar("concluir_pvp_conferido", [entradas.duplicate(true)])
 		var fluxo_p := get_node_or_null("/root/Fluxo") as FluxoTelas
 		if fluxo_p:
 			fluxo_p.ultimo_resultado = resultado_disputa

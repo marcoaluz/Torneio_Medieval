@@ -1151,7 +1151,8 @@ func preparar_pvp() -> Dictionary:
 	var perfil_nome: String = cfg_ligas()["fantasmas"]["perfil"]
 	var rv := {"id": a["id"], "lado": (a["lado"] as Dictionary).duplicate(true), "perfil_nome": perfil_nome,
 		"perfil": Balanceamento.ler("ia_rival")["perfis"][perfil_nome].duplicate(true), "casa": a["casa"].duplicate(),
-		"brasao": GeradorBrasao.opcoes().get("rivais", {}).get(a["brasao_perfil"], {}), "nome_chave": a["nome"], "provocacao": "",
+		"brasao": a["brasao"] if not (a.get("brasao", {}) as Dictionary).is_empty() else GeradorBrasao.opcoes().get("rivais", {}).get(a["brasao_perfil"], {}),
+		"nome_chave": a["nome"], "provocacao": "",
 		"poder": int(a.get("poder", 0)), "pvp": true}
 	return {"cfg": Justa.carregar_configuracao(), "lado_jogador": lado_para_justa(), "rival": rv}
 
@@ -1215,7 +1216,7 @@ func concluir_pvp(eventos: Array) -> Dictionary:
 	return r
 
 ## Guarda o equipamento, o cavalo e as habilidades de agora como defesa.
-func salvar_defesa() -> Dictionary:
+func _cmd_salvar_defesa() -> Dictionary:
 	estado["liga"]["defesa"] = {"equipamento": (estado["equipamento"] as Dictionary).duplicate(), "cavalo": estado["cavalo_ativo"],
 		"habilidades": habilidades_em_uso(), "salva_em": ServicoTempo.agora()}
 	return _concluir("liga")
@@ -3543,6 +3544,9 @@ func definir_config(chave: String, valor: Variant) -> Dictionary:
 
 func definir_notificacao(tipo: String, ligada: bool) -> Dictionary:
 	return _comando("definir_notificacao", [tipo, ligada], _cmd_definir_notificacao)
+
+func salvar_defesa() -> Dictionary:
+	return _comando("salvar_defesa", [], _cmd_salvar_defesa)
 
 # ---------------------------------------------------------------- internos
 
