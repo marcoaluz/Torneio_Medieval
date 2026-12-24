@@ -12,6 +12,8 @@ Passo a passo para gerar o APK de teste do Torneio Medieval e instalar no celula
 - Projeto: `rendering/textures/vram_compression/import_etc2_astc=true`, que o Android exige. A pixel art continua sem perda; só texturas com compressão de vídeo usam ETC2/ASTC.
 - O preset exclui `tests/`, `docs/`, `.claude/`, `tools/`, `supabase/` e a imagem de referência `Gemini_*`.
 
+**Na sessão da nuvem (Linux, 2026-12-24):** o APK também sai sem o site do Google: `apt-get install apksigner zipalign adb aapt`, uma pasta de SDK com atalhos em `build-tools/35.0.0/` e `platform-tools/`, e só `android_debug.apk` + `version.txt` do pacote de modelos do Godot. A chave de depuração é outra: quem tem o APK feito no PC precisa desinstalar antes (o save local vai junto).
+
 Se for preciso montar tudo de novo em outra máquina, siga as seções abaixo.
 
 ## O que falta instalar numa máquina nova (uma vez só)
