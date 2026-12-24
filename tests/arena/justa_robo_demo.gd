@@ -1,7 +1,7 @@
 extends Node
 ## Demonstração para o `driver.sh shot`: a arena com um jogador-robô que larga
 ## logo depois da bandeira e toca no compasso. Imprime os sinais com o
-## prefixo ROBO para conferir no log. Semente fixa (11).
+## prefixo ROBO para conferir no log. Semente fixa (11; TM_SEMENTE=<n> troca).
 ## TM_LANCA=<px>: na Corrida, o robô toca no compasso, deixa o dedo na tela e
 ## arrasta a lança <px> na vertical (negativo = sobe), segurando até a Mira;
 ## lá ele só solta (o golpe sai na altura escolhida).
@@ -39,7 +39,7 @@ func _ready() -> void:
 	c.largada_avaliada.connect(func(_p, q, r, _qm): print("ROBO largada %s reacao %d" % [q, r]))
 	c.toque_galope.connect(func(r, d, v, f): print("ROBO toque %s desvio %d velocidade %d folego %d" % [r, d, v, f]))
 	c.golpe_avaliado.connect(func(p, z, a, s): print("ROBO golpe passada %d zona %s automatico %s sem_golpe %s" % [p, z, a, s]))
-	c.iniciar.call_deferred(11)
+	c.iniciar.call_deferred(int(OS.get_environment("TM_SEMENTE")) if OS.get_environment("TM_SEMENTE") != "" else 11)
 
 func _process(_delta: float) -> void:
 	var j := c.justa

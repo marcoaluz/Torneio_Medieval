@@ -1,6 +1,6 @@
 {
-	"versao": 3,
-	"_nota": "Zonas em px do quadro 160x160 do cavaleiro (origem no chao entre as patas, x para a frente, y para cima negativo), retangulos [x, y, largura, altura]. Ordem de prioridade: a primeira zona que contem o ponto vence. Precisao aumenta so as zonas que pontuam; o cavalo (falta) nao cresce. Precisa bater com a arte (cavaleiro.tscn). v2 (3.16): o crescimento pela precisao tem teto suave (joelho_pct do maximo passa inteiro; acima, cada ponto rende menos). GDD: acerto ate o teto, perto dele cada ponto rende menos. v3 (2026-10-15): zonas medidas na arte do PixelLab (tools/gerar_personagem.py): escudo pequeno no ombro cobre a metade de tras do peito; a frente e a parte de baixo do tronco ficam expostas.",
+	"versao": 4,
+	"_nota": "Zonas em px do quadro 160x160 do cavaleiro (origem no chao entre as patas, x para a frente, y para cima negativo), retangulos [x, y, largura, altura]. Ordem de prioridade: a primeira zona que contem o ponto vence. Precisao aumenta so as zonas que pontuam; o cavalo (falta) nao cresce. Precisa bater com a arte (cavaleiro.tscn). v2 (3.16): o crescimento pela precisao tem teto suave (joelho_pct do maximo passa inteiro; acima, cada ponto rende menos). GDD: acerto ate o teto, perto dele cada ponto rende menos. v3 (2026-10-15): zonas medidas na arte do PixelLab (tools/gerar_personagem.py): escudo pequeno no ombro cobre a metade de tras do peito; a frente e a parte de baixo do tronco ficam expostas. v4 (2026-12-24): guardas = quanto cada guarda do rival (ia_rival.json) desloca as zonas, em px [x, y]; alta leva o escudo para o capacete e abre o peito. A arena move o desenho do escudo o mesmo tanto.",
 	"zonas": [
 		{
 			"nome": "escudo",
@@ -63,6 +63,14 @@
 			"cresce": false
 		}
 	],
+	"guardas": {
+		"alta": {
+			"escudo": [
+				6,
+				-22
+			]
+		}
+	},
 	"precisao": {
 		"crescimento_por_ponto_milesimos": 400,
 		"crescimento_max_pct": 50,

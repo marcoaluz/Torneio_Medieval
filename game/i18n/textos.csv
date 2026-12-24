@@ -27,6 +27,8 @@ GOLPE_FALTA,Falta! Acertou o cavalo,Foul! Hit the horse
 GOLPE_BLOQUEADO,Bloqueado,Blocked
 GOLPE_DERRUBOU,Derrubou!,Unhorsed!
 GOLPE_CAIU,Você caiu!,You fell!
+GOLPE_CAIU_SOLTO,Você caiu! Fora do compasso,You fell! Off the beat
+GUARDA_ALTA,Escudo alto: peito aberto!,Shield up: chest open!
 RESULTADO_VITORIA,Vitória!,Victory!
 RESULTADO_DERROTA,Derrota,Defeat
 RESULTADO_EMPATE,Empate,Draw
@@ -301,13 +303,13 @@ EXIBICAO_VERMELHO,Sir Rodrigo (veterano),Sir Rodrigo (veteran)
 EXIBICAO_FIM,Assim se justa!,That is how you joust!
 ARAUTO_EXIBICAO_APRESENTACAO,"O arauto: Damas e senhores, dois veteranos à liça! Observem e aprendam.","The herald: Ladies and lords, two veterans take the lists! Watch and learn."
 ARAUTO_EXIBICAO_LARGADA,O arauto: A bandeira vai baixar. Quem parte na hora certa ganha velocidade e precisão!,The herald: The flag is about to drop. Whoever starts on time gains speed and precision!
-ARAUTO_EXIBICAO_CORRIDA,"O arauto: Agora o galope! Cada passada no compasso faz o cavalo correr mais. Fora do tempo, ele cansa.",The herald: Now the gallop! Every stride on the beat makes the horse faster. Off the beat it tires.
-ARAUTO_EXIBICAO_MIRA,"O arauto: A mira! O cavaleiro arrasta a ponta da lança até o alvo: capacete, peito ou escudo.","The herald: The aim! The knight drags the lance tip onto the target: helm, chest or shield."
+ARAUTO_EXIBICAO_CORRIDA,"O arauto: Agora o galope! No compasso o cavalo corre mais e o cavaleiro fica firme na sela. Fora do tempo, os dois sofrem.","The herald: Now the gallop! On the beat the horse runs faster and the knight sits firm. Off the beat, both suffer."
+ARAUTO_EXIBICAO_MIRA,"O arauto: A mira! O cavaleiro arrasta a ponta da lança até o alvo. Se o rival ergue o escudo, o peito fica aberto!","The herald: The aim! The knight drags the lance tip onto the target. If the rival raises the shield, the chest is open!"
 ARAUTO_EXIBICAO_IMPACTO,"O arauto: O choque! Capacete vale 3, peito 2, escudo 1. Acertar o cavalo é falta. Derrubar vence na hora!","The herald: The clash! Helm is worth 3, chest 2, shield 1. Hitting the horse is a foul. An unhorsing wins at once!"
 DICA_APRESENTACAO,Toque para pular a apresentação.,Tap to skip the introduction.
 DICA_LARGADA,Espere a bandeira baixar e toque logo em seguida!,Wait for the flag to drop and tap right after!
-DICA_CORRIDA,Toque quando o anel encostar na ferradura: esse é o compasso do galope.,Tap when the ring closes on the horseshoe: that is the gallop beat.
-DICA_MIRA,"Segure, arraste a ponta da lança até o peito ou o capacete e solte.","Hold, drag the lance tip to the chest or helm, and release."
+DICA_CORRIDA,Toque quando o anel encostar na ferradura. No compasso você corre mais e cai menos.,Tap when the ring closes on the horseshoe. On the beat you run faster and fall less.
+DICA_MIRA,"Segure, arraste a lança até o capacete e solte. Escudo alto? Mire no peito!","Hold, drag the lance to the helm and release. Shield raised? Aim for the chest!"
 DICA_IMPACTO,O choque! Veja onde a lança acertou.,The clash! See where your lance hit.
 RIVAL_TUTORIAL,Escudeiro Simão,Squire Simão
 BAU_TITULO,Seu primeiro baú,Your first chest
@@ -530,7 +532,7 @@ HABS_ESPACOS,Espaços: {usados}/{espacos}. O segundo abre no nível {nivel} ou n
 HABS_GRUPO_OFENSIVA,ofensiva (botão na corrida),offensive (button while charging)
 HABS_GRUPO_DEFENSIVA,defensiva (dispara no impacto),defensive (fires on impact)
 HABS_FAMILIA,vence {vence},beats {vence}
-HABS_EFEITO_DERRUBADA,+{v}% de chance de derrubar,+{v}% unhorse chance
+HABS_EFEITO_DERRUBADA,até +{v}% de chance de derrubar,up to +{v}% unhorse chance
 HABS_EFEITO_DANO,+{v}% dano,+{v}% damage
 HABS_EFEITO_BLOQUEIO,{v}% de desviar,{v}% to deflect
 HABS_EFEITO_EXPOSICAO,risco: +{v}% de você cair,risk: +{v}% chance you get unhorsed

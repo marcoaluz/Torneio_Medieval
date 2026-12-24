@@ -24,8 +24,10 @@ func _initialize() -> void:
 		for i in caso["passadas"].size():
 			var r := ia.reacao_largada_ms(dados["config_largada"])
 			var g := ia.plano_galope(500, 6000)
+			var ultimo := str(caso["passadas"][i]["ultimo_golpe"])
+			var guarda := ia.escolher_guarda(ultimo)
 			var m := ia.ponto_mira(cfg_mira)
-			obtido.append({"reacao_ms": r, "galope": g, "mira": [m.x, m.y]})
+			obtido.append({"reacao_ms": r, "galope": g, "ultimo_golpe": ultimo, "guarda": guarda, "mira": [m.x, m.y]})
 		var a := JSON.stringify(JSON.parse_string(JSON.stringify(obtido)), "", true)
 		var e := JSON.stringify(caso["passadas"], "", true)
 		if a == e:

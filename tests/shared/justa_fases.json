@@ -1097,6 +1097,41 @@
 				"fase:corrida:1@3000",
 				"fase:mira:1@7000"
 			]
+		},
+		{
+			"nome": "largada acaba quando os dois largaram; fora dela nao faz nada",
+			"acoes": [
+				{
+					"acao": "encerrar_largada"
+				},
+				{
+					"acao": "pular"
+				},
+				{
+					"acao": "avancar",
+					"ms": 600
+				},
+				{
+					"acao": "encerrar_largada"
+				},
+				{
+					"acao": "avancar",
+					"ms": 100
+				},
+				{
+					"acao": "encerrar_largada"
+				},
+				{
+					"acao": "avancar",
+					"ms": 3900
+				}
+			],
+			"esperado": [
+				"fase:apresentacao:1@0",
+				"fase:largada:1@0",
+				"fase:corrida:1@600",
+				"fase:mira:1@4600"
+			]
 		}
 	]
 }

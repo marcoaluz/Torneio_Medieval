@@ -13,8 +13,9 @@ import { agir, bal, JOGADOR, montar, OUTRO, PERS } from "./fixtura.ts";
 import type { Dados } from "./comum.ts";
 
 const PEITO = { x: 80, y: -860 };
+const CAPACETE = { x: 120, y: -1290 };
 
-/** Jogador-robô: larga 100 ms depois da bandeira, toca no compasso, mira no peito e solta. */
+/** Jogador-robô: larga 100 ms depois da bandeira, toca no compasso, mira no capacete (no peito se o rival ergueu a guarda) e solta. */
 function robo(cfg: Dados, lado_jogador: Dados, lado_rival: Dados, semente: number, perfil: Dados): [number, string, number, number][] {
   const j = new Justa(cfg, lado_jogador, lado_rival, semente, perfil);
   const entradas: [number, string, number, number][] = [];
@@ -29,8 +30,9 @@ function robo(cfg: Dados, lado_jogador: Dados, lado_rival: Dados, semente: numbe
       entradas.push([t, "tocar", 0, 0]);
       j.tocar();
     } else if (f === Fase.MIRA && j.fases.tempo_na_fase_ms === 100) {
-      entradas.push([t, "mirar", PEITO.x, PEITO.y]);
-      j.mirar(PEITO);
+      const alvo = j.guarda_rival === "alta" ? PEITO : CAPACETE;
+      entradas.push([t, "mirar", alvo.x, alvo.y]);
+      j.mirar(alvo);
     } else if (f === Fase.MIRA && j.fases.tempo_na_fase_ms === 1000) {
       entradas.push([t, "soltar", 0, 0]);
       j.soltar();

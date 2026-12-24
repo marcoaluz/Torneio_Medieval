@@ -21,7 +21,7 @@ import {
   _evento, cfg_baus, dar_recompensa, derrota_por_pouco, disparar_oferta, ganhar, guardar_bau, guardar_vitoria, lado_para_justa,
   poder_jogador, registrar_justa, sorteio_milesimos,
 } from "./jogador.ts";
-import { duracao_minima_s, refazer_justa, validar_entradas } from "./disputa.ts";
+import { duracao_da_justa_s, refazer_justa, validar_entradas } from "./disputa.ts";
 import type { Entrada } from "./disputa.ts";
 
 export function cfg_ligas(s: Servico): Dados {
@@ -295,10 +295,10 @@ export function concluir_pvp_conferido(s: Servico, entradas: unknown): Resultado
   if (!p) return erro("partida_nao_iniciada");
   const aviso = validar_entradas(entradas, s.bal("servidor")["anticheat"]);
   if (aviso !== "") return erro(aviso);
-  if (s.agora() - inteiro(p["iniciada_em"]) < duracao_minima_s(p["cfg"])) return erro("tempo_impossivel");
   const d: Dados = { cfg: p["cfg"], lado_jogador: p["lado_jogador"], lado_rival: copiar(a["lado"]), semente: a["semente"], perfil_rival: p["perfil"] };
   const { eventos, justa } = refazer_justa(d, entradas as Entrada[]);
   if (!justa.terminou()) return erro("justa_incompleta");
+  if (s.agora() - inteiro(p["iniciada_em"]) < duracao_da_justa_s(justa)) return erro("tempo_impossivel");
   const efeitos: Dados = {};
   const r = concluir_pvp(s, eventos, efeitos);
   // O desgaste das peças e o fôlego do cavalo valem também no PvP (como no aparelho).

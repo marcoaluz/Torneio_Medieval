@@ -6,6 +6,9 @@ extends RefCounted
 ## regra não depende de tela, zoom nem de qual lado o rival está.
 ## Precisão (0 a 100) + bônus da largada aumentam o tamanho das zonas que
 ## pontuam, até o teto; a zona de falta (cavalo) nunca cresce.
+## Guarda (mira.json > guardas, opcional): quem é mirado pode erguer o escudo;
+## cada guarda desloca zonas inteiras ({zona: [dx, dy]} em px), então o que o
+## escudo cobre na tela é o que ele cobre na regra. "" = escudo no lugar.
 
 const ERRO := "erro"
 
@@ -24,7 +27,16 @@ static func validar(cfg: Dictionary) -> String:
 	for chave in ["crescimento_por_ponto_milesimos", "crescimento_max_pct"]:
 		if not cfg["precisao"].has(chave):
 			return "falta \"precisao.%s\"" % chave
+	for nome: String in cfg.get("guardas", {}):
+		for z: String in cfg["guardas"][nome]:
+			if not cfg["guardas"][nome][z] is Array or cfg["guardas"][nome][z].size() != 2:
+				return "guarda %s: o deslocamento de %s deve ter 2 números" % [nome, z]
 	return ""
+
+## Deslocamento (px) de uma zona na guarda; zero se a guarda não mexe nela.
+static func deslocamento_da_guarda(cfg: Dictionary, guarda: String, zona: String) -> Vector2i:
+	var d: Variant = cfg.get("guardas", {}).get(guarda, {}).get(zona)
+	return Vector2i(int(d[0]), int(d[1])) if d is Array else Vector2i.ZERO
 
 ## Crescimento das zonas em % (Precisão e bônus somados, com teto).
 static func crescimento_pct(cfg: Dictionary, precisao: int, bonus_pct: int) -> int:
@@ -35,24 +47,26 @@ static func crescimento_pct(cfg: Dictionary, precisao: int, bonus_pct: int) -> i
 
 ## Retângulos efetivos (décimos de px) por zona, na ordem de prioridade:
 ## [{nome, retangulos: Array[Rect2i]}].
-static func zonas_efetivas(cfg: Dictionary, precisao: int, bonus_pct: int) -> Array[Dictionary]:
+static func zonas_efetivas(cfg: Dictionary, precisao: int, bonus_pct: int, guarda := "") -> Array[Dictionary]:
 	var g := crescimento_pct(cfg, precisao, bonus_pct)
 	var saida: Array[Dictionary] = []
 	for z: Dictionary in cfg["zonas"]:
 		var rets: Array[Rect2i] = []
+		var desl := deslocamento_da_guarda(cfg, guarda, z["nome"]) * 10
 		for r: Array in z["retangulos"]:
 			var ret := Rect2i(int(r[0]) * 10, int(r[1]) * 10, int(r[2]) * 10, int(r[3]) * 10)
 			if z["cresce"]:
 				# Cresce g% em cada eixo, metade para cada lado (inteiros não negativos).
 				ret = ret.grow_individual(ret.size.x * g / 200, ret.size.y * g / 200, ret.size.x * g / 200, ret.size.y * g / 200)
+			ret.position += desl
 			rets.append(ret)
 		saida.append({"nome": z["nome"], "retangulos": rets})
 	return saida
 
 ## Zona atingida pelo ponto (décimos de px): nome da zona ou "erro".
 ## A borda de baixo/direita é inclusiva, como a de cima/esquerda.
-static func zona_no_ponto(cfg: Dictionary, ponto: Vector2i, precisao: int, bonus_pct: int) -> String:
-	for z in zonas_efetivas(cfg, precisao, bonus_pct):
+static func zona_no_ponto(cfg: Dictionary, ponto: Vector2i, precisao: int, bonus_pct: int, guarda := "") -> String:
+	for z in zonas_efetivas(cfg, precisao, bonus_pct, guarda):
 		for ret: Rect2i in z["retangulos"]:
 			if ponto.x >= ret.position.x and ponto.x <= ret.end.x and ponto.y >= ret.position.y and ponto.y <= ret.end.y:
 				return z["nome"]

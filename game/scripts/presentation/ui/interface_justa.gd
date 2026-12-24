@@ -66,6 +66,7 @@ func _ready() -> void:
 		controlador.toque_galope.connect(func(res, desvio, _v, _f): compasso.mostrar(res, desvio))
 		controlador.largada_avaliada.connect(_ao_avaliar_largada)
 		controlador.habilidade_ativada.connect(_ao_ativar_habilidade)
+		controlador.guarda_mostrada.connect(func(_p, g): if g != "": mostrar_letreiro(tr("GUARDA_" + g.to_upper())))
 		controlador.impacto_resolvido.connect(_ao_resolver_impacto)
 		controlador.justa_terminou.connect(_ao_terminar)
 		controlador.fase_mudou.connect(_ao_mudar_fase)
@@ -101,7 +102,8 @@ func _process(delta: float) -> void:
 	_atualizar_botao(j)
 	compasso.visible = j.fases.fase == JustaFases.Fase.CORRIDA
 	if compasso.visible:
-		compasso.acompanhar(j.jogador)
+		var firmeza: Dictionary = j.configuracao()["impacto"]["derrubada"].get("firmeza", {})
+		compasso.acompanhar(j.jogador, float(firmeza.get("neutro_milesimos", 0)) / 1000.0)
 
 func _atualizar_botao(j: Justa) -> void:
 	var nome := j.habilidade_ativa_de(true)
@@ -255,8 +257,13 @@ func _ao_resolver_impacto(_p: int, jog: Dictionary, riv: Dictionary, _d: JustaFa
 	if jog["derrubou"]:
 		partes.append(tr("GOLPE_DERRUBOU"))
 	if riv["derrubou"]:
-		partes.append(tr("GOLPE_CAIU"))
+		partes.append(tr("GOLPE_CAIU_SOLTO" if _solto_na_sela() else "GOLPE_CAIU"))
 	mostrar_letreiro("  ".join(partes))
+
+## O compasso do jogador nesta passada ficou abaixo do que segura na sela?
+func _solto_na_sela() -> bool:
+	var j := controlador.justa if controlador else null
+	return j != null and Impacto.firmeza(j.configuracao()["impacto"], j.jogador.ritmo_milesimos()) < 0
 
 func _ao_terminar(vencedor: JustaFases.Lado, motivo: String, pj: int, pr: int) -> void:
 	match vencedor:

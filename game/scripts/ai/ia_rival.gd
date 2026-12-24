@@ -9,12 +9,17 @@ extends RefCounted
 ## decisões da IA não mudarem os sorteios da bandeira e do impacto.
 ## Ordem dos sorteios por passada: largada (2: a qualidade pelo perfil e o
 ## instante dentro da faixa dela), galope (por batida: perder? 1; se toca,
-## desvio 2), mira (4). Variação "triangular": média de dois sorteios
+## desvio 2), guarda (1, só se o perfil tiver guarda_alta_milesimos), mira (4).
+## Variação "triangular": média de dois sorteios
 ## uniformes, com divisão só de número não negativo.
 ## Largada: o perfil diz quantos milésimos das largadas saem perfeitas
 ## (largada_perfeita_milesimos) e boas (largada_boa_milesimos); o resto é
 ## ruim (atrasada até largada_ruim_atraso_ms depois da faixa boa). Campeões
 ## somam ia_rival.json > ajuste_campeao (RegraPve.perfil_do_rival).
+## Guarda: em cada passada o rival escolhe onde põe o escudo. Alta cobre o
+## capacete e abre o peito (mira.json > guardas). guarda_alta_milesimos é a
+## chance de base; guarda_aprende_milesimos soma se o último golpe do jogador
+## foi no capacete e subtrai se foi no peito (o rival aprende a mira).
 
 const MASCARA_SEMENTE := 0x5DEECE66
 
@@ -88,6 +93,22 @@ func plano_galope(compasso_ms: int, duracao_max_ms: int) -> Array[int]:
 		if t >= 1 and (plano.is_empty() or t > plano.back()):
 			plano.append(t)
 	return plano
+
+func tem_guarda() -> bool:
+	return perfil.has("guarda_alta_milesimos")
+
+## Guarda desta passada: "alta" ou "" (escudo no lugar). `ultimo_golpe` = zona
+## do golpe anterior do jogador ("" na primeira passada).
+func escolher_guarda(ultimo_golpe: String) -> String:
+	if not tem_guarda():
+		return ""
+	var chance := int(perfil["guarda_alta_milesimos"])
+	var aprende := int(perfil.get("guarda_aprende_milesimos", 0))
+	if ultimo_golpe == "capacete":
+		chance += aprende
+	elif ultimo_golpe == "peito":
+		chance -= aprende
+	return "alta" if _rng.chance_milesimos(clampi(chance, 0, 1000)) else ""
 
 ## Ponto da mira (décimos de px do quadro do alvo): centro da zona preferida
 ## mais o deslocamento do perfil, com erro em x e em y.

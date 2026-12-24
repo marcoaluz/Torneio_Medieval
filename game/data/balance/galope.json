@@ -1,10 +1,13 @@
 {
-	"versao": 2,
+	"versao": 3,
+	"_nota": "v3 (2026-12-24): largada para reacao de gente. Reagir a bandeira leva de 250 a 400 ms no celular (reacao visual mais o atraso da tela), e a perfeita ate 150 ms so saia de quem adivinhava; perfeita ate 280 e boa ate 450. A bandeira varia 1000 ms (era 350): com 350, tocar sempre no mesmo instante, sem olhar, dava 44% de perfeitas e nenhuma ruim. A Largada acaba saida_ms depois que os dois largaram (no maximo espera_ms depois da bandeira), para o cavalo sair logo depois do toque. Medido por tools/simular_jogador.gd.",
 	"largada": {
-		"bandeira_ms": 250,
-		"bandeira_variacao_ms": 350,
-		"perfeita_ms": 150,
-		"boa_ms": 350,
+		"bandeira_ms": 350,
+		"bandeira_variacao_ms": 1000,
+		"perfeita_ms": 280,
+		"boa_ms": 450,
+		"espera_ms": 700,
+		"saida_ms": 200,
 		"velocidade_inicial_pct": { "perfeita": 115, "boa": 100, "ruim": 85 },
 		"bonus_precisao_pct": { "perfeita": 10, "boa": 0, "ruim": 0 }
 	},

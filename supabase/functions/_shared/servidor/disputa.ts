@@ -128,11 +128,12 @@ export function refazer_justa(d: Dados, entradas: Entrada[]): { eventos: Evento[
   return { eventos, justa: j };
 }
 
-/** Duração mínima real de uma justa (soma das fases de uma passada x passadas, sem a Apresentação pulada). */
-export function duracao_minima_s(cfg: Dados): number {
-  const f = cfg["justa"]["fases_ms"];
-  const por_passada = inteiro(f["largada"]) + inteiro(f["mira"]) + inteiro(f["impacto"]);
-  return Math.floor(inteiro(cfg["justa"]["passadas"]) * por_passada / 1000);
+/**
+ * Duração desta justa (s inteiros): o tempo simulado da justa refeita, já com a Apresentação pulada
+ * e o fim antecipado (derrubada na 1ª passada). Ninguém a joga em menos tempo que isso.
+ */
+export function duracao_da_justa_s(j: Justa): number {
+  return Math.floor(j.fases.tempo_total_ms / 1000);
 }
 
 /** Conclui a disputa ativa com as entradas do cliente (conferidas). */
@@ -142,11 +143,11 @@ export function concluir_disputa_conferida(s: Servico, entradas: unknown): Resul
   const bal_cfg = s.bal("servidor")["anticheat"];
   const e = validar_entradas(entradas, bal_cfg);
   if (e !== "") return erro(e);
-  // O tempo real tem que caber: ninguém termina uma justa mais rápido que as fases dela.
-  const decorrido = s.agora() - inteiro(d["iniciada_em"]);
-  if (decorrido < duracao_minima_s(d["cfg"])) return erro("tempo_impossivel");
   const { eventos, justa } = refazer_justa(d, entradas as Entrada[]);
   if (justa.fases.fase !== Fase.FIM) return erro("justa_incompleta");
+  // O tempo real tem que caber: ninguém termina uma justa mais rápido do que ela dura.
+  const decorrido = s.agora() - inteiro(d["iniciada_em"]);
+  if (decorrido < duracao_da_justa_s(justa)) return erro("tempo_impossivel");
   const torneio: string = d["torneio"];
   const indice = inteiro(d["indice"]);
   const gasta = d["gasta_folego"] ?? true;

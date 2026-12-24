@@ -62,6 +62,8 @@ signal golpe_avaliado(passada: int, zona: String, automatico: bool, sem_golpe: b
 signal impacto_resolvido(passada: int, jogador: Dictionary, rival: Dictionary, derrubado: JustaFases.Lado, desclassificado: JustaFases.Lado)
 ## Habilidade ativa acionada ("jogador" ou "rival").
 signal habilidade_ativada(passada: int, lado: String, nome: String)
+## Começo da Mira: onde o rival pôs o escudo ("alta" = no capacete, peito aberto; "" = no lugar).
+signal guarda_mostrada(passada: int, guarda: String)
 signal passada_terminou(passada: int, pontos_jogador: int, pontos_rival: int, derrubado: JustaFases.Lado)
 signal justa_terminou(vencedor: JustaFases.Lado, motivo: String, placar_jogador: int, placar_rival: int)
 
@@ -187,6 +189,7 @@ var _arrastou_lanca := false  ## o dedo atual arrastou a lança na Corrida
 var _tempo_mira := 0.0
 var _tempo_desde_fim := 0.0
 var _preparou := false  ## gesto do rival já recolhido nesta Mira
+var _guarda := ""  ## guarda do rival nesta passada (evento guarda_rival)
 var _golpeou := false   ## estocada dos dois já disparada nesta Mira
 var _apresentou := false  ## a Apresentação já passou do rival para o jogador
 
@@ -545,8 +548,12 @@ func _despachar(eventos: Array[Dictionary]) -> void:
 					JustaFases.Fase.APRESENTACAO: apresentacao_comecou.emit(p)
 					JustaFases.Fase.LARGADA: largada_comecou.emit(p)
 					JustaFases.Fase.CORRIDA: corrida_comecou.emit(p)
-					JustaFases.Fase.MIRA: mira_comecou.emit(p)
+					JustaFases.Fase.MIRA:
+						mira_comecou.emit(p)
+						_mostrar_guarda(p)
 					JustaFases.Fase.IMPACTO: impacto_comecou.emit(p)
+			"guarda_rival":
+				_guarda = e["guarda"]
 			"bandeira":
 				arena.arauto.baixar()
 				bandeira_baixou.emit(p)
@@ -576,6 +583,12 @@ func _despachar(eventos: Array[Dictionary]) -> void:
 				_registrar_no_jogador(e)
 				justa_terminou.emit(e["vencedor"], e["motivo"], e["placar_jogador"], e["placar_rival"])
 
+## O rival ergue o escudo quando a Mira começa: o desenho anda o mesmo tanto
+## que a zona da regra, então o que se vê coberto está coberto.
+func _mostrar_guarda(p: int) -> void:
+	arena.rival.erguer_escudo(Vector2(Mira.deslocamento_da_guarda(_cfg["mira"], _guarda, "escudo")))
+	guarda_mostrada.emit(p, _guarda)
+
 func _ao_entrar_na_fase(nova: JustaFases.Fase) -> void:
 	var cam := arena.camera
 	_animar_cavaleiros(nova)
@@ -600,6 +613,7 @@ func _ao_entrar_na_fase(nova: JustaFases.Fase) -> void:
 			_apresentou = false
 			cam.plano_aberto(true, centro_aberto_em(arena.rival))
 		JustaFases.Fase.LARGADA:
+			_guarda = ""
 			arena.arauto.levantar()
 			cam.plano_aberto(false, centro_aberto_em(arena.jogador))
 			_base_mira = Vector2(Mira.ponta_inicial(_cfg["mira"]))
@@ -766,7 +780,7 @@ func _atualizar_mira() -> void:
 		return
 	arena.ponta_lanca.modulate.a = 1.0
 	arena.ponta_lanca.global_position = ponta_no_mundo()
-	var zona := Mira.zona_no_ponto(_cfg["mira"], justa.ponta, justa.precisao_jogador, justa.bonus_precisao_pct())
+	var zona := justa.zona_sob(justa.ponta)
 	arena.rival.realcar(zona)
 	var m := _mira_visual()
 	m.zona = zona

@@ -52,6 +52,10 @@ export function validar(cfg: Cfg): string {
       return `falta "derrubada.por_largada.${q}" (base_por_zona_milesimos e teto_milesimos)`;
     }
   }
+  const fz = cfg["derrubada"]["firmeza"] ?? {};
+  if (typeof fz !== "object" || (Object.keys(fz).length > 0 && !("neutro_milesimos" in fz && "por_ritmo_milesimos" in fz))) {
+    return '"derrubada.firmeza" precisa de neutro_milesimos e por_ritmo_milesimos';
+  }
   for (const k of ["teto_suave_joelho_pct", "habilidade_carga_ms"]) {
     if (!(k in cfg)) return `falta "${k}"`;
   }
@@ -212,6 +216,8 @@ function _golpe(cfg: Cfg, a: Dados, d: Dados, ha: string[], hd: string[], rng: A
     chance += div(Math.trunc(dr["ritmo_max_milesimos"]) * clampi(Math.trunc(a["ritmo_milesimos"] ?? 0), 0, 1000), 1000);
     chance += stat(equip_a, "lanca", "poder") * Math.trunc(dr["poder_lanca_milesimos"]);
     chance -= stat(equip_d, peca, "defesa") * Math.trunc(dr["defesa_peca_milesimos"]);
+    chance -= firmeza(cfg, Math.trunc(d["ritmo_milesimos"] ?? 0));
+    chance += Math.trunc(((dr["guardas"] ?? {})[String(d["guarda"] ?? "")] ?? {})[zona] ?? 0);
     chance += _soma(cfg, ha, "derrubada_bonus_milesimos");
     chance += _soma(cfg, hd, "exposicao_milesimos"); // o defensor arriscou (golpe do campeão)
     chance -= _soma(cfg, hd, "derrubada_reducao_milesimos"); // o defensor segura melhor (fantasma do corcel)
@@ -222,6 +228,15 @@ function _golpe(cfg: Cfg, a: Dados, d: Dados, ha: string[], hd: string[], rng: A
 
   _aplicar_dano(cfg, r, a, d, zf, ha);
   return r;
+}
+
+/** Quanto o compasso de quem leva o golpe tira da chance de ele cair (milésimos; negativo = cai mais fácil). */
+export function firmeza(cfg: Cfg, ritmo_milesimos: number): number {
+  const f = cfg["derrubada"]["firmeza"];
+  if (typeof f !== "object" || f === null || Object.keys(f).length === 0) return 0;
+  const dif = clampi(ritmo_milesimos, 0, 1000) - Math.trunc(f["neutro_milesimos"]);
+  const v = div(Math.abs(dif) * Math.trunc(f["por_ritmo_milesimos"]), 1000);
+  return dif >= 0 ? v : -v;
 }
 
 /** Velocidade no choque em % da nominal (100 = nominal). */

@@ -10,6 +10,7 @@ extends RefCounted
 ##     habilidades: [{nome, ativa}] (opcional; nomes em impacto.json/habilidades;
 ##       no máximo uma ofensiva e uma defensiva). O formato antigo
 ##       habilidade: {nome, ativa} vale como lista de uma.
+##     guarda: "alta" ou "" (opcional; onde esse lado pôs o escudo),
 ##     zona: "capacete" | "peito" | "escudo" | "cavalo" | "erro" (da Mira),
 ##     velocidade, velocidade_nominal (do galope, no fim da corrida),
 ##     ritmo_milesimos (0 a 1000),
@@ -29,7 +30,13 @@ extends RefCounted
 ## a largada de quem bate dá a base por zona e o teto (derrubada.por_largada);
 ## por cima, Força de quem bate contra Equilíbrio de quem leva, mais
 ## velocidade, ritmo, poder da lança e habilidade, menos a defesa da peça
-## atingida; o teto suave usa o teto da largada. Peça com
+## atingida; o teto suave usa o teto da largada. Firmeza na sela
+## (derrubada.firmeza, opcional): quem leva o golpe e galopou no compasso cai
+## menos; quem perdeu o compasso cai mais. Conta o ritmo dele acima ou abaixo
+## de neutro_milesimos, vezes por_ritmo_milesimos. Guarda de quem leva o golpe
+## (`guarda` no golpeador; derrubada.guardas, opcional): cada guarda soma ou
+## tira milésimos por zona mirada (escudo erguido abre o peito e segura melhor
+## o golpe que bate nele). Peça com
 ## durabilidade 0 não dá bônus. Ciclo: cada habilidade tem uma família
 ## (investida, bloqueio ou golpe_pesado; a de um conjunto herda o ciclo da
 ## família) e anula as do outro lado da família que ela "vence". Bônus de
@@ -76,6 +83,9 @@ static func validar(cfg: Dictionary) -> String:
 		var pl: Variant = cfg["derrubada"]["por_largada"].get(q)
 		if not pl is Dictionary or not pl.get("base_por_zona_milesimos") is Dictionary or not pl.has("teto_milesimos"):
 			return "falta \"derrubada.por_largada.%s\" (base_por_zona_milesimos e teto_milesimos)" % q
+	var fz: Variant = cfg["derrubada"].get("firmeza", {})
+	if not fz is Dictionary or (not fz.is_empty() and not (fz.has("neutro_milesimos") and fz.has("por_ritmo_milesimos"))):
+		return "\"derrubada.firmeza\" precisa de neutro_milesimos e por_ritmo_milesimos"
 	for k in ["teto_suave_joelho_pct", "habilidade_carga_ms"]:
 		if not cfg.has(k):
 			return "falta \"%s\"" % k
@@ -225,6 +235,8 @@ static func _golpe(cfg: Dictionary, a: Dictionary, d: Dictionary, ha: Array[Stri
 		chance += int(dr["ritmo_max_milesimos"]) * clampi(int(a.get("ritmo_milesimos", 0)), 0, 1000) / 1000
 		chance += stat(equip_a, "lanca", "poder") * int(dr["poder_lanca_milesimos"])
 		chance -= stat(equip_d, peca, "defesa") * int(dr["defesa_peca_milesimos"])
+		chance -= firmeza(cfg, int(d.get("ritmo_milesimos", 0)))
+		chance += int(dr.get("guardas", {}).get(str(d.get("guarda", "")), {}).get(zona, 0))
 		chance += _soma(cfg, ha, "derrubada_bonus_milesimos")
 		chance += _soma(cfg, hd, "exposicao_milesimos")  # o defensor arriscou (golpe do campeão)
 		chance -= _soma(cfg, hd, "derrubada_reducao_milesimos")  # o defensor segura melhor (fantasma do corcel)
@@ -234,6 +246,16 @@ static func _golpe(cfg: Dictionary, a: Dictionary, d: Dictionary, ha: Array[Stri
 
 	_aplicar_dano(cfg, r, a, d, zf, ha)
 	return r
+
+## Quanto o compasso de quem leva o golpe tira da chance de ele cair (milésimos;
+## negativo = perdeu o compasso e cai mais fácil). 0 sem derrubada.firmeza.
+static func firmeza(cfg: Dictionary, ritmo_milesimos: int) -> int:
+	var f: Dictionary = cfg["derrubada"].get("firmeza", {})
+	if f.is_empty():
+		return 0
+	var dif := clampi(ritmo_milesimos, 0, 1000) - int(f["neutro_milesimos"])
+	var v := absi(dif) * int(f["por_ritmo_milesimos"]) / 1000
+	return v if dif >= 0 else -v
 
 ## Velocidade no choque em % da nominal (100 = nominal).
 static func _velocidade_pct(a: Dictionary) -> int:

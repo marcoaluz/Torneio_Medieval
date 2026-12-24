@@ -1,11 +1,11 @@
 {
-	"versao": 2,
-	"_nota": "fases_ms.corrida e o teto da Corrida; ela termina antes quando os cavaleiros chegam ao ponto da Mira (galope.json, pista)",
+	"versao": 3,
+	"_nota": "fases_ms.corrida e o teto da Corrida; ela termina antes quando os cavaleiros chegam ao ponto da Mira (galope.json, pista). fases_ms.largada tambem e teto: ela acaba quando os dois largam (galope.json, largada: saida_ms e espera_ms); precisa caber bandeira_ms + bandeira_variacao_ms + espera_ms",
 	"passadas": 3,
 	"passadas_extras_max": 1,
 	"fases_ms": {
 		"apresentacao": 2000,
-		"largada": 1000,
+		"largada": 2100,
 		"corrida": 6000,
 		"mira": 2000,
 		"impacto": 2000

@@ -48,9 +48,9 @@ Uma justa tem 3 passadas de cerca de 15 segundos cada, com tudo numa única vist
 | Fase | Duração | Câmera | O que o jogador faz |
 | --- | --- | --- | --- |
 | Apresentação | 2 s (pula) | Aberta, os dois parados nas pontas | Nada; o arauto anuncia os nomes |
-| Largada | 1 s | Aberta | Toca quando a bandeira baixa; a largada perfeita dá velocidade, precisão e golpe mais forte (ver Pontuação). Logo depois aparece "Largada perfeita!", "Boa largada" ou "Largada ruim", com o motivo e o efeito |
-| Corrida | 4 a 5 s | Acompanha o cavaleiro e enquadra os dois quando o rival chega | Toca no compasso do galope; sem tirar o dedo, arrasta para subir ou baixar a lança (o arrasto não conta como toque); pode ativar a habilidade especial |
-| Mira | 2 s | O mesmo plano da Corrida, fechando nos dois | Começa da altura escolhida na Corrida; arrasta para mirar e solta para golpear. A ponta segue o dedo com uma inércia leve |
+| Largada | Até 2,1 s (acaba logo depois que os dois largam) | Aberta | Toca quando a bandeira baixa, num instante imprevisível (de 0,35 a 1,35 s); a largada perfeita dá velocidade, precisão e golpe mais forte (ver Pontuação). Logo depois aparece "Largada perfeita!", "Boa largada" ou "Largada ruim", com o motivo e o efeito |
+| Corrida | 4 a 5 s | Acompanha o cavaleiro e enquadra os dois quando o rival chega | Toca no compasso do galope (mais velocidade e mais firmeza na sela); sem tirar o dedo, arrasta para subir ou baixar a lança (o arrasto não conta como toque); pode ativar a habilidade especial |
+| Mira | 2 s | O mesmo plano da Corrida, fechando nos dois | Lê a guarda do rival (escudo no lugar ou erguido). Começa da altura escolhida na Corrida; arrasta para mirar e solta para golpear. A ponta segue o dedo com uma inércia leve |
 | Impacto | 2 s | Corte para um close inclinado, em câmera lenta | Nada; lança estilhaça, peça voa, rival cai ou cambaleia |
 
 **Pontuação**
@@ -65,7 +65,10 @@ Uma justa tem 3 passadas de cerca de 15 segundos cada, com tudo numa única vist
   | Boa | 250 | 200 | 90 | 450 |
   | Ruim (lenta, queimada ou sem toque) | 40 | 30 | 10 | 80 |
 
-  Por cima somam, sem mudar: Força de quem bate contra Equilíbrio de quem leva, velocidade, ritmo do galope, poder da lança, defesa da peça atingida e habilidades. Perto do teto da largada, cada ponto rende menos. Vale para o jogador e para o rival; a IA larga melhor ou pior conforme o perfil (o novato erra muito, o campeão acerta mais). Com status médios, um acerto no capacete derruba perto de 54% com largada perfeita, 32% com boa e 5% com ruim (`tools/simular_derrubada.gd`).
+  Por cima somam, sem mudar: Força de quem bate contra Equilíbrio de quem leva, velocidade, ritmo do galope, poder da lança, defesa da peça atingida e habilidades. Perto do teto da largada, cada ponto rende menos. Vale para o jogador e para o rival; a IA larga melhor ou pior conforme o perfil (o novato erra muito, o campeão acerta mais). Com status médios, um acerto no capacete derruba perto de 53% com largada perfeita, 30% com boa e 4% com ruim (`tools/simular_derrubada.gd`).
+- **A largada premia quem reage, não quem adivinha.** Perfeita até 280 ms depois da bandeira, boa até 450 ms (`galope.json > largada`). A bandeira varia 1 segundo: tocar sempre no mesmo instante, sem olhar, sai ruim em mais da metade das vezes.
+- **Guarda do rival.** Em cada passada ele pode erguer o escudo: cobre o capacete e abre o peito, e o golpe no peito aberto derruba mais (`mira.json > guardas`, `impacto.json > derrubada > guardas`). O desenho do escudo anda o mesmo tanto que a zona da regra e o letreiro avisa. O rival aprende: ergue mais depois de levar no capacete, menos depois de levar no peito; o novato não aprende e o campeão aprende mais rápido.
+- **Firmeza na sela.** O compasso de quem leva o golpe também conta: acima de 75% de acertos ele cai menos, abaixo cai mais (`impacto.json > derrubada > firmeza`). O aro do compasso mostra a marca.
 - Acertar o cavalo é falta: perde pontos e, na reincidência, é desclassificado.
 - Empate após 3 passadas: passada extra decisiva.
 

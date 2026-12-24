@@ -4,6 +4,9 @@ extends Control
 ## encosta no aro na hora exata de tocar. O aro engrossa conforme a janela de
 ## acerto (Temperamento do cavalo). Cada toque acende a cor do resultado, com a
 ## palavra e a sequência de acertos em cima. Só mostra: lê o Galope da Justa.
+## O aro de fora é a firmeza na sela: enche com o ritmo da passada e fica
+## dourado a partir da marca (impacto.json > derrubada.firmeza), onde o compasso
+## passa a segurar o cavaleiro no choque.
 ## Não recebe toques (o toque vale na tela inteira).
 
 const COR_ACERTO := Color("ffd86b")
@@ -17,6 +20,8 @@ var sequencia := 0
 var _fase := 0.0  ## 0 = acabou de bater, 1 = próxima batida
 var _janela := 0.1  ## janela de acerto em fração do compasso
 var _na_janela := false
+var _ritmo := 0.0  ## acertos / batidas da passada
+var _marca := 0.0  ## ritmo que deixa firme (0 = sem firmeza nos dados)
 var _flash := 0.0
 var _cor_flash := COR_ACERTO
 var _texto: Label
@@ -39,10 +44,13 @@ func _ready() -> void:
 func comecar() -> void:
 	sequencia = 0
 	_flash = 0.0
+	_ritmo = 0.0
 	_texto.text = ""
 
 ## Lê o relógio do galope do jogador.
-func acompanhar(g: Galope) -> void:
+func acompanhar(g: Galope, marca := 0.0) -> void:
+	_marca = marca
+	_ritmo = g.ritmo_milesimos() / 1000.0
 	var p := g.compasso_ms()
 	_fase = float(g.t_ms % p) / p
 	_janela = clampf(float(g.janela_ms) / p, 0.02, 0.45)
@@ -86,6 +94,12 @@ func _draw() -> void:
 	var c := size * 0.5
 	draw_circle(c, 48.0, Color("160c0b", 0.72))
 	draw_arc(c, 48.0, 0.0, TAU, 40, Color("8a6040"), 3.0)
+	if _marca > 0.0:
+		var topo := -PI * 0.5
+		if _ritmo > 0.0:
+			draw_arc(c, 48.0, topo, topo + TAU * minf(_ritmo, 0.999), 40, COR_ACERTO if _ritmo >= _marca else COR_ERRO, 6.0)
+		var m := Vector2.from_angle(topo + TAU * _marca)
+		draw_line(c + m * 42.0, c + m * 53.0, Color("fff4d8"), 4.0)
 	# Aro do alvo: a grossura é a janela de acerto.
 	var gr := maxf(5.0, (RAIO_LONGE - RAIO_ALVO) * _janela * 2.0)
 	draw_arc(c, RAIO_ALVO, 0.0, TAU, 36, Color(COR_ACERTO, 0.95 if _na_janela else 0.35), gr)

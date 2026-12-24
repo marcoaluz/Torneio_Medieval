@@ -1,6 +1,6 @@
 {
-	"versao": 3,
-	"_nota": "Chances em milesimos (1000 = 100%). Teto suave: ate joelho_pct do teto o valor passa inteiro; acima, cada ponto rende menos e nunca passa do teto (GDD: perto do teto cada ponto rende menos). habilidade_carga_ms: tempo de Corrida ate a habilidade ativa poder ser acionada (GDD: carrega durante a corrida). v2 (3.16): habilidade tem grupo (ofensiva = ativa, botao que carrega; defensiva = passiva, dispara no impacto), familia (investida, bloqueio ou golpe_pesado: o ciclo vale pela familia) e vence (a familia que ela anula). As de conjunto (olhar_da_vigia, carga_andante, ...) sao versoes melhores de uma familia. GDD: nenhuma chega a 100% (bloqueio no maximo 70%, ativas uma vez por justa). v3 (2026-10-17): a largada da passada de quem bate define a base por zona e o teto da chance de derrubar (derrubada.por_largada); os modificadores (forca menos equilibrio, velocidade, ritmo, poder da lanca, defesa da peca, habilidades, exposicao, reducao) somam por cima, sem mudar, e o teto suave usa o teto da largada. Sem largada vale ruim (nao largou).",
+	"versao": 4,
+	"_nota": "Chances em milesimos (1000 = 100%). Teto suave: ate joelho_pct do teto o valor passa inteiro; acima, cada ponto rende menos e nunca passa do teto (GDD: perto do teto cada ponto rende menos). habilidade_carga_ms: tempo de Corrida ate a habilidade ativa poder ser acionada (GDD: carrega durante a corrida). v2 (3.16): habilidade tem grupo (ofensiva = ativa, botao que carrega; defensiva = passiva, dispara no impacto), familia (investida, bloqueio ou golpe_pesado: o ciclo vale pela familia) e vence (a familia que ela anula). As de conjunto (olhar_da_vigia, carga_andante, ...) sao versoes melhores de uma familia. GDD: nenhuma chega a 100% (bloqueio no maximo 70%, ativas uma vez por justa). v3 (2026-10-17): a largada da passada de quem bate define a base por zona e o teto da chance de derrubar (derrubada.por_largada); os modificadores (forca menos equilibrio, velocidade, ritmo, poder da lanca, defesa da peca, habilidades, exposicao, reducao) somam por cima, sem mudar, e o teto suave usa o teto da largada. Sem largada vale ruim (nao largou). v4 (2026-12-24): derrubada.firmeza (o ritmo do galope de quem leva o golpe, acima ou abaixo de neutro_milesimos, vezes por_ritmo_milesimos, tira ou soma na chance de ele cair), derrubada.guardas (soma por zona mirada quando quem leva ergueu a guarda: escudo alto abre o peito e segura melhor o golpe nele) e derrubada_bonus_milesimos das ativas maior: com 80 e 40 a habilidade nao mudava o resultado (tools/simular_jogador.gd).",
 	"pontos": {
 		"capacete": 3,
 		"peito": 2,
@@ -54,6 +54,16 @@
 		"forca_menos_equilibrio_milesimos": 3,
 		"velocidade_por_pct_milesimos": 4,
 		"ritmo_max_milesimos": 40,
+		"firmeza": {
+			"neutro_milesimos": 750,
+			"por_ritmo_milesimos": 500
+		},
+		"guardas": {
+			"alta": {
+				"peito": 150,
+				"escudo": -60
+			}
+		},
 		"poder_lanca_milesimos": 2,
 		"defesa_peca_milesimos": 2
 	},
@@ -81,7 +91,7 @@
 			"grupo": "ofensiva",
 			"familia": "investida",
 			"vence": "bloqueio",
-			"derrubada_bonus_milesimos": 80,
+			"derrubada_bonus_milesimos": 200,
 			"dano_bonus_pct": 0,
 			"bloqueio_milesimos": 0
 		},
@@ -90,7 +100,7 @@
 			"grupo": "ofensiva",
 			"familia": "golpe_pesado",
 			"vence": "investida",
-			"derrubada_bonus_milesimos": 40,
+			"derrubada_bonus_milesimos": 130,
 			"dano_bonus_pct": 50,
 			"bloqueio_milesimos": 0
 		},
@@ -117,7 +127,7 @@
 			"grupo": "ofensiva",
 			"familia": "investida",
 			"vence": "bloqueio",
-			"derrubada_bonus_milesimos": 100,
+			"derrubada_bonus_milesimos": 230,
 			"dano_bonus_pct": 10,
 			"bloqueio_milesimos": 0
 		},
@@ -126,7 +136,7 @@
 			"grupo": "ofensiva",
 			"familia": "golpe_pesado",
 			"vence": "investida",
-			"derrubada_bonus_milesimos": 50,
+			"derrubada_bonus_milesimos": 150,
 			"dano_bonus_pct": 65,
 			"bloqueio_milesimos": 0
 		},
@@ -144,7 +154,7 @@
 			"grupo": "ofensiva",
 			"familia": "golpe_pesado",
 			"vence": "investida",
-			"derrubada_bonus_milesimos": 60,
+			"derrubada_bonus_milesimos": 170,
 			"dano_bonus_pct": 80,
 			"bloqueio_milesimos": 0
 		},
@@ -153,23 +163,23 @@
 			"grupo": "ofensiva",
 			"familia": "investida",
 			"vence": "bloqueio",
-			"derrubada_bonus_milesimos": 120,
+			"derrubada_bonus_milesimos": 260,
 			"dano_bonus_pct": 20,
 			"bloqueio_milesimos": 0
 		},
 		"golpe_do_campeao": {
-			"_nota": "Conjunto campeao_invicto. Golpe pesado arriscado: derruba mais que o golpe pesado (90 contra 40, abaixo da lanca do sol) e fere bem (55%, abaixo da furia do dragao), mas quem usa fica 7% mais facil de derrubar na passada em que acionou.",
+			"_nota": "Conjunto campeao_invicto. Golpe pesado arriscado: derruba mais que o golpe pesado (210 contra 130, abaixo da lanca do sol) e fere bem (55%, abaixo da furia do dragao), mas quem usa fica 12% mais facil de derrubar na passada em que acionou.",
 			"tipo": "ativa",
 			"grupo": "ofensiva",
 			"familia": "golpe_pesado",
 			"vence": "investida",
-			"derrubada_bonus_milesimos": 90,
+			"derrubada_bonus_milesimos": 210,
 			"dano_bonus_pct": 55,
 			"bloqueio_milesimos": 0,
-			"exposicao_milesimos": 70
+			"exposicao_milesimos": 120
 		},
 		"fantasma_do_corcel": {
-			"_nota": "Conjunto corcel_ancestral. O cavalo segura o tranco da propria carga: -8% na chance de quem a tem ser derrubado (os bonus ofensivos vao de 4% a 12%). Familia bloqueio (a investida a anula), mas nao anula ninguem.",
+			"_nota": "Conjunto corcel_ancestral. O cavalo segura o tranco da propria carga: -8% na chance de quem a tem ser derrubado (os bonus ofensivos vao de 13% a 26%, numa passada so). Familia bloqueio (a investida a anula), mas nao anula ninguem.",
 			"tipo": "passiva",
 			"grupo": "defensiva",
 			"familia": "bloqueio",

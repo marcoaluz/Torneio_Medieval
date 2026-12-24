@@ -15,6 +15,8 @@ ARQ = os.path.join(RAIZ, "tests", "shared", "ia_rival.json")
 BAL = os.path.join(RAIZ, "game", "data", "balance")
 M32 = 0xFFFFFFFF
 MASCARA_SEMENTE = 0x5DEECE66
+# Golpe anterior do jogador em cada passada dos casos (a guarda do rival aprende com ele).
+GOLPES = ["", "capacete", "peito", "escudo"]
 
 
 class Rng:
@@ -74,6 +76,14 @@ class Ia:
                 plano.append(t)
         return plano
 
+    def guarda(self, ultimo):
+        if "guarda_alta_milesimos" not in self.p:
+            return ""
+        c = int(self.p["guarda_alta_milesimos"])
+        ap = int(self.p.get("guarda_aprende_milesimos", 0))
+        c += {"capacete": ap, "peito": -ap}.get(ultimo, 0)
+        return "alta" if self.rng.chance(min(max(c, 0), 1000)) else ""
+
     def mira(self, cfg_mira):
         cx, cy = centro(cfg_mira, self.p["zona_preferida"])
         d = self.p["deslocamento_mira_px"]
@@ -95,11 +105,13 @@ def centro(cfg_mira, zona):
 def passadas(dados, caso):
     ia = Ia(dados["config_ia"]["perfis"][caso["perfil"]], (int(caso["semente_justa"]) ^ MASCARA_SEMENTE) & M32)
     res = []
-    for _ in caso["passadas"]:
+    for i, _ in enumerate(caso["passadas"]):
+        ultimo = GOLPES[i % len(GOLPES)]
         r = ia.reacao(dados["config_largada"])
         g = ia.galope(500, 6000)
+        gu = ia.guarda(ultimo)
         m = ia.mira(dados["config_mira"])
-        res.append({"reacao_ms": r, "galope": g, "mira": m})
+        res.append({"reacao_ms": r, "galope": g, "ultimo_golpe": ultimo, "guarda": gu, "mira": m})
     return res
 
 
@@ -109,7 +121,7 @@ def main():
         dados["config_ia"] = json.load(open(os.path.join(BAL, "ia_rival.json"), encoding="utf-8"))
         dados["config_largada"] = json.load(open(os.path.join(BAL, "galope.json"), encoding="utf-8"))["largada"]
         dados["descricao"] = ("IA do rival (game/scripts/ai/ia_rival.gd). Para cada caso: IaRival(perfil, semente_ia); por passada"
-                              " chame reacao_largada_ms(config_largada), plano_galope(500, 6000), ponto_mira(mira) nessa ordem."
+                              " chame reacao_largada_ms(config_largada), plano_galope(500, 6000), escolher_guarda(ultimo_golpe), ponto_mira(mira) nessa ordem."
                               " semente_ia = (semente_justa ^ 0x5DEECE66) & 0xFFFFFFFF. Esperado gerado por tools/oraculo_ia_rival.py.")
         for z in dados["centros"]:
             dados["centros"][z] = centro(dados["config_mira"], z)

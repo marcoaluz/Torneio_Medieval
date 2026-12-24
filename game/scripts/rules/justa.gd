@@ -8,7 +8,9 @@ extends RefCounted
 ##
 ## Entradas por fase:
 ##   Apresentação: tocar() pula
-##   Largada: tocar() larga (só o primeiro toque conta)
+##   Largada: tocar() larga (só o primeiro toque conta). Ela acaba saida_ms
+##            depois que os dois largaram, ou espera_ms depois da bandeira
+##            (galope.json > largada; sem essas chaves, no teto da fase)
 ##   Corrida: tocar() galopa; ativar_habilidade() liga a habilidade ativa
 ##            (Investida, Golpe Pesado) nesta passada, uma vez por justa,
 ##            depois de `impacto.habilidade_carga_ms` de Corrida (carrega)
@@ -25,7 +27,8 @@ extends RefCounted
 ## a durabilidade das peças, que vale para as passadas seguintes.
 ## Rival: com `perfil_ia` (ia_rival.json), a IA (IaRival, semente derivada)
 ## larga, galopa, mira e aciona a habilidade sozinha, nos instantes que ela
-## planeja. Sem perfil, o rival corre na velocidade nominal e só golpeia se
+## planeja; no começo da Corrida escolhe também a guarda do escudo (guarda_rival),
+## que muda as zonas da Mira do jogador nesta passada. Sem perfil, o rival corre na velocidade nominal e só golpeia se
 ## alguém chamar rival_mirar().
 ## Modo automático (PvE, 2.10): com `perfil_ia_jogador`, outra IA (semente
 ## própria) faz as entradas do jogador pelos mesmos caminhos (tocar, mirar,
@@ -49,6 +52,7 @@ extends RefCounted
 ##        (x, y em décimos de px do quadro do rival; vem logo antes da fase Impacto)
 ##   {tipo:"habilidade", passada, lado, nome}  (ativa acionada)
 ##   {tipo:"largada_rival", passada, qualidade, reacao_ms}
+##   {tipo:"guarda_rival", passada, guarda}  (só com IA que tem guarda; "alta" ou "")
 ##   {tipo:"toque_rival", passada, resultado, batida, desvio_ms, velocidade, folego}
 ##   {tipo:"impacto", passada, jogador, rival, faltas_jogador, faltas_rival,
 ##        derrubado, desclassificado}  (jogador/rival = resultado de Impacto.resolver)
@@ -84,11 +88,14 @@ var habilidade_na_passada_rival := false
 var ultimo_impacto: Dictionary
 ## Largada do rival nesta passada.
 var qualidade_largada_rival := ""
+## Guarda do rival nesta passada ("" = escudo no lugar, "alta" = no capacete).
+var guarda_rival := ""
 var ia: IaRival
 var ia_jogador: IaRival
 
 var _rival_largada_ms := -1  ## instante (na Largada) do toque do rival; -1 = não toca
 var _rival_largou := false
+var _ultimo_golpe := ""  ## zona do golpe anterior do jogador (a IA aprende com ela)
 var _plano_rival: Array[int] = []
 var _plano_ix := 0
 var _jog_largada_ms := -1
@@ -115,8 +122,8 @@ static func validar(cfg: Dictionary) -> String:
 	if erro != "":
 		return "impacto.json: " + erro
 	var l: Dictionary = cfg["galope"]["largada"]
-	if int(l["bandeira_ms"]) + int(l["bandeira_variacao_ms"]) >= int(cfg["justa"]["fases_ms"]["largada"]):
-		return "a bandeira precisa baixar antes do fim da Largada"
+	if int(l["bandeira_ms"]) + int(l["bandeira_variacao_ms"]) + int(l.get("espera_ms", 1)) > int(cfg["justa"]["fases_ms"]["largada"]):
+		return "a bandeira (e a espera depois dela) precisa caber na Largada"
 	return ""
 
 ## Lado a partir de padrao.json: {cavaleiro, cavalo, equipamento, habilidade}.
@@ -189,7 +196,11 @@ func precisao_de_habilidades(lado: Dictionary) -> int:
 
 ## Zonas efetivas do rival para o jogador nesta passada (para o realce na tela).
 func zonas_efetivas() -> Array[Dictionary]:
-	return Mira.zonas_efetivas(_cfg["mira"], precisao_jogador, bonus_precisao_pct())
+	return Mira.zonas_efetivas(_cfg["mira"], precisao_jogador, bonus_precisao_pct(), guarda_rival)
+
+## Zona do rival sob um ponto da Mira nesta passada (décimos de px do quadro dele).
+func zona_sob(ponto: Vector2i) -> String:
+	return Mira.zona_no_ponto(_cfg["mira"], ponto, precisao_jogador, bonus_precisao_pct(), guarda_rival)
 
 ## Liga a habilidade ativa do jogador nesta passada (só na Corrida, uma vez
 ## por justa, e só se a habilidade equipada for do tipo "ativa").
@@ -270,8 +281,7 @@ func avancar(ms: int) -> Array[Dictionary]:
 				ms -= 1
 				eventos.append_array(_corrida_1ms())
 			JustaFases.Fase.LARGADA:
-				var ate_fase := fases.duracao_ms(fases.fase) - fases.tempo_na_fase_ms
-				var passo := mini(ms, ate_fase)
+				var passo := mini(ms, _fim_da_largada_ms() - fases.tempo_na_fase_ms)
 				if not bandeira_baixou:
 					passo = mini(passo, bandeira_ms - fases.tempo_na_fase_ms)
 				if not _rival_largou and _rival_largada_ms >= 0:
@@ -289,12 +299,28 @@ func avancar(ms: int) -> Array[Dictionary]:
 						eventos.append(_rival_larga())
 					if ia_jogador and not tocou_largada and _jog_largada_ms >= 0 and fases.tempo_na_fase_ms >= _jog_largada_ms:
 						eventos.append_array(tocar())
+					if fases.tempo_na_fase_ms >= _fim_da_largada_ms():
+						eventos.append_array(_observar(fases.encerrar_largada()))
 			_:
 				var ate_fase := fases.duracao_ms(fases.fase) - fases.tempo_na_fase_ms
 				var passo := mini(ms, ate_fase)
 				ms -= passo
 				eventos.append_array(_observar(fases.avancar(passo)))
 	return eventos
+
+## Instante (dentro da Largada) em que ela acaba: saida_ms depois que os dois
+## largaram, no máximo espera_ms depois da bandeira. Quem queima espera a
+## bandeira do mesmo jeito. Sem as chaves nos dados, é o teto da fase.
+func _fim_da_largada_ms() -> int:
+	var l: Dictionary = _cfg["galope"]["largada"]
+	var teto := fases.duracao_ms(JustaFases.Fase.LARGADA)
+	if not l.has("espera_ms"):
+		return teto
+	var fim := mini(bandeira_ms + int(l["espera_ms"]), teto)
+	if bandeira_baixou and tocou_largada and (ia == null or _rival_largou):
+		var ultimo := maxi(bandeira_ms + maxi(reacao_largada_ms, 0), _rival_largada_ms)
+		fim = mini(fim, ultimo + int(l["saida_ms"]))
+	return fim
 
 ## Toque do jogador no instante atual.
 func tocar() -> Array[Dictionary]:
@@ -392,6 +418,7 @@ func _observar(eventos: Array[Dictionary]) -> Array[Dictionary]:
 			JustaFases.Fase.APRESENTACAO:
 				habilidade_na_passada_jogador = false
 				habilidade_na_passada_rival = false
+				guarda_rival = ""
 			JustaFases.Fase.LARGADA:
 				var l: Dictionary = _cfg["galope"]["largada"]
 				bandeira_ms = int(l["bandeira_ms"]) + _rng.inteiro(0, int(l["bandeira_variacao_ms"]))
@@ -426,6 +453,9 @@ func _observar(eventos: Array[Dictionary]) -> Array[Dictionary]:
 					rival.nova_passada(qualidade_largada_rival)
 					_plano_rival = ia.plano_galope(rival.compasso_ms(), fases.duracao_ms(JustaFases.Fase.CORRIDA))
 					_plano_ix = 0
+					if ia.tem_guarda():
+						guarda_rival = ia.escolher_guarda(_ultimo_golpe)
+						saida.append({"tipo": "guarda_rival", "passada": fases.passada, "guarda": guarda_rival, "t": fases.tempo_total_ms})
 				else:
 					rival.nova_passada("boa")
 				if ia_jogador:
@@ -449,10 +479,11 @@ func _observar(eventos: Array[Dictionary]) -> Array[Dictionary]:
 func _avaliar_golpe(t: int) -> Dictionary:
 	var sem_golpe := not solto and not segurando
 	var automatico := not solto and segurando
-	var zona := Mira.ERRO if sem_golpe else Mira.zona_no_ponto(_cfg["mira"], ponta, precisao_jogador, bonus_precisao_pct())
+	var zona := Mira.ERRO if sem_golpe else zona_sob(ponta)
 	var t_mira := t_soltou_ms if solto else fases.duracao_ms(JustaFases.Fase.MIRA)
 	solto = true
 	segurando = false
+	_ultimo_golpe = zona
 	return {"tipo": "golpe", "passada": fases.passada, "zona": zona, "x": ponta.x, "y": ponta.y,
 		"t_mira_ms": t_mira, "automatico": automatico, "sem_golpe": sem_golpe, "t": t}
 
@@ -470,6 +501,7 @@ func _resolver_impacto(golpe: Dictionary, t: int) -> Dictionary:
 		"rival": _golpeador(lado_rival, zona_rival, rival, habilidade_na_passada_rival,
 			qualidade_largada_rival if qualidade_largada_rival != "" else "boa"),
 	}
+	entrada["rival"]["guarda"] = guarda_rival
 	var res := Impacto.resolver(_cfg["impacto"], entrada, _rng)
 	ultimo_impacto = res
 	var rj: Dictionary = res["jogador"]
