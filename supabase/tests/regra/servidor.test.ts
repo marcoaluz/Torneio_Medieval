@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { tratar_acao } from "../../functions/_shared/servidor/handler.ts";
 import { novo_estado } from "../../functions/_shared/servidor/estado.ts";
-import { refazer_justa, validar_entradas } from "../../functions/_shared/servidor/disputa.ts";
+import { duracao_da_justa_s, refazer_justa, validar_entradas } from "../../functions/_shared/servidor/disputa.ts";
 import { Justa } from "../../functions/_shared/regra/justa.ts";
 import { Fase } from "../../functions/_shared/regra/justa_fases.ts";
 import type { Dados } from "./comum.ts";
@@ -227,6 +227,29 @@ describe("justa conferida pelo servidor", () => {
     assert.equal(r.corpo["erro"], "tempo_impossivel");
     assert.equal(banco.estados.get(JOGADOR)!.estado["inventario"]["ouro"], ouro0);
     assert.ok("disputa" in banco.estados.get(JOGADOR)!.estado, "a disputa continua ativa");
+  });
+
+  test("vitória rápida (derrubada na 1ª passada) não é recusada: conta o tempo da justa, não o de 3 passadas", async () => {
+    const { banco, dep, d, relogio } = await preparar_disputa();
+    // Semente em que o robô derruba o rival logo na 1ª passada (a do servidor é trocada só aqui).
+    const e = banco.estados.get(JOGADOR)!.estado;
+    let entradas: [number, string, number, number][] = [];
+    let dur = 0;
+    for (let semente = 1; semente < 400; semente++) {
+      d["semente"] = semente;
+      entradas = robo(d);
+      const j = refazer_justa(d, entradas).justa;
+      dur = duracao_da_justa_s(j);
+      if (j.fases.passada === 1 && j.fases.vencedor === 1) break;
+    }
+    assert.ok(dur > 0 && dur < 15, `uma passada só (${dur} s)`);
+    e["disputa"]["semente"] = d["semente"];
+    relogio.avancar(dur - 1);
+    assert.equal((await agir(dep, "concluir_disputa_conferida", [entradas])).corpo["erro"], "tempo_impossivel");
+    relogio.avancar(1);
+    const r = await agir(dep, "concluir_disputa_conferida", [entradas]);
+    assert.equal(r.corpo["ok"], true, JSON.stringify(r.corpo).slice(0, 200));
+    assert.ok(r.corpo["estrelas"] >= 1);
   });
 
   test("entradas impossíveis são recusadas", async () => {

@@ -21,7 +21,7 @@ import {
   _evento, cfg_baus, dar_recompensa, derrota_por_pouco, disparar_oferta, ganhar, guardar_bau, guardar_vitoria, lado_para_justa,
   poder_jogador, sorteio_milesimos,
 } from "./jogador.ts";
-import { refazer_justa, validar_entradas } from "./disputa.ts";
+import { duracao_da_justa_s, refazer_justa, validar_entradas } from "./disputa.ts";
 import type { Entrada } from "./disputa.ts";
 
 export function cfg_ligas(s: Servico): Dados {
@@ -206,16 +206,13 @@ export function concluir_pvp_conferido(s: Servico, entradas: unknown): Resultado
   const aviso = validar_entradas(entradas, s.bal("servidor")["anticheat"]);
   if (aviso !== "") return erro(aviso);
   const cfg_j = configuracao_justa(s);
-  const decorrido = s.agora() - inteiro(a["procurado_em"]);
-  const f = cfg_j["justa"]["fases_ms"];
-  const minimo = Math.floor(inteiro(cfg_j["justa"]["passadas"]) * (inteiro(f["largada"]) + inteiro(f["mira"]) + inteiro(f["impacto"])) / 1000);
-  if (decorrido < minimo) return erro("tempo_impossivel");
   const perfil = s.bal("ia_rival")["perfis"][cfg_ligas(s)["fantasmas"]["perfil"]];
   const d: Dados = {
     cfg: cfg_j, lado_jogador: lado_para_justa(s), lado_rival: copiar(a["lado"]), semente: a["semente"], perfil_rival: perfil,
   };
   const { eventos, justa } = refazer_justa(d, entradas as Entrada[]);
   if (!justa.terminou()) return erro("justa_incompleta");
+  if (s.agora() - inteiro(a["procurado_em"]) < duracao_da_justa_s(justa)) return erro("tempo_impossivel");
   const efeitos: Dados = {};
   const r = concluir_pvp(s, eventos, efeitos);
   r["placar"] = [justa.fases.placar_jogador, justa.fases.placar_rival];
