@@ -28,7 +28,7 @@ static func vestir_camadas(c: CamadasPersonagem, jog: ServicoJogador) -> void:
 ## cavalo em Equipamentos e cena do estábulo. `troca` sobrepõe peças (prévia).
 static func vestir_cavalo(c: CamadasPersonagem, jog: ServicoJogador, troca := {}) -> void:
 	var cav := {"pelagem": jog.cavalo_ativo().get("pelagem", "alazao")}
-	for k in ["corpo", "pernas", "peitoral", "sobreveste", "elmo", "cimeira", "escudo", "lanca"]:
+	for k in ["corpo", "rosto", "cabelo", "pernas", "peitoral", "sobreveste", "elmo", "cimeira", "escudo", "lanca"]:
 		cav[k] = "nenhum"
 	cav["caparacao"] = jog.visual_das_pecas().get("caparacao", "provisorio")
 	cav.merge(troca, true)

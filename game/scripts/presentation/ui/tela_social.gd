@@ -567,7 +567,7 @@ func _retrato(p: Dictionary, pai: Control) -> void:
 	cav.scale = Vector2(0.8, 0.8)
 	c.add_child(cav)
 	var pecas := {"pelagem": p["pelagem"]}
-	for k in ["caparacao", "corpo", "pernas", "peitoral", "sobreveste", "elmo", "cimeira", "escudo", "lanca"]:
+	for k in ["caparacao", "corpo", "rosto", "cabelo", "pernas", "peitoral", "sobreveste", "elmo", "cimeira", "escudo", "lanca"]:
 		pecas[k] = "nenhum"
 	cav.vestir(pecas)
 

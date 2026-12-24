@@ -128,7 +128,7 @@ func atualizar() -> void:
 		cavaleiro_treino.animar("galope")
 	# Estábulo
 	var pecas_cavalo := {"pelagem": _jog.cavalo_ativo().get("pelagem", "alazao")}
-	for k in ["caparacao", "corpo", "pernas", "peitoral", "sobreveste", "elmo", "cimeira", "escudo", "lanca"]:
+	for k in ["caparacao", "corpo", "rosto", "cabelo", "pernas", "peitoral", "sobreveste", "elmo", "cimeira", "escudo", "lanca"]:
 		pecas_cavalo[k] = "nenhum"
 	cavalo.vestir(pecas_cavalo)
 	var cansado := _jog.cavalo_cansado()
