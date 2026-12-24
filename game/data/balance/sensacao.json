@@ -37,7 +37,9 @@
 	"queda": {
 		"duracao_ms": 650,
 		"giro_graus": 80,
-		"distancia_px": 34
+		"distancia_px": 34,
+		"lanca_giro_graus": 353,
+		"lanca_pos_px": [-26, 0]
 	},
 	"lanca_quebrada_escala": 0.45,
 	"habilidade": {

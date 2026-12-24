@@ -43,6 +43,8 @@ var caido := false
 var _posicao_lanca := Vector2.ZERO
 var _posicao_escudo := Vector2.ZERO
 var _tween_guarda: Tween
+var _tween_queda: Tween
+var _no_chao := {}  ## nó caído -> posição no mundo
 
 ## Gesto do golpe (só apresentação): -1 = recolhido (preparando), 0 = em
 ## guarda, 1 = estocada. O tronco (Visual/Cavaleiro) gira em torno da sela e a
@@ -80,6 +82,8 @@ func angulo_para(alvo: Vector2) -> float:
 	return atan2(d.y, d.x)
 
 func _ready() -> void:
+	process_priority = 10  # depois do controlador mover o cavalo
+	set_process(false)
 	_aplicar_orientacao()
 	if not Engine.is_editor_hint():
 		definir_casa({"principal": casa_principal, "secundaria": casa_secundaria, "metal": casa_metal})
@@ -204,9 +208,6 @@ func _mover_escudo(desloc: Vector2) -> void:
 	var escudo := get_node_or_null("Visual/Cavaleiro/Escudo") as Node2D
 	if escudo:
 		escudo.position = _posicao_escudo + desloc
-	var c := camadas()
-	if c:
-		c.deslocar_ponto("brasao", desloc)
 
 ## Lança treme no contato e para sozinha (vale também para o rival).
 func tremer(duracao := 0.45) -> void:
@@ -243,9 +244,11 @@ func _aplicar_gesto() -> void:
 		lanca.rotation = a * 0.35 + mira_lanca + treme  # a ponta continua mirando o rival
 		lanca.position = PIVO_SELA + (_posicao_lanca - PIVO_SELA).rotated(a) + Vector2(avanco, 0) + ergue
 
-## Derrubada: o cavaleiro (Visual/Cavaleiro, com a lança) cai para trás,
-## saindo do cavalo. `giro_graus` e `distancia` em px do quadro.
-func cair(duracao: float, giro_graus: float, distancia: float) -> void:
+## Derrubada: o cavaleiro (Visual/Cavaleiro) cai para trás, saindo do cavalo, e
+## a lança escapa da mão e fica no chão, em `lanca_pos`. `giro_graus` e
+## `distancia` em px do quadro. No chão, os dois ficam onde caíram: o cavalo
+## segue sem eles.
+func cair(duracao: float, giro_graus: float, distancia: float, lanca_giro := 353.0, lanca_pos := Vector2(-26, 0)) -> void:
 	var corpo := get_node_or_null("Visual/Cavaleiro") as Node2D
 	var lanca := get_node_or_null("Visual/Lanca") as Node2D
 	if corpo == null:
@@ -257,8 +260,19 @@ func cair(duracao: float, giro_graus: float, distancia: float) -> void:
 	t.tween_property(corpo, "rotation_degrees", -giro_graus, duracao)
 	t.tween_property(corpo, "position", Vector2(-distancia, distancia * 0.6), duracao)
 	if lanca:
-		t.tween_property(lanca, "rotation_degrees", -giro_graus * 0.6, duracao)
-		t.tween_property(lanca, "position", lanca.position + Vector2(-distancia, distancia * 0.6), duracao)
+		t.tween_property(lanca, "rotation_degrees", -lanca_giro, duracao)
+		t.tween_property(lanca, "position:x", lanca_pos.x, duracao).set_trans(Tween.TRANS_LINEAR)
+		t.tween_property(lanca, "position:y", lanca_pos.y, duracao)
+	_tween_queda = t
+	t.chain().tween_callback(func():
+		for no: Node2D in [corpo, lanca]:
+			if no:
+				_no_chao[no] = no.global_position
+		set_process(true))
+
+func _process(_delta: float) -> void:
+	for no: Node2D in _no_chao:
+		no.global_position = _no_chao[no]
 
 ## A lança estilhaça no contato: fica curta até a próxima passada.
 func quebrar_lanca(escala: float) -> void:
@@ -272,6 +286,10 @@ func restaurar() -> void:
 		_tween_gesto.kill()
 	if _tween_guarda and _tween_guarda.is_valid():
 		_tween_guarda.kill()
+	if _tween_queda and _tween_queda.is_valid():
+		_tween_queda.kill()
+	_no_chao.clear()
+	set_process(false)
 	caido = false
 	_tremor = 0.0
 	_mover_escudo(Vector2.ZERO)

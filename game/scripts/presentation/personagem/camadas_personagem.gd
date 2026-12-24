@@ -39,6 +39,7 @@ var _camadas: Array[Sprite2D] = []
 var _tempo := 0.0
 static var _cobre := {}  ## textura da peça -> o brasão cai sobre ela?
 var _nos_pontos := {}  ## nome do ponto -> nó que o segue
+var _repouso_pontos := {}  ## nome do ponto -> posição em repouso do pai dele, a partir do Visual
 
 func _ready() -> void:
 	_dados = _ler_json(DADOS)
@@ -55,6 +56,12 @@ func _ready() -> void:
 			var n := raiz.get_node_or_null(nos[ponto]) as Node2D
 			if n:
 				_nos_pontos[ponto] = n
+				var pai := n.get_parent() as Node2D
+				var soma := Vector2.ZERO
+				while pai and pai.name != "Visual":
+					soma += pai.position
+					pai = pai.get_parent() as Node2D
+				_repouso_pontos[ponto] = soma
 	montar()
 
 ## (Re)cria as camadas com as peças atuais.
@@ -209,18 +216,12 @@ func _mostrar_quadro() -> void:
 	_posicionar_pontos()
 	quadro_mudou.emit(animacao, quadro)
 
-var _deslocamento_pontos := {}  ## ponto -> px somados no quadro (escudo erguido)
-
-func deslocar_ponto(ponto: String, desloc: Vector2) -> void:
-	_deslocamento_pontos[ponto] = desloc
-	_posicionar_pontos()
-
 ## Brasões (escudo, sobreveste, caparação) no ponto de encaixe do quadro
-## atual (coordenadas a partir da origem do quadro), convertidos para o pai.
+## atual (coordenadas a partir da origem do quadro). A conta usa o pai em
+## repouso: o brasão gira, cai e sobe junto com o tronco e com o escudo erguido.
 func _posicionar_pontos() -> void:
 	if _nos_pontos.is_empty():
 		return
-	var visual := raiz.get_node("Visual") as Node2D
 	var da_anim: Dictionary = _pontos.get(tamanho, {}).get(animacao, {})
 	for ponto: String in _nos_pontos:
 		var pts: Variant = da_anim.get(ponto)
@@ -233,7 +234,7 @@ func _posicionar_pontos() -> void:
 		if dona != "":
 			var c := camada(dona)
 			no.visible = c != null and c.visible and c.texture != null and (dona != "caparacao" or _peca_cobre(c, ponto))
-		no.position = (no.get_parent() as Node2D).to_local(visual.to_global(Vector2(float(p[0]), float(p[1])) + _deslocamento_pontos.get(ponto, Vector2.ZERO)))
+		no.position = Vector2(float(p[0]), float(p[1])) - _repouso_pontos[ponto]
 
 ## A origem do quadro fica na origem do personagem (Visual), mesmo com a
 ## camada dentro de um encaixe deslocado.

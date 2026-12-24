@@ -54,6 +54,21 @@ func _initialize() -> void:
 	_checa("viu as duas guardas", vistas.size() == 2)
 	arena.rival.restaurar()
 	_checa("restaurar baixa o escudo", escudo.position.is_equal_approx(lugar))
+	# Na queda, o brasão gira e cai com o escudo mesmo com a animação trocando de quadro.
+	arena.rival.animar("parado")
+	var no_escudo := escudo.to_local(brasao.global_position)
+	arena.rival.cair(0.1, 80.0, 40.0)
+	await create_timer(0.2).timeout
+	arena.rival.camadas()._posicionar_pontos()
+	_checa("na queda o brasao segue preso ao escudo", escudo.to_local(brasao.global_position).distance_to(no_escudo) < 1.0)
+	var corpo := arena.rival.get_node("Visual/Cavaleiro") as Node2D
+	var onde := corpo.global_position
+	arena.rival.position.x += 60.0
+	await process_frame  # o sinal vem antes do _process do quadro
+	await process_frame
+	_checa("no chao fica onde caiu, o cavalo segue", corpo.global_position.distance_to(onde) < 1.0)
+	arena.rival.restaurar()
+	_checa("restaurar poe o cavaleiro de volta na sela", corpo.position.is_equal_approx(Vector2.ZERO))
 	# Compasso: sem tocar no galope, quem cai lê o motivo.
 	c.justa.jogador.nova_passada("boa")
 	for i in 2000:

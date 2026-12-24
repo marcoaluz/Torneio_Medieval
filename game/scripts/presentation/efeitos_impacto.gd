@@ -163,7 +163,8 @@ func _golpe(res: Dictionary, atacante: Cavaleiro, alvo: Cavaleiro) -> float:
 			_peca_voando(no, atacante.direcao)
 	if res["derrubou"]:
 		var q: Dictionary = _cfg["queda"]
-		alvo.cair(float(q["duracao_ms"]) / 1000.0, float(q["giro_graus"]), float(q["distancia_px"]))
+		alvo.cair(float(q["duracao_ms"]) / 1000.0, float(q["giro_graus"]), float(q["distancia_px"]),
+			float(q["lanca_giro_graus"]), Vector2(float(q["lanca_pos_px"][0]), float(q["lanca_pos_px"][1])))
 	return forca
 
 func _particulas(cena: PackedScene, ponto: Vector2, direcao: Vector2, quantidade: int) -> void:

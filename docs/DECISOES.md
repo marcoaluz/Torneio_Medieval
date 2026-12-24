@@ -285,3 +285,14 @@ Formato: data · decisão · motivo.
 - **Pontos da defesa entram na próxima ação do defensor**, como as ajudas e doações: o estado de um jogador só é mexido por ele. O ranking público muda na hora.
 - **`ServicoSocial` com as mesmas funções do `ServicoJogador`** em vez de espalhar `if servidor` pelas telas. Descartado: guardar ordem e chat reais no save, porque o estado do servidor os apagaria a cada ação.
 - **Doação sem pedido:** com jogadores reais não há pedido de material no servidor; a tela sugere doar a cada membro o material de que o jogador tem mais.
+
+## 2026-12-24 · Justa com decisão em cada fase
+
+- **Largada:** perfeita até 280 ms, boa até 450 ms, bandeira varia 1000 ms, e a fase acaba 200 ms depois que os dois largaram (teto de 2100 ms). Motivo: com 150 ms ninguém que reage fazia perfeita, e tocar sem olhar dava 44% de perfeitas. O tempo de reação usado na conta (270 a 420 ms) é suposição, falta medir em celular.
+- **Guarda do rival** (`mira.json > guardas`, `ia_rival.json > guarda_*`, `impacto.json > derrubada.guardas`): o escudo erguido cobre o capacete e abre o peito. Motivo: o capacete era sempre o melhor alvo.
+- **Firmeza na sela** (`impacto.json > derrubada.firmeza`, neutro 750, 500 por ritmo): o compasso de quem leva o golpe muda a chance de cair.
+- **Ativas:** Investida 80→200, Golpe Pesado 40→130 e as de conjunto na mesma linha. O efeito na justa inteira segue pequeno (+2 pontos), limitado pelo teto por largada, que é do usuário e não mudou.
+- **Servidor:** o tempo mínimo é a duração da justa refeita, não 3 passadas fixas (recusava vitória por derrubada na 1ª passada).
+- **Compatibilidade:** as chaves novas são opcionais; configuração antiga mantém o comportamento antigo.
+- **Descartado:** mexer na tabela de derrubada do usuário; dar guarda ao jogador (sistema novo, decisão dele).
+- **Queda:** quem cai fica no chão onde caiu, com a lança ao lado (`sensacao.json > queda`); antes deslizava junto com o cavalo e a lança ficava em pé na sela. O brasão é posto em relação ao pai em repouso, para girar com o escudo.
