@@ -2,7 +2,7 @@
 
 O que foi feito no prompt 2.12 e o estado da ligação com o servidor.
 
-> **Projeto trocado em 2026-12-23:** o usuário mudou de banco. O jogo aponta para o projeto `yndjkvigevrxgvzktmqu` (`game/data/servidor.json`). O que este documento diz do projeto antigo (`zhecikwngzhqajlpydrp`) não vale para o novo: conferido em 2026-12-24, só leitura e com a chave publicável, ele está **vazio**: não tem `jogador`, `save_jogador`, `evento_metrica` nem `balanceamento`, e o login anônimo está desligado. Falta (com a autorização do usuário): aplicar `20261011120000_contas_e_save.sql` e `20261011120200_metricas.sql`, e ligar Anonymous sign-ins e Manual linking no painel. Até lá o jogo segue só com o save do aparelho (caso coberto em `nuvem_check`).
+> **Projeto trocado em 2026-12-23:** o usuário mudou de banco. O jogo aponta para o projeto `yndjkvigevrxgvzktmqu` (`game/data/servidor.json`). O que este documento diz do projeto antigo (`zhecikwngzhqajlpydrp`) não vale para o novo: em 2026-12-24 o usuário rodou no SQL Editor o conteúdo de `contas_e_save` e `metricas` (com `grant` explícito para `authenticated`) e ligou o login anônimo. **Testado com o cliente real:** login, envio (revisões 1 e 2), renovação da sessão, outro aparelho baixando o save, gravação em outra conta recusada (403) e métrica enviada. Como foi pelo SQL Editor, as migrações não constam no histórico do Supabase: marcar como aplicadas antes de usar `supabase db push`. `balanceamento` não existe (404; o jogo usa a tabela do pacote). Ficaram 2 usuários anônimos de teste (`7cd4a7d6…` com save "Teste" e `8031985d…`), para apagar em Authentication → Users. Falta o CAPTCHA.
 
 ## Estado do projeto (2026-10-13)
 

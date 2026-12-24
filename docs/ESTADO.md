@@ -7,7 +7,7 @@
 >   - **Peças:** `tools/ajustar_pecas.py` conserta a arte gerada (rodar depois de gerar peças novas).
 >   - **Ícones das peças** nas cores da casa do jogador (máscara `icones/*_mascara.png` de `tools/gerar_icones_itens.py`, `ArteUi.material_da_casa`; teste `tests/ui/icones_check.gd`).
 >   - **Evolução:** `RegraProgressao` (GDScript e TypeScript): treino por faixa e recompensa de nível, com a festa em `TelaNivel` (demo `TM_TELA=nivel`). Números em `docs/ECONOMIA.md` > Revisão da evolução.
->   - **Banco novo:** `servidor.json` aponta para `yndjkvigevrxgvzktmqu`. Conferido em 2026-12-24: está **vazio** e com o login anônimo desligado; falta aplicar as duas migrações e ligar o login (ver `docs/NUVEM.md`).
+>   - **Banco novo:** `servidor.json` aponta para `yndjkvigevrxgvzktmqu`. **Save na nuvem funcionando** (testado com o cliente real em 2026-12-24; ver `docs/NUVEM.md`). Falta o CAPTCHA e apagar 2 usuários de teste.
 >   - **Pendente:** usuário confirmar as metas de ritmo revistas; nada testado em celular real; seed do balanceamento regerado, não aplicado.
 > - **Menus e vila (2026-10-18), feito e testado:**
 >   - **Um painel por vez** (`GerenciadorPaineis`, `game/scripts/presentation/vila/gerenciador_paineis.gd`): abrir esconde o aberto (volta ao fechar), fundo escuro acima do topo e abaixo dos painéis, oferta só com tudo fechado. Teste `tests/ui/paineis_check.gd`; capturas de 19 telas com `bash tools/capturar_menus.sh <pasta>` (precisa de janela).
