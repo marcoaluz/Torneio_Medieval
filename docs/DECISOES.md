@@ -265,5 +265,6 @@ Formato: data · decisão · motivo.
 - **Aviso da largada** acima da dica do arauto e mais largo: antes cobria o fim da frase no tutorial.
 - **Festa de nível** (`TelaNivel`, criada pela vila e registrada no `GerenciadorPaineis`): só abre com a vila livre e sem cena de história na fila; vários níveis de uma vez viram uma festa só. A recompensa já foi entregue pelo serviço; a tela só mostra. A lista `niveis_a_festejar` não vai para o save: fechar o jogo antes perde a festa, nunca o prêmio.
 - **Números da evolução:** tabela com o antes, o depois e o motivo em `docs/ECONOMIA.md` > Revisão da evolução. **Confirmar com o design:** as sete metas de ritmo que mudaram junto (com as metas antigas, 4 marcos ainda ficam fora, todos por chegar cedo).
+- **Ícones nas cores da casa:** o ícone usa o mesmo shader e a mesma máscara do corpo. Descartado: gerar um ícone por cor, porque são 8 cores por 103 peças.
 - **Entrada dos painéis:** 0,14 s de aparecer e crescer de 96% a 100%, no `GerenciadorPaineis`, para valer em toda tela.
 - **Banco novo:** só a URL e a chave publicável estão no repositório. A chave secreta que o usuário colou no chat não foi usada nem gravada; recomendado gerar outra no painel.

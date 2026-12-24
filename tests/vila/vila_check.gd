@@ -101,7 +101,7 @@ func _initialize() -> void:
 	_checa("arena abre no nivel 2 com botao justar", vila._painel.visible and vila._acao.visible and vila._acao.text == "Justar")
 	vila._acao.pressed.emit()
 	_checa("botao justar pede a justa", justar[0])
-	_checa("formato de tempo", Vila.formatar_tempo(45) == "45 s" and Vila.formatar_tempo(3725) == "1 h 02 min")
+	_checa("formato de tempo", Vila.formatar_tempo(45) == "45 s" and Vila.formatar_tempo(3725) == "1 h 02 min" and Vila.formatar_tempo(27 * 86400 + 3 * 3600) == "27 d 3 h")
 
 	for f in ["jogador.json", "jogador.json.bak"]:
 		DirAccess.remove_absolute("user://teste_vila/" + f)

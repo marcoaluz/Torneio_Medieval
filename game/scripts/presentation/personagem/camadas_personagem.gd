@@ -104,15 +104,20 @@ func _peca_cobre(s: Sprite2D, ponto: String) -> bool:
 ## Cores da casa a partir de nomes de paletas.json ({principal, secundaria,
 ## metal, neutro, pele, cabelo}).
 func definir_casa(casa: Dictionary) -> void:
+	cores = cores_da_casa(casa)
+	_aplicar_cores()
+
+## As 7 cores do shader (ordem dos materiais) para uma casa.
+static func cores_da_casa(casa: Dictionary) -> Array[Color]:
 	var pal := _ler_json(PALETAS)
 	var busca := {"principal": "cores_casa", "secundaria": "cores_casa", "metal": "metais",
 		"neutro": "neutros", "pele": "peles", "cabelo": "cabelos"}
-	cores.clear()
-	cores.append(Color.WHITE)  # original
+	var r: Array[Color] = []
+	r.append(Color.WHITE)  # original
 	for m: String in ["principal", "secundaria", "metal", "neutro", "pele", "cabelo"]:
 		var nome: String = casa.get(m, pal["casa_padrao"][m])
-		cores.append(Color(pal[busca[m]].get(nome, "ff00ff")))
-	_aplicar_cores()
+		r.append(Color(pal[busca[m]].get(nome, "ff00ff")))
+	return r
 
 ## Brasão da casa no escudo, para camadas soltas (retrato de corpo inteiro):
 ## fica dentro da camada do escudo, então some com ele e nada passa na frente

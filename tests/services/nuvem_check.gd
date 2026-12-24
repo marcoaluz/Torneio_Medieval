@@ -146,6 +146,20 @@ func _initialize() -> void:
 	_checa("em headless nao aplica sozinho", Balanceamento.aplicar_cache_remoto(false, cache) == 0)
 	DirAccess.remove_absolute(cache)
 
+	# Projeto novo sem nada ligado: login anônimo desligado (422) ou sem as
+	# tabelas (404). O jogo segue com o save do aparelho, sem travar nem mexer nele.
+	var antes := JSON.stringify(jog.estado)
+	nuvem.sessao = {}
+	nuvem.transporte = func(_m, _u, _c, _b): return {"codigo": 422, "corpo": "{\"error_code\":\"anonymous_provider_disabled\"}"}
+	var sem_login := await nuvem.iniciar()
+	_checa("login anonimo desligado: erro claro e save local intacto (%s)" % sem_login["erro"],
+		not sem_login["ok"] and not nuvem.conectado() and JSON.stringify(jog.estado) == antes)
+	nuvem.transporte = func(m, u, c, b): return _falso(m, u, c, b) if "/auth/" in u else {"codigo": 404, "corpo": "{\"code\":\"PGRST205\"}"}
+	var sem_tabela := await nuvem.iniciar()
+	_checa("banco sem as tabelas: erro claro e save local intacto (%s)" % sem_tabela["erro"],
+		not sem_tabela["ok"] and JSON.stringify(jog.estado) == antes)
+	nuvem.transporte = _falso
+
 	print("NUVEM %s" % ("TUDO OK" if _falhas == 0 else "%d FALHA(S)" % _falhas))
 	quit(0 if _falhas == 0 else 1)
 

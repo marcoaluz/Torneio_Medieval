@@ -572,10 +572,12 @@ func mostrar_letreiro(texto: String) -> void:
 	_letreiro.text = texto
 	get_tree().create_timer(2.0).timeout.connect(func(): if _letreiro.text == texto: _letreiro.text = "")
 
-## "45 s", "3:07", "1 h 05 min" conforme o tamanho (formatos em textos.csv).
+## "45 s", "3:07", "1 h 05 min", "27 d 3 h" conforme o tamanho (formatos em textos.csv).
 static func formatar_tempo(segundos: int) -> String:
 	if segundos < 60:
 		return TranslationServer.translate("TEMPO_SEGUNDOS").format({"s": segundos})
 	if segundos < 3600:
 		return TranslationServer.translate("TEMPO_MINUTOS").format({"m": segundos / 60, "s": "%02d" % (segundos % 60)})
+	if segundos >= 2 * 86400:
+		return TranslationServer.translate("TEMPO_DIAS").format({"d": segundos / 86400, "h": (segundos % 86400) / 3600})
 	return TranslationServer.translate("TEMPO_HORAS").format({"h": segundos / 3600, "m": "%02d" % ((segundos % 3600) / 60)})

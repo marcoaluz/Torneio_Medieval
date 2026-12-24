@@ -5,8 +5,9 @@
 >   - **Interface:** componentes em `Ui` (`componentes_ui.gd`), tema por `tools/gerar_tema.py` (título agora com 32 px), arte por `tools/desenhar_ui.py`; botão Justar na vila; rivais vestidos; telas de abertura (título, criação, brasão, primeiro baú, história, privacidade) refeitas com `PalcoPrevia`.
 >   - **Justa:** compasso do galope, chão novo (`tools/desenhar_arena.py`), aviso da largada sem cobrir a dica.
 >   - **Peças:** `tools/ajustar_pecas.py` conserta a arte gerada (rodar depois de gerar peças novas).
+>   - **Ícones das peças** nas cores da casa do jogador (máscara `icones/*_mascara.png` de `tools/gerar_icones_itens.py`, `ArteUi.material_da_casa`; teste `tests/ui/icones_check.gd`).
 >   - **Evolução:** `RegraProgressao` (GDScript e TypeScript): treino por faixa e recompensa de nível, com a festa em `TelaNivel` (demo `TM_TELA=nivel`). Números em `docs/ECONOMIA.md` > Revisão da evolução.
->   - **Banco novo:** `servidor.json` aponta para `yndjkvigevrxgvzktmqu`. **Falta conferir** as tabelas e o login anônimo (ver `docs/NUVEM.md`).
+>   - **Banco novo:** `servidor.json` aponta para `yndjkvigevrxgvzktmqu`. Conferido em 2026-12-24: está **vazio** e com o login anônimo desligado; falta aplicar as duas migrações e ligar o login (ver `docs/NUVEM.md`).
 >   - **Pendente:** usuário confirmar as metas de ritmo revistas; nada testado em celular real; seed do balanceamento regerado, não aplicado.
 > - **Menus e vila (2026-10-18), feito e testado:**
 >   - **Um painel por vez** (`GerenciadorPaineis`, `game/scripts/presentation/vila/gerenciador_paineis.gd`): abrir esconde o aberto (volta ao fechar), fundo escuro acima do topo e abaixo dos painéis, oferta só com tudo fechado. Teste `tests/ui/paineis_check.gd`; capturas de 19 telas com `bash tools/capturar_menus.sh <pasta>` (precisa de janela).

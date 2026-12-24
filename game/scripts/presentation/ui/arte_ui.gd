@@ -32,6 +32,22 @@ static func caixa(nome: String, margem := Vector2(10, 6), borda := -1, espelhar 
 	s.content_margin_bottom = margem.y
 	return s
 
+## Material que pinta o ícone de uma peça com as cores da casa do jogador (a
+## mesma paleta do corpo, pela máscara <ícone>_mascara.png); null sem máscara.
+static func material_da_casa(tex: Texture2D) -> ShaderMaterial:
+	var arq := tex.resource_path.trim_suffix(".png") + "_mascara.png"
+	if not tex.resource_path.begins_with(PASTA_ICONES) or not ResourceLoader.exists(arq):
+		return null
+	var jog := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Jogador") as ServicoJogador
+	var mat := ShaderMaterial.new()
+	mat.shader = CamadasPersonagem.SHADER
+	mat.set_shader_parameter("cores", PackedColorArray(CamadasPersonagem.cores_da_casa(AparenciaJogador.casa(jog) if jog and jog.tem_personagem() else {})))
+	mat.set_shader_parameter("usa_mascara", true)
+	mat.set_shader_parameter("mascara", load(arq))
+	return mat
+
+const PASTA_ICONES := "res://game/art/sprites/icones/"
+
 ## Ícone da peça pelo modelo do item (tools/gerar_icones_itens.py); null sem arte.
 static func icone_item(modelo: String) -> Texture2D:
 	var m: Dictionary = Balanceamento.ler("itens")["modelos"].get(modelo, {})

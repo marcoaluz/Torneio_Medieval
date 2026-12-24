@@ -57,7 +57,7 @@ Atualizado em 2026-12-23. O detalhe completo de cada sistema está em `docs/ESTA
 - **Parar e perguntar antes de:** gastar crédito ou mexer em serviço externo. Isso inclui PixelLab, ElevenLabs, criar projeto ou aplicar migração no Supabase, Firebase, AdMob e lojas. Tudo o que é local, faça direto.
 - **Feito:**
   - Parte 1: código 1.0–1.10. O 1.9 (APK) já exporta: `--headless --path . --export-debug "Android" build/android/torneio_medieval.apk`, com JDK 17 e SDK em `D:\DEV\Android\` (ver `docs/ANDROID.md`); falta testar num celular real.
-  - Parte 2: 2.1–2.11; 2.12 pronto no cliente; o banco foi trocado em 2026-12-23 para o projeto `yndjkvigevrxgvzktmqu` (falta conferir tabelas, login anônimo e CAPTCHA; ver `docs/NUVEM.md`).
+  - Parte 2: 2.1–2.11; 2.12 pronto no cliente; o banco foi trocado em 2026-12-23 para o projeto `yndjkvigevrxgvzktmqu` (vazio: faltam as migrações `contas_e_save` e `metricas`, o login anônimo e o CAPTCHA; ver `docs/NUVEM.md`).
   - Parte 3: 3.12–3.25, todos locais. PvP, ordens, chat, compras e anúncios estão simulados ou com provedor de teste até o servidor existir.
 - **Próximo, em ordem:**
   0. **Arte e som gerados (2026-10-14/15)** com o crédito autorizado pelo usuário: todos os sons, a voz do arauto (`00x0gOIgUbOG6wYRHdVH`), prédios, retratos, cavaleiro/cavalo/7 conjuntos em camadas nos 3 tamanhos, arena, chão da vila e interface (`docs/PERSONAGEM.md` > Geração automática; `tools/gerar_personagem*.py`, `gerar_arena.py`, `gerar_ui.py`). Geradores: `tools/gerar_sons.py`, `tools/gerar_arte.py`, `tools/montar_folhas_vila.gd`; chaves em `.chaves.env` na raiz (fora do git; nunca ler nem mostrar). Gerar de novo gasta crédito: perguntar antes. A cota do PixelLab do mês acabou em 2026-10-15; faltam 7 caparações das peças novas (`tools/gerar_pecas_novas.py`, ver ESTADO).
@@ -65,7 +65,7 @@ Atualizado em 2026-12-23. O detalhe completo de cada sistema está em `docs/ESTA
      - regra e economia em TypeScript em `supabase/functions/_shared/`, testadas com Node 24 (`cd supabase && node --test "tests/regra/*.test.ts"`) contra `tests/shared/*.json` e os cenários gravados pelo GDScript;
      - migrações em `supabase/migrations/` (rascunho, não aplicadas) e Edge Functions escritas; só publicar/aplicar o que o usuário autorizar;
      - **cliente chamando `acao` pronto e testado (2026-10-14), desligado** em `servidor.json > usar_acao`; falta PvP e social pelo servidor antes de ligar, aplicar `economia_so_servidor`, publicar na branch e a Parte 4.
-  2. **Supabase:** projeto novo desde 2026-12-23 (`yndjkvigevrxgvzktmqu`); conferir antes se tem as tabelas e o login anônimo. No projeto antigo faltava ligar CAPTCHA e apagar os usuários de teste (ver `docs/NUVEM.md`). `push` e `economia_rascunho` seguem sem aplicar. Migração nova passa por branch a partir do primeiro jogador real.
+  2. **Supabase:** projeto novo desde 2026-12-23 (`yndjkvigevrxgvzktmqu`); está vazio e com o login anônimo desligado (conferido em 2026-12-24). No projeto antigo faltava ligar CAPTCHA e apagar os usuários de teste (ver `docs/NUVEM.md`). `push` e `economia_rascunho` seguem sem aplicar. Migração nova passa por branch a partir do primeiro jogador real.
   3. **Parte 4** (4.1–4.3: espada, arco, mêlée).
 - **Fica com o usuário:** a chave do PixelLab e do ElevenLabs (em `.chaves.env`) e a curadoria do que for gerado; o personagem em camadas (A*/B*) segue o processo manual de `docs/PERSONAGEM.md`.
 - **Fim de cada prompt:** rodar a suíte, atualizar ESTADO, DECISOES e SESSOES, e fazer commit, como faz a skill `/passagem`.

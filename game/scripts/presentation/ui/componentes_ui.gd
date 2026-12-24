@@ -73,6 +73,8 @@ static func icone(nome: String, lado := 26) -> TextureRect:
 static func imagem(tex: Texture2D, lado := 26) -> TextureRect:
 	var t := TextureRect.new()
 	t.texture = tex
+	if tex:
+		t.material = ArteUi.material_da_casa(tex)
 	t.custom_minimum_size = Vector2(lado, lado)
 	t.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	t.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -214,6 +216,11 @@ static func quadro_toque(tex: Texture2D, raridade: String, lado: int, ativo := f
 static func canto(b: Button, nome_icone: String, onde: int) -> void:
 	var i := icone(nome_icone, 24)
 	i.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# O tamanho mínimo chega depois da posição: à direita ou embaixo, cresce para dentro.
+	if onde in [Control.PRESET_TOP_RIGHT, Control.PRESET_BOTTOM_RIGHT]:
+		i.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	if onde in [Control.PRESET_BOTTOM_LEFT, Control.PRESET_BOTTOM_RIGHT]:
+		i.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	i.set_anchors_and_offsets_preset(onde, Control.PRESET_MODE_MINSIZE, 4)
 	b.add_child(i)
 

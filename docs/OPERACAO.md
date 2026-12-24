@@ -1,6 +1,6 @@
 # Operação do servidor (3.10)
 
-> **Projeto trocado em 2026-12-23:** o usuário mudou de banco. O jogo aponta para o projeto `yndjkvigevrxgvzktmqu` (`game/data/servidor.json`). O que este documento diz do projeto antigo (`zhecikwngzhqajlpydrp`) não vale para o novo: nele ainda não foi conferido se existem as tabelas nem se o login anônimo e o Manual linking estão ligados. Sem isso, o jogo segue só com o save do aparelho.
+> **Projeto trocado em 2026-12-23:** o usuário mudou de banco. O jogo aponta para o projeto `yndjkvigevrxgvzktmqu` (`game/data/servidor.json`). O que este documento diz do projeto antigo (`zhecikwngzhqajlpydrp`) não vale para o novo: conferido em 2026-12-24, só leitura e com a chave publicável, ele está **vazio**: não tem `jogador`, `save_jogador`, `evento_metrica` nem `balanceamento`, e o login anônimo está desligado. Falta (com a autorização do usuário): aplicar `20261011120000_contas_e_save.sql` e `20261011120200_metricas.sql`, e ligar Anonymous sign-ins e Manual linking no painel. Até lá o jogo segue só com o save do aparelho (caso coberto em `nuvem_check`).
 
 Como publicar, observar e socorrer o servidor do Torneio Medieval. **Nada disto foi executado ainda**: o projeto Supabase (`Torneio_Medieval`, ref `zhecikwngzhqajlpydrp`, sa-east-1) só tem aplicadas as migrações `contas_e_save` e `metricas`. As regras de segurança estão na skill `supabase-jogo`; o desenho, em `docs/SERVIDOR.md`; os riscos, em `docs/AUDITORIA.md`.
 
