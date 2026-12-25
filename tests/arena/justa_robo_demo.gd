@@ -6,6 +6,8 @@ extends Node
 ## arrasta a lança <px> na vertical (negativo = sobe), segurando até a Mira;
 ## lá ele só solta (o golpe sai na altura escolhida).
 ## TM_TORNEIO=<id> (TM_INDICE=<n>): joga essa disputa do PvE em vez da justa livre.
+## TM_ESCUDO=1: ergue o escudo na Corrida. TM_FIRMAR=1: se firma na sela perto
+## do choque, depois de soltar a lança.
 
 var _lanca := float(OS.get_environment("TM_LANCA")) if OS.get_environment("TM_LANCA") != "" else 0.0
 var _arrastado := 0.0
@@ -58,6 +60,8 @@ func _process(_delta: float) -> void:
 				_dedo(true)  # o toque da batida, e o dedo fica
 			elif na_batida and not _segurando_lanca:
 				c.tocar()
+			if OS.get_environment("TM_ESCUDO") == "1" and j.jogador.t_ms >= 1000 and j.guarda_jogador == "":
+				c.alternar_guarda()
 			if _segurando_lanca and absf(_arrastado) < absf(_lanca):
 				var d := InputEventScreenDrag.new()
 				d.relative = Vector2(0, signf(_lanca) * 4.0)
@@ -70,6 +74,9 @@ func _process(_delta: float) -> void:
 					_dedo(false)
 			elif _lanca == 0.0:
 				preload("res://tests/arena/justa_check.gd").robo_mira(c, Vector2(8, -86))
+			if OS.get_environment("TM_FIRMAR") == "1" and j.solto and j.firmou == "" \
+					and j.fases.duracao_ms(JustaFases.Fase.MIRA) - j.fases.tempo_na_fase_ms <= 90:
+				c.firmar_na_sela()
 
 func _dedo(apertou: bool) -> void:
 	var e := InputEventScreenTouch.new()

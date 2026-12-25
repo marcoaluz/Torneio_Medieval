@@ -43,11 +43,16 @@ func _initialize() -> void:
 	# Justa de verdade gastando o elmo
 	var cfg := Justa.carregar_configuracao()
 	var perfil: Dictionary = Balanceamento.carregar("ia_rival")["perfis"]["agressivo"]
-	var j := Justa.new(cfg, jog.lado_para_justa(), Justa.lado_padrao(Balanceamento.carregar("padrao")), 4, perfil)
-	j.iniciar()
-	while not j.terminou():
-		j.avancar(50)
-	var fim := j.equipamento_final(true)
+	# A primeira semente (a partir da 4) em que o rival acerta o elmo do jogador.
+	var fim := {}
+	for semente in range(4, 40):
+		var j := Justa.new(cfg, jog.lado_para_justa(), Justa.lado_padrao(Balanceamento.carregar("padrao")), semente, perfil)
+		j.iniciar()
+		while not j.terminou():
+			j.avancar(50)
+		fim = j.equipamento_final(true)
+		if int(fim["elmo"]["durabilidade"]) < 180:
+			break
 	jog.registrar_justa({"equipamento_final": fim})
 	_checa("desgaste da justa vai para o inventario (elmo 180 -> %d)" % int(jog.item(elmo_id)["durabilidade"]),
 		int(jog.item(elmo_id)["durabilidade"]) == int(fim["elmo"]["durabilidade"]) and int(fim["elmo"]["durabilidade"]) < 180)

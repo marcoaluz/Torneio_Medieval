@@ -115,19 +115,18 @@ export class IaRival {
 
   /** Zona em que pretende bater nesta passada (um sorteio); o escudo alto do jogador na passada anterior puxa para o peito. */
   escolher_intencao(ultima_guarda_jogador: string): string {
+    if (!["capacete", "peito"].includes(this.perfil["zona_preferida"])) return this.perfil["zona_preferida"]; // escudo firme: não varia nem sorteia
     const variar = Math.trunc(this.perfil["mira_variar_milesimos"]);
     let chance_capacete = this.perfil["zona_preferida"] === "capacete" ? 1000 - variar : variar;
     if (ultima_guarda_jogador === "alta") chance_capacete -= Math.trunc(this.perfil["mira_le_guarda_milesimos"] ?? 0);
     return this._rng.chance_milesimos(Math.min(Math.max(chance_capacete, 0), 1000)) ? "capacete" : "peito";
   }
 
-  /** Começo da Mira: com finta_milesimos, pode trocar de alvo (um sorteio, só se o perfil tiver a chave). */
+  /** Começo da Mira: com finta_milesimos, quem mostrou a outra zona pode voltar para a preferida (um sorteio, só se o perfil tiver a chave). */
   fintar(zona: string): string {
     if (!("finta_milesimos" in this.perfil)) return zona;
-    if (this._rng.chance_milesimos(Math.min(Math.max(Math.trunc(this.perfil["finta_milesimos"]), 0), 1000))) {
-      return zona === "capacete" ? "peito" : "capacete";
-    }
-    return zona;
+    const troca = this._rng.chance_milesimos(Math.min(Math.max(Math.trunc(this.perfil["finta_milesimos"]), 0), 1000));
+    return troca && zona !== this.perfil["zona_preferida"] ? String(this.perfil["zona_preferida"]) : zona;
   }
 
   /** Ponto da mira numa zona escolhida (deslocamento_mira_px na preferida; deslocamento_por_zona_px nas outras). */

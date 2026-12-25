@@ -1,0 +1,764 @@
+{
+	"config": {
+		"galope": {
+			"_nota": "v3 (2026-12-24): largada para reacao de gente. Reagir a bandeira leva de 250 a 400 ms no celular (reacao visual mais o atraso da tela), e a perfeita ate 150 ms so saia de quem adivinhava; perfeita ate 280 e boa ate 450. A bandeira varia 1000 ms (era 350): com 350, tocar sempre no mesmo instante, sem olhar, dava 44% de perfeitas e nenhuma ruim. A Largada acaba saida_ms depois que os dois largaram (no maximo espera_ms depois da bandeira), para o cavalo sair logo depois do toque. Medido por tools/simular_jogador.gd.",
+			"folego": {
+				"base": 60.0,
+				"custo_erro": 6.0,
+				"custo_por_passada": 10.0,
+				"por_ponto_milesimos": 800.0
+			},
+			"galope": {
+				"compasso_ms": 500.0,
+				"ganho_pct": 4.0,
+				"janela_base_ms": 70.0,
+				"janela_max_ms": 180.0,
+				"janela_por_temperamento_milesimos": 1000.0,
+				"perda_perdido_pct": 4.0,
+				"perda_sem_folego_pct": 5.0,
+				"velocidade_base": 80.0,
+				"velocidade_max_cansado_pct": 100.0,
+				"velocidade_max_pct": 120.0,
+				"velocidade_min_pct": 80.0,
+				"velocidade_por_ponto_milesimos": 300.0
+			},
+			"largada": {
+				"bandeira_ms": 350.0,
+				"bandeira_variacao_ms": 1000.0,
+				"boa_ms": 450.0,
+				"bonus_precisao_pct": {
+					"boa": 0.0,
+					"perfeita": 10.0,
+					"ruim": 0.0
+				},
+				"espera_ms": 700.0,
+				"perfeita_ms": 280.0,
+				"saida_ms": 200.0,
+				"velocidade_inicial_pct": {
+					"boa": 100.0,
+					"perfeita": 115.0,
+					"ruim": 85.0
+				}
+			},
+			"pista": {
+				"distancia_mira": 150.0,
+				"distancia_total": 1000.0
+			},
+			"versao": 3.0
+		},
+		"impacto": {
+			"_nota": "Chances em milesimos (1000 = 100%). Teto suave: ate joelho_pct do teto o valor passa inteiro; acima, cada ponto rende menos e nunca passa do teto (GDD: perto do teto cada ponto rende menos). habilidade_carga_ms: tempo de Corrida ate a habilidade ativa poder ser acionada (GDD: carrega durante a corrida). v2 (3.16): habilidade tem grupo (ofensiva = ativa, botao que carrega; defensiva = passiva, dispara no impacto), familia (investida, bloqueio ou golpe_pesado: o ciclo vale pela familia) e vence (a familia que ela anula). As de conjunto (olhar_da_vigia, carga_andante, ...) sao versoes melhores de uma familia. GDD: nenhuma chega a 100% (bloqueio no maximo 70%, ativas uma vez por justa). v3 (2026-10-17): a largada da passada de quem bate define a base por zona e o teto da chance de derrubar (derrubada.por_largada); os modificadores (forca menos equilibrio, velocidade, ritmo, poder da lanca, defesa da peca, habilidades, exposicao, reducao) somam por cima, sem mudar, e o teto suave usa o teto da largada. Sem largada vale ruim (nao largou). v4 (2026-12-24): derrubada.firmeza (o ritmo do galope de quem leva o golpe, acima ou abaixo de neutro_milesimos, vezes por_ritmo_milesimos, tira ou soma na chance de ele cair), derrubada.guardas (soma por zona mirada quando quem leva ergueu a guarda: escudo alto abre o peito e segura melhor o golpe nele) e derrubada_bonus_milesimos das ativas maior: com 80 e 40 a habilidade nao mudava o resultado (tools/simular_jogador.gd). v5 (2026-12-25): firmar = o jogador, depois de soltar a lanca na Mira, toca para se segurar na sela no choque; dentro de janela_ms antes do fim da Mira tira reducao_milesimos.boa da chance de cair, dentro de perfeita_ms tira reducao_milesimos.perfeita; antes disso e cedo e nao vale (so a primeira tentativa da passada conta). Quem segura o dedo ate o fim da Mira nao pode firmar.",
+			"bloqueio": {
+				"base_milesimos": 50.0,
+				"teto_milesimos": 400.0,
+				"vira_zona": "escudo",
+				"zonas": [
+					"capacete",
+					"peito"
+				]
+			},
+			"dano": {
+				"base_por_zona": {
+					"capacete": 20.0,
+					"cavalo": 8.0,
+					"escudo": 10.0,
+					"peito": 15.0
+				},
+				"defesa_reduz_por_ponto_milesimos": 500.0,
+				"lanca_por_contato": 4.0,
+				"minimo": 1.0,
+				"peca_por_zona": {
+					"capacete": "elmo",
+					"cavalo": "peitoral_cavalo",
+					"escudo": "escudo",
+					"peito": "peitoral"
+				},
+				"velocidade_por_pct_milesimos": 10.0
+			},
+			"derrubada": {
+				"_nota": "Base e teto por largada (GDD, A justa > Pontuacao). Alvo com status medios: capacete perto de 50-55% na perfeita, 30% na boa, 2% na ruim (tools/simular_derrubada.gd).",
+				"defesa_peca_milesimos": 2.0,
+				"firmeza": {
+					"neutro_milesimos": 750.0,
+					"por_ritmo_milesimos": 500.0
+				},
+				"forca_menos_equilibrio_milesimos": 3.0,
+				"guardas": {
+					"alta": {
+						"escudo": -60.0,
+						"peito": 150.0
+					}
+				},
+				"poder_lanca_milesimos": 2.0,
+				"por_largada": {
+					"boa": {
+						"base_por_zona_milesimos": {
+							"capacete": 250.0,
+							"escudo": 90.0,
+							"peito": 200.0
+						},
+						"teto_milesimos": 450.0
+					},
+					"perfeita": {
+						"base_por_zona_milesimos": {
+							"capacete": 450.0,
+							"escudo": 180.0,
+							"peito": 380.0
+						},
+						"teto_milesimos": 750.0
+					},
+					"ruim": {
+						"base_por_zona_milesimos": {
+							"capacete": 40.0,
+							"escudo": 10.0,
+							"peito": 30.0
+						},
+						"teto_milesimos": 80.0
+					}
+				},
+				"ritmo_max_milesimos": 40.0,
+				"velocidade_por_pct_milesimos": 4.0
+			},
+			"falta": {
+				"faltas_para_desclassificar": 2.0,
+				"penalidade_pontos": 2.0,
+				"zona": "cavalo"
+			},
+			"firmar": {
+				"janela_ms": 350.0,
+				"perfeita_ms": 120.0,
+				"reducao_milesimos": {
+					"boa": 75.0,
+					"perfeita": 150.0
+				}
+			},
+			"habilidade_carga_ms": 1000.0,
+			"habilidades": {
+				"baluarte_real": {
+					"bloqueio_milesimos": 700.0,
+					"dano_bonus_pct": 0.0,
+					"derrubada_bonus_milesimos": 0.0,
+					"familia": "bloqueio",
+					"grupo": "defensiva",
+					"tipo": "passiva",
+					"vence": "golpe_pesado"
+				},
+				"bloqueio": {
+					"bloqueio_milesimos": 600.0,
+					"dano_bonus_pct": 0.0,
+					"derrubada_bonus_milesimos": 0.0,
+					"familia": "bloqueio",
+					"grupo": "defensiva",
+					"tipo": "passiva",
+					"vence": "golpe_pesado"
+				},
+				"carga_andante": {
+					"bloqueio_milesimos": 0.0,
+					"dano_bonus_pct": 10.0,
+					"derrubada_bonus_milesimos": 230.0,
+					"familia": "investida",
+					"grupo": "ofensiva",
+					"tipo": "ativa",
+					"vence": "bloqueio"
+				},
+				"fantasma_do_corcel": {
+					"_nota": "Conjunto corcel_ancestral. O cavalo segura o tranco da propria carga: -8% na chance de quem a tem ser derrubado (os bonus ofensivos vao de 13% a 26%, numa passada so). Familia bloqueio (a investida a anula), mas nao anula ninguem.",
+					"bloqueio_milesimos": 0.0,
+					"dano_bonus_pct": 0.0,
+					"derrubada_bonus_milesimos": 0.0,
+					"derrubada_reducao_milesimos": 80.0,
+					"familia": "bloqueio",
+					"grupo": "defensiva",
+					"tipo": "passiva",
+					"vence": ""
+				},
+				"furia_do_dragao": {
+					"bloqueio_milesimos": 0.0,
+					"dano_bonus_pct": 80.0,
+					"derrubada_bonus_milesimos": 170.0,
+					"familia": "golpe_pesado",
+					"grupo": "ofensiva",
+					"tipo": "ativa",
+					"vence": "investida"
+				},
+				"golpe_do_campeao": {
+					"_nota": "Conjunto campeao_invicto. Golpe pesado arriscado: derruba mais que o golpe pesado (210 contra 130, abaixo da lanca do sol) e fere bem (55%, abaixo da furia do dragao), mas quem usa fica 12% mais facil de derrubar na passada em que acionou.",
+					"bloqueio_milesimos": 0.0,
+					"dano_bonus_pct": 55.0,
+					"derrubada_bonus_milesimos": 210.0,
+					"exposicao_milesimos": 120.0,
+					"familia": "golpe_pesado",
+					"grupo": "ofensiva",
+					"tipo": "ativa",
+					"vence": "investida"
+				},
+				"golpe_pesado": {
+					"bloqueio_milesimos": 0.0,
+					"dano_bonus_pct": 50.0,
+					"derrubada_bonus_milesimos": 130.0,
+					"familia": "golpe_pesado",
+					"grupo": "ofensiva",
+					"tipo": "ativa",
+					"vence": "investida"
+				},
+				"investida": {
+					"bloqueio_milesimos": 0.0,
+					"dano_bonus_pct": 0.0,
+					"derrubada_bonus_milesimos": 200.0,
+					"familia": "investida",
+					"grupo": "ofensiva",
+					"tipo": "ativa",
+					"vence": "bloqueio"
+				},
+				"lanca_do_sol": {
+					"bloqueio_milesimos": 0.0,
+					"dano_bonus_pct": 20.0,
+					"derrubada_bonus_milesimos": 260.0,
+					"familia": "investida",
+					"grupo": "ofensiva",
+					"tipo": "ativa",
+					"vence": "bloqueio"
+				},
+				"manto_do_corvo": {
+					"_nota": "Conjunto corvo_sombrio. Bloqueio entre o olhar da vigia (650) e o baluarte real (700).",
+					"bloqueio_milesimos": 660.0,
+					"dano_bonus_pct": 0.0,
+					"derrubada_bonus_milesimos": 0.0,
+					"familia": "bloqueio",
+					"grupo": "defensiva",
+					"tipo": "passiva",
+					"vence": "golpe_pesado"
+				},
+				"martelo_negro": {
+					"bloqueio_milesimos": 0.0,
+					"dano_bonus_pct": 65.0,
+					"derrubada_bonus_milesimos": 150.0,
+					"familia": "golpe_pesado",
+					"grupo": "ofensiva",
+					"tipo": "ativa",
+					"vence": "investida"
+				},
+				"mira_do_falcao": {
+					"_nota": "Conjunto falcao_justa. Amplia as zonas da Mira em 8% (a largada perfeita da 10%), como a precisao, em toda passada. Familia bloqueio (a investida a anula no impacto, onde ela nao tem efeito), mas nao anula ninguem.",
+					"bloqueio_milesimos": 0.0,
+					"dano_bonus_pct": 0.0,
+					"derrubada_bonus_milesimos": 0.0,
+					"familia": "bloqueio",
+					"grupo": "defensiva",
+					"precisao_bonus_pct": 8.0,
+					"tipo": "passiva",
+					"vence": ""
+				},
+				"olhar_da_vigia": {
+					"bloqueio_milesimos": 650.0,
+					"dano_bonus_pct": 0.0,
+					"derrubada_bonus_milesimos": 0.0,
+					"familia": "bloqueio",
+					"grupo": "defensiva",
+					"tipo": "passiva",
+					"vence": "golpe_pesado"
+				}
+			},
+			"pontos": {
+				"capacete": 3.0,
+				"cavalo": 0.0,
+				"erro": 0.0,
+				"escudo": 1.0,
+				"peito": 2.0
+			},
+			"teto_suave_joelho_pct": 70.0,
+			"versao": 5.0
+		},
+		"justa": {
+			"_nota": "fases_ms.corrida e o teto da Corrida; ela termina antes quando os cavaleiros chegam ao ponto da Mira (galope.json, pista). fases_ms.largada tambem e teto: ela acaba quando os dois largam (galope.json, largada: saida_ms e espera_ms); precisa caber bandeira_ms + bandeira_variacao_ms + espera_ms",
+			"fases_ms": {
+				"apresentacao": 2000.0,
+				"corrida": 6000.0,
+				"impacto": 2000.0,
+				"largada": 2100.0,
+				"mira": 2000.0
+			},
+			"passadas": 3.0,
+			"passadas_extras_max": 1.0,
+			"versao": 3.0
+		},
+		"mira": {
+			"_nota": "Zonas em px do quadro 160x160 do cavaleiro (origem no chao entre as patas, x para a frente, y para cima negativo), retangulos [x, y, largura, altura]. Ordem de prioridade: a primeira zona que contem o ponto vence. Precisao aumenta so as zonas que pontuam; o cavalo (falta) nao cresce. Precisa bater com a arte (cavaleiro.tscn). v2 (3.16): o crescimento pela precisao tem teto suave (joelho_pct do maximo passa inteiro; acima, cada ponto rende menos). GDD: acerto ate o teto, perto dele cada ponto rende menos. v3 (2026-10-15): zonas medidas na arte do PixelLab (tools/gerar_personagem.py): escudo pequeno no ombro cobre a metade de tras do peito; a frente e a parte de baixo do tronco ficam expostas. v4 (2026-12-24): guardas = quanto cada guarda do rival (ia_rival.json) desloca as zonas, em px [x, y]; alta leva o escudo para o capacete e abre o peito. A arena move o desenho do escudo o mesmo tanto.",
+			"guardas": {
+				"alta": {
+					"escudo": [
+						6.0,
+						-22.0
+					]
+				}
+			},
+			"limites_ponta": [
+				-90.0,
+				-200.0,
+				180.0,
+				200.0
+			],
+			"oscilacao": {
+				"amplitude_px": 3.0,
+				"frequencia_x_milesimos": 1300.0,
+				"frequencia_y_milesimos": 1700.0
+			},
+			"ponta_inicial": [
+				40.0,
+				-165.0
+			],
+			"precisao": {
+				"crescimento_max_pct": 50.0,
+				"crescimento_por_ponto_milesimos": 400.0,
+				"joelho_pct": 70.0
+			},
+			"versao": 4.0,
+			"zonas": [
+				{
+					"cresce": true,
+					"nome": "escudo",
+					"retangulos": [
+						[
+							-3.0,
+							-113.0,
+							16.0,
+							22.0
+						]
+					]
+				},
+				{
+					"cresce": true,
+					"nome": "capacete",
+					"retangulos": [
+						[
+							2.0,
+							-140.0,
+							20.0,
+							24.0
+						]
+					]
+				},
+				{
+					"cresce": true,
+					"nome": "peito",
+					"retangulos": [
+						[
+							-3.0,
+							-114.0,
+							24.0,
+							34.0
+						]
+					]
+				},
+				{
+					"cresce": false,
+					"nome": "cavalo",
+					"retangulos": [
+						[
+							-55.0,
+							-88.0,
+							105.0,
+							40.0
+						],
+						[
+							45.0,
+							-104.0,
+							33.0,
+							36.0
+						],
+						[
+							-72.0,
+							-85.0,
+							17.0,
+							30.0
+						]
+					]
+				}
+			]
+		}
+	},
+	"descricao": "Justa com IA que mostra a intenção pela lança e finta, jogador que ergue o escudo quando a lança mostra o capacete e se firma 200 ms antes do choque.",
+	"entradas": [
+		[
+			3169,
+			"tocar",
+			0,
+			0
+		],
+		[
+			3425,
+			"guarda",
+			1,
+			0
+		],
+		[
+			3925,
+			"tocar",
+			0,
+			0
+		],
+		[
+			4425,
+			"tocar",
+			0,
+			0
+		],
+		[
+			4925,
+			"tocar",
+			0,
+			0
+		],
+		[
+			5425,
+			"tocar",
+			0,
+			0
+		],
+		[
+			5925,
+			"tocar",
+			0,
+			0
+		],
+		[
+			6425,
+			"tocar",
+			0,
+			0
+		],
+		[
+			6925,
+			"tocar",
+			0,
+			0
+		],
+		[
+			7186,
+			"mirar",
+			80,
+			-860
+		],
+		[
+			7186,
+			"soltar",
+			0,
+			0
+		],
+		[
+			8986,
+			"firmar",
+			0,
+			0
+		],
+		[
+			14404,
+			"tocar",
+			0,
+			0
+		],
+		[
+			15317,
+			"tocar",
+			0,
+			0
+		],
+		[
+			15817,
+			"tocar",
+			0,
+			0
+		],
+		[
+			16317,
+			"tocar",
+			0,
+			0
+		],
+		[
+			16817,
+			"tocar",
+			0,
+			0
+		],
+		[
+			17317,
+			"tocar",
+			0,
+			0
+		],
+		[
+			17817,
+			"tocar",
+			0,
+			0
+		],
+		[
+			18317,
+			"tocar",
+			0,
+			0
+		],
+		[
+			18817,
+			"tocar",
+			0,
+			0
+		],
+		[
+			18822,
+			"mirar",
+			80,
+			-860
+		],
+		[
+			18822,
+			"soltar",
+			0,
+			0
+		],
+		[
+			20622,
+			"firmar",
+			0,
+			0
+		],
+		[
+			26192,
+			"tocar",
+			0,
+			0
+		],
+		[
+			26649,
+			"guarda",
+			1,
+			0
+		],
+		[
+			27149,
+			"tocar",
+			0,
+			0
+		],
+		[
+			27649,
+			"tocar",
+			0,
+			0
+		],
+		[
+			28149,
+			"tocar",
+			0,
+			0
+		],
+		[
+			28649,
+			"tocar",
+			0,
+			0
+		],
+		[
+			29149,
+			"tocar",
+			0,
+			0
+		],
+		[
+			29649,
+			"tocar",
+			0,
+			0
+		],
+		[
+			30149,
+			"tocar",
+			0,
+			0
+		],
+		[
+			30649,
+			"tocar",
+			0,
+			0
+		],
+		[
+			30668,
+			"mirar",
+			80,
+			-860
+		],
+		[
+			30668,
+			"soltar",
+			0,
+			0
+		],
+		[
+			32468,
+			"firmar",
+			0,
+			0
+		]
+	],
+	"eventos": [
+		"fase|anterior=5|fase=0|passada=1|t=0",
+		"fase|anterior=0|fase=1|passada=1|t=2000",
+		"bandeira|passada=1|t=3069",
+		"largada|passada=1|qualidade=perfeita|queimada=false|reacao_ms=100|t=3169|tocou=true",
+		"largada_rival|passada=1|qualidade=perfeita|reacao_ms=156|t=3225",
+		"fase|anterior=1|fase=2|passada=1|t=3425",
+		"guarda_rival|guarda=|passada=1|t=3425",
+		"intencao_rival|passada=1|t=3425|zona=capacete",
+		"guarda_jogador|guarda=alta|passada=1|t=3425",
+		"toque|batida=1|desvio_ms=0|folego=90|passada=1|resultado=no_tempo|t=3925|velocidade=112",
+		"toque_rival|batida=1|desvio_ms=18|folego=90|passada=1|resultado=no_tempo|t=3943|velocidade=112",
+		"toque_rival|batida=2|desvio_ms=-38|folego=90|passada=1|resultado=no_tempo|t=4387|velocidade=114",
+		"toque|batida=2|desvio_ms=0|folego=90|passada=1|resultado=no_tempo|t=4425|velocidade=114",
+		"toque|batida=3|desvio_ms=0|folego=90|passada=1|resultado=no_tempo|t=4925|velocidade=114",
+		"toque_rival|batida=3|desvio_ms=73|folego=90|passada=1|resultado=no_tempo|t=4998|velocidade=114",
+		"toque|batida=4|desvio_ms=0|folego=90|passada=1|resultado=no_tempo|t=5425|velocidade=114",
+		"toque_rival|batida=4|desvio_ms=10|folego=90|passada=1|resultado=no_tempo|t=5435|velocidade=114",
+		"toque_rival|batida=5|desvio_ms=-23|folego=90|passada=1|resultado=no_tempo|t=5902|velocidade=114",
+		"toque|batida=5|desvio_ms=0|folego=90|passada=1|resultado=no_tempo|t=5925|velocidade=114",
+		"toque|batida=6|desvio_ms=0|folego=90|passada=1|resultado=no_tempo|t=6425|velocidade=114",
+		"toque_rival|batida=6|desvio_ms=30|folego=90|passada=1|resultado=no_tempo|t=6455|velocidade=114",
+		"toque|batida=7|desvio_ms=0|folego=90|passada=1|resultado=no_tempo|t=6925|velocidade=114",
+		"toque_rival|batida=7|desvio_ms=0|folego=90|passada=1|resultado=perdido|t=7045|velocidade=111",
+		"corrida_fim|distancia_jogador_mil=425254|distancia_rival_mil=424856|passada=1|ritmo_jogador_milesimos=1000|t=7186|velocidade_jogador=114|velocidade_rival=111",
+		"fase|anterior=2|fase=3|passada=1|t=7186",
+		"finta_rival|passada=1|t=7186|zona=peito",
+		"soltou|passada=1|t=7186|t_mira_ms=0|x=80|y=-860",
+		"firmou|antes_ms=200|passada=1|qualidade=boa|t=8986",
+		"golpe|automatico=false|passada=1|sem_golpe=false|t=9186|t_mira_ms=0|x=80|y=-860|zona=peito",
+		"impacto|derrubado=3|desclassificado=0|faltas_jogador=0|faltas_rival=0|jogador={ \"zona\": \"peito\", \"zona_final\": \"peito\", \"bloqueado\": false, \"bloqueio_por\": \"\", \"falta\": false, \"pontos\": 2, \"chance_derrubar_milesimos\": 447, \"derrubou\": true, \"habilidade\": \"\", \"habilidades\": [], \"habilidade_bloqueio\": \"\", \"dano\": { \"peitoral\": 18 }, \"dano_lanca\": 4 }|passada=1|rival={ \"zona\": \"peito\", \"zona_final\": \"peito\", \"bloqueado\": false, \"bloqueio_por\": \"\", \"falta\": false, \"pontos\": 2, \"chance_derrubar_milesimos\": 428, \"derrubou\": true, \"habilidade\": \"\", \"habilidades\": [], \"habilidade_bloqueio\": \"\", \"dano\": { \"peitoral\": 17 }, \"dano_lanca\": 4 }|t=9186",
+		"fase|anterior=3|fase=4|passada=1|t=9186",
+		"passada|derrubado=3|desclassificado=0|passada=1|pontos_jogador=2|pontos_rival=2|t=11186",
+		"fase|anterior=4|fase=0|passada=2|t=11186",
+		"fase|anterior=0|fase=1|passada=2|t=13186",
+		"bandeira|passada=2|t=14304",
+		"largada|passada=2|qualidade=perfeita|queimada=false|reacao_ms=100|t=14404|tocou=true",
+		"largada_rival|passada=2|qualidade=boa|reacao_ms=313|t=14617",
+		"fase|anterior=1|fase=2|passada=2|t=14817",
+		"guarda_rival|guarda=|passada=2|t=14817",
+		"intencao_rival|passada=2|t=14817|zona=peito",
+		"toque_rival|batida=1|desvio_ms=-35|folego=80|passada=2|resultado=no_tempo|t=15282|velocidade=98",
+		"toque|batida=1|desvio_ms=0|folego=80|passada=2|resultado=no_tempo|t=15317|velocidade=112",
+		"toque_rival|batida=2|desvio_ms=-46|folego=80|passada=2|resultado=no_tempo|t=15771|velocidade=101",
+		"toque|batida=2|desvio_ms=0|folego=80|passada=2|resultado=no_tempo|t=15817|velocidade=114",
+		"toque|batida=3|desvio_ms=0|folego=80|passada=2|resultado=no_tempo|t=16317|velocidade=114",
+		"toque_rival|batida=3|desvio_ms=0|folego=80|passada=2|resultado=perdido|t=16437|velocidade=98",
+		"toque_rival|batida=4|desvio_ms=-29|folego=80|passada=2|resultado=no_tempo|t=16788|velocidade=101",
+		"toque|batida=4|desvio_ms=0|folego=80|passada=2|resultado=no_tempo|t=16817|velocidade=114",
+		"toque|batida=5|desvio_ms=0|folego=80|passada=2|resultado=no_tempo|t=17317|velocidade=114",
+		"toque_rival|batida=5|desvio_ms=0|folego=80|passada=2|resultado=perdido|t=17437|velocidade=98",
+		"toque_rival|batida=6|desvio_ms=-24|folego=80|passada=2|resultado=no_tempo|t=17793|velocidade=101",
+		"toque|batida=6|desvio_ms=0|folego=80|passada=2|resultado=no_tempo|t=17817|velocidade=114",
+		"toque|batida=7|desvio_ms=0|folego=80|passada=2|resultado=no_tempo|t=18317|velocidade=114",
+		"toque_rival|batida=7|desvio_ms=0|folego=80|passada=2|resultado=perdido|t=18437|velocidade=98",
+		"toque|batida=8|desvio_ms=0|folego=80|passada=2|resultado=no_tempo|t=18817|velocidade=114",
+		"corrida_fim|distancia_jogador_mil=453070|distancia_rival_mil=396981|passada=2|ritmo_jogador_milesimos=1000|t=18822|velocidade_jogador=114|velocidade_rival=98",
+		"fase|anterior=2|fase=3|passada=2|t=18822",
+		"soltou|passada=2|t=18822|t_mira_ms=0|x=80|y=-860",
+		"firmou|antes_ms=200|passada=2|qualidade=boa|t=20622",
+		"golpe|automatico=false|passada=2|sem_golpe=false|t=20822|t_mira_ms=0|x=80|y=-860|zona=peito",
+		"impacto|derrubado=0|desclassificado=0|faltas_jogador=0|faltas_rival=0|jogador={ \"zona\": \"peito\", \"zona_final\": \"peito\", \"bloqueado\": false, \"bloqueio_por\": \"\", \"falta\": false, \"pontos\": 2, \"chance_derrubar_milesimos\": 574, \"derrubou\": false, \"habilidade\": \"\", \"habilidades\": [], \"habilidade_bloqueio\": \"\", \"dano\": { \"peitoral\": 18 }, \"dano_lanca\": 4 }|passada=2|rival={ \"zona\": \"peito\", \"zona_final\": \"peito\", \"bloqueado\": false, \"bloqueio_por\": \"\", \"falta\": false, \"pontos\": 2, \"chance_derrubar_milesimos\": 34, \"derrubou\": false, \"habilidade\": \"\", \"habilidades\": [], \"habilidade_bloqueio\": \"\", \"dano\": { \"peitoral\": 15 }, \"dano_lanca\": 4 }|t=20822",
+		"fase|anterior=3|fase=4|passada=2|t=20822",
+		"passada|derrubado=0|desclassificado=0|passada=2|pontos_jogador=2|pontos_rival=2|t=22822",
+		"fase|anterior=4|fase=0|passada=3|t=22822",
+		"fase|anterior=0|fase=1|passada=3|t=24822",
+		"bandeira|passada=3|t=26092",
+		"largada|passada=3|qualidade=perfeita|queimada=false|reacao_ms=100|t=26192|tocou=true",
+		"largada_rival|passada=3|qualidade=boa|reacao_ms=357|t=26449",
+		"fase|anterior=1|fase=2|passada=3|t=26649",
+		"guarda_rival|guarda=|passada=3|t=26649",
+		"intencao_rival|passada=3|t=26649|zona=capacete",
+		"guarda_jogador|guarda=alta|passada=3|t=26649",
+		"toque_rival|batida=1|desvio_ms=-35|folego=70|passada=3|resultado=no_tempo|t=27114|velocidade=98",
+		"toque|batida=1|desvio_ms=0|folego=70|passada=3|resultado=no_tempo|t=27149|velocidade=112",
+		"toque|batida=2|desvio_ms=0|folego=70|passada=3|resultado=no_tempo|t=27649|velocidade=114",
+		"toque_rival|batida=2|desvio_ms=0|folego=70|passada=3|resultado=perdido|t=27769|velocidade=95",
+		"toque_rival|batida=3|desvio_ms=-26|folego=70|passada=3|resultado=no_tempo|t=28123|velocidade=98",
+		"toque|batida=3|desvio_ms=0|folego=70|passada=3|resultado=no_tempo|t=28149|velocidade=114",
+		"toque|batida=4|desvio_ms=0|folego=70|passada=3|resultado=no_tempo|t=28649|velocidade=114",
+		"toque_rival|batida=4|desvio_ms=13|folego=70|passada=3|resultado=no_tempo|t=28662|velocidade=101",
+		"toque|batida=5|desvio_ms=0|folego=70|passada=3|resultado=no_tempo|t=29149|velocidade=114",
+		"toque_rival|batida=5|desvio_ms=0|folego=70|passada=3|resultado=perdido|t=29269|velocidade=98",
+		"toque_rival|batida=6|desvio_ms=-15|folego=70|passada=3|resultado=no_tempo|t=29634|velocidade=101",
+		"toque|batida=6|desvio_ms=0|folego=70|passada=3|resultado=no_tempo|t=29649|velocidade=114",
+		"toque|batida=7|desvio_ms=0|folego=70|passada=3|resultado=no_tempo|t=30149|velocidade=114",
+		"toque_rival|batida=7|desvio_ms=0|folego=70|passada=3|resultado=perdido|t=30269|velocidade=98",
+		"toque_rival|batida=8|desvio_ms=-78|folego=70|passada=3|resultado=no_tempo|t=30571|velocidade=101",
+		"toque|batida=8|desvio_ms=0|folego=70|passada=3|resultado=no_tempo|t=30649|velocidade=114",
+		"corrida_fim|distancia_jogador_mil=454666|distancia_rival_mil=395431|passada=3|ritmo_jogador_milesimos=1000|t=30668|velocidade_jogador=114|velocidade_rival=101",
+		"fase|anterior=2|fase=3|passada=3|t=30668",
+		"finta_rival|passada=3|t=30668|zona=peito",
+		"soltou|passada=3|t=30668|t_mira_ms=0|x=80|y=-860",
+		"firmou|antes_ms=200|passada=3|qualidade=boa|t=32468",
+		"golpe|automatico=false|passada=3|sem_golpe=false|t=32668|t_mira_ms=0|x=80|y=-860|zona=peito",
+		"impacto|derrubado=2|desclassificado=0|faltas_jogador=0|faltas_rival=0|jogador={ \"zona\": \"peito\", \"zona_final\": \"peito\", \"bloqueado\": false, \"bloqueio_por\": \"\", \"falta\": false, \"pontos\": 2, \"chance_derrubar_milesimos\": 556, \"derrubou\": true, \"habilidade\": \"\", \"habilidades\": [], \"habilidade_bloqueio\": \"\", \"dano\": { \"peitoral\": 18 }, \"dano_lanca\": 4 }|passada=3|rival={ \"zona\": \"peito\", \"zona_final\": \"peito\", \"bloqueado\": false, \"bloqueio_por\": \"\", \"falta\": false, \"pontos\": 2, \"chance_derrubar_milesimos\": 199, \"derrubou\": false, \"habilidade\": \"\", \"habilidades\": [], \"habilidade_bloqueio\": \"\", \"dano\": { \"peitoral\": 15 }, \"dano_lanca\": 4 }|t=32668",
+		"fase|anterior=3|fase=4|passada=3|t=32668",
+		"passada|derrubado=2|desclassificado=0|passada=3|pontos_jogador=2|pontos_rival=2|t=34668",
+		"fase|anterior=4|fase=5|passada=3|t=34668",
+		"fim|motivo=derrubada|placar_jogador=6|placar_rival=6|t=34668|vencedor=1"
+	],
+	"lado_jogador": {
+		"cavaleiro": {
+			"equilibrio": 50.0,
+			"forca": 50.0,
+			"precisao": 50.0
+		},
+		"cavalo": {
+			"folego": 50.0,
+			"temperamento": 50.0,
+			"velocidade": 50.0
+		}
+	},
+	"lado_rival": {
+		"cavaleiro": {
+			"equilibrio": 50.0,
+			"forca": 50.0,
+			"precisao": 50.0
+		},
+		"cavalo": {
+			"folego": 50.0,
+			"temperamento": 50.0,
+			"velocidade": 50.0
+		}
+	},
+	"perfil": {
+		"acelera": "cedo",
+		"deslocamento_mira_px": [
+			9.0,
+			0.0
+		],
+		"deslocamento_por_zona_px": {
+			"capacete": [
+				0.0,
+				0.0
+			],
+			"peito": [
+				9.0,
+				0.0
+			]
+		},
+		"desvio_medio_ms": 0.0,
+		"desvio_variacao_ms": 90.0,
+		"erro_mira_px": 9.0,
+		"finta_milesimos": 500,
+		"guarda_alta_milesimos": 450.0,
+		"guarda_aprende_milesimos": 350.0,
+		"habilidade_batida": 4.0,
+		"largada_boa_milesimos": 550.0,
+		"largada_perfeita_milesimos": 300.0,
+		"largada_ruim_atraso_ms": 200.0,
+		"metade_batidas": 5.0,
+		"mira_le_guarda_milesimos": 300.0,
+		"mira_variar_milesimos": 500,
+		"perder_batida_milesimos": 120.0,
+		"zona_preferida": "peito"
+	},
+	"semente": 907,
+	"versao": 1
+}

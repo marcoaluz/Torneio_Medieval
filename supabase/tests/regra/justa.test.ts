@@ -60,6 +60,8 @@ function repetir(j: Justa, entradas: [number, string, number, number][], pedaco:
       case "mirar": j.mirar({ x: Math.trunc(e[2]), y: Math.trunc(e[3]) }); break;
       case "soltar": anotar(j.soltar()); break;
       case "habilidade": anotar(j.ativar_habilidade()); break;
+      case "guarda": anotar(j.definir_guarda(Math.trunc(e[2]) === 1)); break;
+      case "firmar": anotar(j.firmar()); break;
       case "rival_mirar": j.rival_mirar({ x: Math.trunc(e[2]), y: Math.trunc(e[3]) }); break;
     }
   }
@@ -91,6 +93,17 @@ describe("justa completa (gravações do GDScript)", () => {
       assert.deepEqual(repetir(j, g["entradas"], pedaco), g["eventos"], `pedaco ${pedaco}`);
     }
     assert.ok((g["eventos"] as string[]).some((e) => e.startsWith("habilidade|") && e.includes("passada=3")), "a ativa saiu na 3a passada");
+  });
+
+  test("com IA: escudo do jogador, intenção e finta do rival, firmar na sela", () => {
+    const g = carregar_casos("justa_referencia_guarda_firmar");
+    for (const pedaco of [0, 17]) {
+      const j = new Justa(g["config"], g["lado_jogador"], g["lado_rival"], Math.trunc(g["semente"]), g["perfil"]);
+      assert.deepEqual(repetir(j, g["entradas"], pedaco), g["eventos"], `pedaco ${pedaco}`);
+    }
+    for (const tipo of ["finta_rival", "guarda_jogador", "firmou", "intencao_rival"]) {
+      assert.ok((g["eventos"] as string[]).some((e) => e.startsWith(tipo + "|")), tipo);
+    }
   });
 
   test("dados do jogo validos juntos", () => {

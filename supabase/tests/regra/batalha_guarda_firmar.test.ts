@@ -188,17 +188,18 @@ describe("intenção e finta do rival", () => {
     assert.equal(ia.escolher_intencao("alta"), "peito");
   });
 
-  test("finta troca o alvo; sem a chave não sorteia", () => {
+  test("finta volta para a zona preferida; sem a chave não sorteia", () => {
     const ia = new IaRival({ ...perfis["equilibrado"], finta_milesimos: 1000 }, 1);
-    assert.equal(ia.fintar("capacete"), "peito");
-    assert.equal(ia.fintar("peito"), "capacete");
+    assert.equal(ia.fintar("capacete"), "peito", "mostrou o capacete e bate no peito, o preferido");
+    assert.equal(ia.fintar("peito"), "peito", "mostrando a preferida, nunca troca");
+    assert.equal(new IaRival({ ...perfis["equilibrado"], zona_preferida: "escudo" }, 1).escolher_intencao(""), "escudo");
     const sem = { ...perfis["equilibrado"] };
     delete sem["finta_milesimos"];
     assert.equal(new IaRival(sem, 1).fintar("peito"), "peito");
   });
 
   test("a intenção sai no começo da Corrida, a finta no começo da Mira", () => {
-    const { eventos } = jogar(11, { ...perfis["equilibrado"], finta_milesimos: 1000 });
+    const { eventos } = jogar(11, { ...perfis["equilibrado"], mira_variar_milesimos: 1000, finta_milesimos: 1000 });
     const intencao = eventos.find((e) => e["tipo"] === "intencao_rival");
     const finta = eventos.find((e) => e["tipo"] === "finta_rival");
     assert.ok(intencao && finta);

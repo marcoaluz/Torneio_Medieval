@@ -123,20 +123,22 @@ func tem_intencao() -> bool:
 ## na passada anterior, mira_le_guarda_milesimos puxa para o peito (ele espera
 ## o escudo alto de novo). Um sorteio.
 func escolher_intencao(ultima_guarda_jogador: String) -> String:
+	if not perfil["zona_preferida"] in ["capacete", "peito"]:
+		return perfil["zona_preferida"]  # quem bate no escudo (escudo firme) não varia nem sorteia
 	var variar := int(perfil["mira_variar_milesimos"])
 	var chance_capacete := 1000 - variar if perfil["zona_preferida"] == "capacete" else variar
 	if ultima_guarda_jogador == "alta":
 		chance_capacete -= int(perfil.get("mira_le_guarda_milesimos", 0))
 	return "capacete" if _rng.chance_milesimos(clampi(chance_capacete, 0, 1000)) else "peito"
 
-## No começo da Mira, com finta_milesimos, o rival pode trocar de alvo (um
-## sorteio, só se o perfil tiver a chave).
+## No começo da Mira, com finta_milesimos, o rival que mostrou a outra zona
+## pode voltar para a preferida (a lança mentiu). Mostrando a preferida, ele
+## nunca troca. Um sorteio, só se o perfil tiver a chave.
 func fintar(zona: String) -> String:
 	if not perfil.has("finta_milesimos"):
 		return zona
-	if _rng.chance_milesimos(clampi(int(perfil["finta_milesimos"]), 0, 1000)):
-		return "peito" if zona == "capacete" else "capacete"
-	return zona
+	var troca := _rng.chance_milesimos(clampi(int(perfil["finta_milesimos"]), 0, 1000))
+	return str(perfil["zona_preferida"]) if troca and zona != perfil["zona_preferida"] else zona
 
 ## Ponto da mira numa zona escolhida: na zona preferida usa
 ## deslocamento_mira_px; nas outras, deslocamento_por_zona_px (ou nenhum).
