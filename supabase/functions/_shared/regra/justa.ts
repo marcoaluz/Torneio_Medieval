@@ -103,12 +103,19 @@ export class Justa {
   qualidade_largada_rival = "";
   /** Guarda do rival nesta passada ("" = escudo no lugar, "alta" = no capacete). */
   guarda_rival = "";
+  /** Guarda do jogador nesta passada ("" ou "alta"); trava no começo da Mira. */
+  guarda_jogador = "";
+  /** Firmar na sela nesta passada: "" (não tentou), "perfeita", "boa" ou "cedo". */
+  firmou = "";
+  /** Zona em que o rival pretende bater nesta passada ("" = zona preferida fixa). */
+  intencao_rival = "";
   ia: IaRival | null = null;
   ia_jogador: IaRival | null = null;
 
   private _rival_largada_ms = -1;
   private _rival_largou = false;
   private _ultimo_golpe = "";
+  private _ultima_guarda_jogador = "";
   private _plano_rival: number[] = [];
   private _plano_ix = 0;
   private _jog_largada_ms = -1;
@@ -198,6 +205,24 @@ export class Justa {
   }
 
   /** Golpe do rival (IA): ponto no quadro do jogador. Só na Mira; o último antes do choque vale. */
+  /** Ergue (alta) ou baixa o escudo do jogador. Só na Corrida e com mira.json > guardas.alta; a Mira usa a última escolha. */
+  definir_guarda(alta: boolean): Evento[] {
+    if (this.fases.fase !== Fase.CORRIDA || !tem(this._cfg["mira"]["guardas"] ?? {}, "alta")) return [];
+    const g = alta ? "alta" : "";
+    if (g === this.guarda_jogador) return [];
+    this.guarda_jogador = g;
+    return [{ tipo: "guarda_jogador", passada: this.fases.passada, guarda: g, t: this.fases.tempo_total_ms }];
+  }
+
+  /** Firmar na sela: só na Mira, depois de soltar a lança, uma vez por passada. */
+  firmar(): Evento[] {
+    const fm = this._cfg["impacto"]["firmar"] ?? {};
+    if (this.fases.fase !== Fase.MIRA || !this.solto || this.firmou !== "" || Object.keys(fm).length === 0) return [];
+    const antes = this.fases.duracao_ms(Fase.MIRA) - this.fases.tempo_na_fase_ms;
+    this.firmou = Impacto.qualidade_firmar(this._cfg["impacto"], antes);
+    return [{ tipo: "firmou", passada: this.fases.passada, qualidade: this.firmou, antes_ms: antes, t: this.fases.tempo_total_ms }];
+  }
+
   rival_mirar(ponto: Ponto): void {
     if (this.fases.fase !== Fase.MIRA) return;
     this.ponta_rival = Mira.limitar(this._cfg["mira"], ponto);
@@ -373,6 +398,9 @@ export class Justa {
           this.habilidade_na_passada_jogador = false;
           this.habilidade_na_passada_rival = false;
           this.guarda_rival = "";
+          this.guarda_jogador = "";
+          this.firmou = "";
+          this.intencao_rival = "";
           break;
         case Fase.LARGADA: {
           const l = this._cfg["galope"]["largada"];
@@ -415,6 +443,10 @@ export class Justa {
               this.guarda_rival = this.ia.escolher_guarda(this._ultimo_golpe);
               saida.push({ tipo: "guarda_rival", passada: this.fases.passada, guarda: this.guarda_rival, t: this.fases.tempo_total_ms });
             }
+            if (this.ia.tem_intencao()) {
+              this.intencao_rival = this.ia.escolher_intencao(this._ultima_guarda_jogador);
+              saida.push({ tipo: "intencao_rival", passada: this.fases.passada, zona: this.intencao_rival, t: this.fases.tempo_total_ms });
+            }
           } else {
             this.rival.nova_passada("boa");
           }
@@ -431,7 +463,18 @@ export class Justa {
           this.rival_mirou = false;
           this.precisao_jogador = Impacto.precisao_efetiva(this.lado_jogador);
           this.precisao_rival = Impacto.precisao_efetiva(this.lado_rival);
-          if (this.ia) this.rival_mirar(this.ia.ponto_mira(this._cfg["mira"]));
+          if (this.ia) {
+            if (this.intencao_rival !== "") {
+              const z = this.ia.fintar(this.intencao_rival);
+              if (z !== this.intencao_rival) {
+                this.intencao_rival = z;
+                saida.push({ tipo: "finta_rival", passada: this.fases.passada, zona: z, t: this.fases.tempo_total_ms });
+              }
+              this.rival_mirar(this.ia.ponto_mira_na_zona(this._cfg["mira"], this.intencao_rival));
+            } else {
+              this.rival_mirar(this.ia.ponto_mira(this._cfg["mira"]));
+            }
+          }
           if (this.ia_jogador) {
             this.mirar(this.ia_jogador.ponto_mira(this._cfg["mira"]));
             saida.push(...this.soltar());
@@ -461,7 +504,7 @@ export class Justa {
       if (this.qualidade_largada_rival !== "") {
         bonus_rival += Math.trunc(this._cfg["galope"]["largada"]["bonus_precisao_pct"][this.qualidade_largada_rival]);
       }
-      zona_rival = Mira.zona_no_ponto(this._cfg["mira"], this.ponta_rival, this.precisao_rival, bonus_rival);
+      zona_rival = Mira.zona_no_ponto(this._cfg["mira"], this.ponta_rival, this.precisao_rival, bonus_rival, this.guarda_jogador);
     }
     const entrada = {
       jogador: this._golpeador(this.lado_jogador, golpe["zona"], this.jogador, this.habilidade_na_passada_jogador, this.qualidade_largada),
@@ -469,6 +512,9 @@ export class Justa {
         this.qualidade_largada_rival !== "" ? this.qualidade_largada_rival : "boa"),
     };
     entrada["rival"]["guarda"] = this.guarda_rival;
+    entrada["jogador"]["guarda"] = this.guarda_jogador;
+    entrada["jogador"]["firmar_milesimos"] = Impacto.reducao_firmar(this._cfg["impacto"], this.firmou);
+    this._ultima_guarda_jogador = this.guarda_jogador;
     const res = Impacto.resolver(this._cfg["impacto"], entrada, this._rng);
     this.ultimo_impacto = res;
     const rj = res["jogador"];

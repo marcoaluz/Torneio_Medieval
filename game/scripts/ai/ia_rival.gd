@@ -20,6 +20,9 @@ extends RefCounted
 ## capacete e abre o peito (mira.json > guardas). guarda_alta_milesimos é a
 ## chance de base; guarda_aprende_milesimos soma se o último golpe do jogador
 ## foi no capacete e subtrai se foi no peito (o rival aprende a mira).
+## Intenção (opcional): com mira_variar_milesimos, no começo da Corrida o
+## rival sorteia onde vai bater (1 sorteio, depois da guarda) e, com
+## finta_milesimos, pode trocar no começo da Mira (1 sorteio, antes da mira).
 
 const MASCARA_SEMENTE := 0x5DEECE66
 
@@ -109,6 +112,43 @@ func escolher_guarda(ultimo_golpe: String) -> String:
 	elif ultimo_golpe == "peito":
 		chance -= aprende
 	return "alta" if _rng.chance_milesimos(clampi(chance, 0, 1000)) else ""
+
+## Intenção de mira por passada (opcional: mira_variar_milesimos no perfil).
+## Sem ela, o rival bate sempre na zona preferida.
+func tem_intencao() -> bool:
+	return perfil.has("mira_variar_milesimos")
+
+## Zona em que o rival pretende bater nesta passada: a preferida, ou a outra
+## (capacete ou peito) com mira_variar_milesimos. Se o jogador ergueu o escudo
+## na passada anterior, mira_le_guarda_milesimos puxa para o peito (ele espera
+## o escudo alto de novo). Um sorteio.
+func escolher_intencao(ultima_guarda_jogador: String) -> String:
+	var variar := int(perfil["mira_variar_milesimos"])
+	var chance_capacete := 1000 - variar if perfil["zona_preferida"] == "capacete" else variar
+	if ultima_guarda_jogador == "alta":
+		chance_capacete -= int(perfil.get("mira_le_guarda_milesimos", 0))
+	return "capacete" if _rng.chance_milesimos(clampi(chance_capacete, 0, 1000)) else "peito"
+
+## No começo da Mira, com finta_milesimos, o rival pode trocar de alvo (um
+## sorteio, só se o perfil tiver a chave).
+func fintar(zona: String) -> String:
+	if not perfil.has("finta_milesimos"):
+		return zona
+	if _rng.chance_milesimos(clampi(int(perfil["finta_milesimos"]), 0, 1000)):
+		return "peito" if zona == "capacete" else "capacete"
+	return zona
+
+## Ponto da mira numa zona escolhida: na zona preferida usa
+## deslocamento_mira_px; nas outras, deslocamento_por_zona_px (ou nenhum).
+## Mesmo erro e mesmos sorteios de ponto_mira.
+func ponto_mira_na_zona(cfg_mira: Dictionary, zona: String) -> Vector2i:
+	var desl: Variant = perfil["deslocamento_mira_px"] if zona == perfil["zona_preferida"] \
+		else perfil.get("deslocamento_por_zona_px", {}).get(zona, [0, 0])
+	var centro := centro_da_zona(cfg_mira, zona) + Vector2i(int(desl[0]) * 10, int(desl[1]) * 10)
+	var erro := int(perfil["erro_mira_px"]) * 10
+	var dx := _variacao(erro)
+	var dy := _variacao(erro)
+	return centro + Vector2i(dx, dy)
 
 ## Ponto da mira (décimos de px do quadro do alvo): centro da zona preferida
 ## mais o deslocamento do perfil, com erro em x e em y.

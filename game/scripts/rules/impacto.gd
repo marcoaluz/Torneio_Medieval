@@ -11,6 +11,9 @@ extends RefCounted
 ##       no máximo uma ofensiva e uma defensiva). O formato antigo
 ##       habilidade: {nome, ativa} vale como lista de uma.
 ##     guarda: "alta" ou "" (opcional; onde esse lado pôs o escudo),
+##     firmar_milesimos: quanto esse lado, ao levar o golpe, tira da chance de
+##       cair por ter se firmado na sela no choque (opcional; a Justa calcula
+##       com impacto.json > firmar),
 ##     zona: "capacete" | "peito" | "escudo" | "cavalo" | "erro" (da Mira),
 ##     velocidade, velocidade_nominal (do galope, no fim da corrida),
 ##     ritmo_milesimos (0 a 1000),
@@ -83,6 +86,9 @@ static func validar(cfg: Dictionary) -> String:
 		var pl: Variant = cfg["derrubada"]["por_largada"].get(q)
 		if not pl is Dictionary or not pl.get("base_por_zona_milesimos") is Dictionary or not pl.has("teto_milesimos"):
 			return "falta \"derrubada.por_largada.%s\" (base_por_zona_milesimos e teto_milesimos)" % q
+	var fm: Variant = cfg.get("firmar", {})
+	if not fm is Dictionary or (not fm.is_empty() and not (fm.has("janela_ms") and fm.has("perfeita_ms") and fm.has("reducao_milesimos"))):
+		return "\"firmar\" precisa de janela_ms, perfeita_ms e reducao_milesimos"
 	var fz: Variant = cfg["derrubada"].get("firmeza", {})
 	if not fz is Dictionary or (not fz.is_empty() and not (fz.has("neutro_milesimos") and fz.has("por_ritmo_milesimos"))):
 		return "\"derrubada.firmeza\" precisa de neutro_milesimos e por_ritmo_milesimos"
@@ -237,6 +243,7 @@ static func _golpe(cfg: Dictionary, a: Dictionary, d: Dictionary, ha: Array[Stri
 		chance -= stat(equip_d, peca, "defesa") * int(dr["defesa_peca_milesimos"])
 		chance -= firmeza(cfg, int(d.get("ritmo_milesimos", 0)))
 		chance += int(dr.get("guardas", {}).get(str(d.get("guarda", "")), {}).get(zona, 0))
+		chance -= maxi(int(d.get("firmar_milesimos", 0)), 0)  # quem leva se firmou na sela na hora do choque
 		chance += _soma(cfg, ha, "derrubada_bonus_milesimos")
 		chance += _soma(cfg, hd, "exposicao_milesimos")  # o defensor arriscou (golpe do campeão)
 		chance -= _soma(cfg, hd, "derrubada_reducao_milesimos")  # o defensor segura melhor (fantasma do corcel)
@@ -246,6 +253,22 @@ static func _golpe(cfg: Dictionary, a: Dictionary, d: Dictionary, ha: Array[Stri
 
 	_aplicar_dano(cfg, r, a, d, zf, ha)
 	return r
+
+## Qualidade do firmar na sela pelo tempo que faltava para o choque (ms):
+## "perfeita" até firmar.perfeita_ms, "boa" até firmar.janela_ms, senão "cedo".
+static func qualidade_firmar(cfg: Dictionary, antes_ms: int) -> String:
+	var f: Dictionary = cfg.get("firmar", {})
+	if f.is_empty() or antes_ms < 0:
+		return "cedo"
+	if antes_ms <= int(f["perfeita_ms"]):
+		return "perfeita"
+	if antes_ms <= int(f["janela_ms"]):
+		return "boa"
+	return "cedo"
+
+## Milésimos que o firmar tira da chance de cair (0 sem firmar ou "cedo").
+static func reducao_firmar(cfg: Dictionary, qualidade: String) -> int:
+	return int(cfg.get("firmar", {}).get("reducao_milesimos", {}).get(qualidade, 0))
 
 ## Quanto o compasso de quem leva o golpe tira da chance de ele cair (milésimos;
 ## negativo = perdeu o compasso e cai mais fácil). 0 sem derrubada.firmeza.

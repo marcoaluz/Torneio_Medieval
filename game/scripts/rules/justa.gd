@@ -14,7 +14,13 @@ extends RefCounted
 ##   Corrida: tocar() galopa; ativar_habilidade() liga a habilidade ativa
 ##            (Investida, Golpe Pesado) nesta passada, uma vez por justa,
 ##            depois de `impacto.habilidade_carga_ms` de Corrida (carrega)
+##   Corrida: definir_guarda(alta) ergue ou baixa o escudo do jogador nesta
+##            passada (mira.json > guardas; trava quando a Mira começa)
 ##   Mira: mirar(ponto) segura e move a ponta da lança; soltar() trava o golpe.
+##         Depois de soltar, firmar() se segura na sela para o choque: dentro
+##         de impacto.json > firmar > janela_ms antes do fim da Mira tira da
+##         chance de cair (perfeita nos últimos perfeita_ms); antes disso é
+##         "cedo" e não vale. Só a primeira tentativa da passada conta.
 ##         Se ainda estiver segurando quando a Mira acaba, o golpe sai onde a
 ##         ponta estiver (automatico); se nunca segurou, o golpe é "erro".
 ## A Corrida termina quando a soma das distâncias chega ao ponto da Mira
@@ -53,6 +59,11 @@ extends RefCounted
 ##   {tipo:"habilidade", passada, lado, nome}  (ativa acionada)
 ##   {tipo:"largada_rival", passada, qualidade, reacao_ms}
 ##   {tipo:"guarda_rival", passada, guarda}  (só com IA que tem guarda; "alta" ou "")
+##   {tipo:"guarda_jogador", passada, guarda}  (o jogador ergueu ou baixou o escudo)
+##   {tipo:"intencao_rival", passada, zona}  (IA com mira_variar_milesimos: onde
+##        pretende bater, mostrado pela altura da lança na Corrida)
+##   {tipo:"finta_rival", passada, zona}  (começo da Mira: a IA trocou de alvo)
+##   {tipo:"firmou", passada, qualidade ("perfeita" | "boa" | "cedo"), antes_ms}
 ##   {tipo:"toque_rival", passada, resultado, batida, desvio_ms, velocidade, folego}
 ##   {tipo:"impacto", passada, jogador, rival, faltas_jogador, faltas_rival,
 ##        derrubado, desclassificado}  (jogador/rival = resultado de Impacto.resolver)
@@ -90,12 +101,19 @@ var ultimo_impacto: Dictionary
 var qualidade_largada_rival := ""
 ## Guarda do rival nesta passada ("" = escudo no lugar, "alta" = no capacete).
 var guarda_rival := ""
+## Guarda do jogador nesta passada ("" ou "alta"); trava no começo da Mira.
+var guarda_jogador := ""
+## Firmar na sela nesta passada: "" (não tentou), "perfeita", "boa" ou "cedo".
+var firmou := ""
+## Zona em que o rival pretende bater nesta passada ("" = zona preferida fixa).
+var intencao_rival := ""
 var ia: IaRival
 var ia_jogador: IaRival
 
 var _rival_largada_ms := -1  ## instante (na Largada) do toque do rival; -1 = não toca
 var _rival_largou := false
 var _ultimo_golpe := ""  ## zona do golpe anterior do jogador (a IA aprende com ela)
+var _ultima_guarda_jogador := ""  ## guarda do jogador na passada anterior (a IA lê)
 var _plano_rival: Array[int] = []
 var _plano_ix := 0
 var _jog_largada_ms := -1
@@ -242,6 +260,25 @@ func rival_ativar_habilidade() -> Array[Dictionary]:
 	habilidade_usada_rival = true
 	habilidade_na_passada_rival = true
 	return [{"tipo": "habilidade", "passada": fases.passada, "lado": "rival", "nome": nome, "t": fases.tempo_total_ms}]
+
+## Ergue (alta = true) ou baixa o escudo do jogador. Só na Corrida e só se
+## mira.json tiver a guarda "alta"; a Mira usa a última escolha.
+func definir_guarda(alta: bool) -> Array[Dictionary]:
+	if fases.fase != JustaFases.Fase.CORRIDA or not _cfg["mira"].get("guardas", {}).has("alta"):
+		return []
+	var g := "alta" if alta else ""
+	if g == guarda_jogador:
+		return []
+	guarda_jogador = g
+	return [{"tipo": "guarda_jogador", "passada": fases.passada, "guarda": g, "t": fases.tempo_total_ms}]
+
+## Firmar na sela: só na Mira, depois de soltar a lança, uma vez por passada.
+func firmar() -> Array[Dictionary]:
+	if fases.fase != JustaFases.Fase.MIRA or not solto or firmou != "" or _cfg["impacto"].get("firmar", {}).is_empty():
+		return []
+	var antes := fases.duracao_ms(JustaFases.Fase.MIRA) - fases.tempo_na_fase_ms
+	firmou = Impacto.qualidade_firmar(_cfg["impacto"], antes)
+	return [{"tipo": "firmou", "passada": fases.passada, "qualidade": firmou, "antes_ms": antes, "t": fases.tempo_total_ms}]
 
 ## Golpe do rival (IA): ponto no quadro do jogador, em décimos de px. Só na
 ## Mira; o último antes do choque vale.
@@ -419,6 +456,9 @@ func _observar(eventos: Array[Dictionary]) -> Array[Dictionary]:
 				habilidade_na_passada_jogador = false
 				habilidade_na_passada_rival = false
 				guarda_rival = ""
+				guarda_jogador = ""
+				firmou = ""
+				intencao_rival = ""
 			JustaFases.Fase.LARGADA:
 				var l: Dictionary = _cfg["galope"]["largada"]
 				bandeira_ms = int(l["bandeira_ms"]) + _rng.inteiro(0, int(l["bandeira_variacao_ms"]))
@@ -456,6 +496,9 @@ func _observar(eventos: Array[Dictionary]) -> Array[Dictionary]:
 					if ia.tem_guarda():
 						guarda_rival = ia.escolher_guarda(_ultimo_golpe)
 						saida.append({"tipo": "guarda_rival", "passada": fases.passada, "guarda": guarda_rival, "t": fases.tempo_total_ms})
+					if ia.tem_intencao():
+						intencao_rival = ia.escolher_intencao(_ultima_guarda_jogador)
+						saida.append({"tipo": "intencao_rival", "passada": fases.passada, "zona": intencao_rival, "t": fases.tempo_total_ms})
 				else:
 					rival.nova_passada("boa")
 				if ia_jogador:
@@ -470,7 +513,14 @@ func _observar(eventos: Array[Dictionary]) -> Array[Dictionary]:
 				precisao_jogador = Impacto.precisao_efetiva(lado_jogador)
 				precisao_rival = Impacto.precisao_efetiva(lado_rival)
 				if ia:
-					rival_mirar(ia.ponto_mira(_cfg["mira"]))
+					if intencao_rival != "":
+						var z := ia.fintar(intencao_rival)
+						if z != intencao_rival:
+							intencao_rival = z
+							saida.append({"tipo": "finta_rival", "passada": fases.passada, "zona": z, "t": fases.tempo_total_ms})
+						rival_mirar(ia.ponto_mira_na_zona(_cfg["mira"], intencao_rival))
+					else:
+						rival_mirar(ia.ponto_mira(_cfg["mira"]))
 				if ia_jogador:
 					mirar(ia_jogador.ponto_mira(_cfg["mira"]))
 					saida.append_array(soltar())
@@ -495,13 +545,16 @@ func _resolver_impacto(golpe: Dictionary, t: int) -> Dictionary:
 		var bonus_rival := precisao_de_habilidades(lado_rival)
 		if qualidade_largada_rival != "":
 			bonus_rival += int(_cfg["galope"]["largada"]["bonus_precisao_pct"][qualidade_largada_rival])
-		zona_rival = Mira.zona_no_ponto(_cfg["mira"], ponta_rival, precisao_rival, bonus_rival)
+		zona_rival = Mira.zona_no_ponto(_cfg["mira"], ponta_rival, precisao_rival, bonus_rival, guarda_jogador)
 	var entrada := {
 		"jogador": _golpeador(lado_jogador, golpe["zona"], jogador, habilidade_na_passada_jogador, qualidade_largada),
 		"rival": _golpeador(lado_rival, zona_rival, rival, habilidade_na_passada_rival,
 			qualidade_largada_rival if qualidade_largada_rival != "" else "boa"),
 	}
 	entrada["rival"]["guarda"] = guarda_rival
+	entrada["jogador"]["guarda"] = guarda_jogador
+	entrada["jogador"]["firmar_milesimos"] = Impacto.reducao_firmar(_cfg["impacto"], firmou)
+	_ultima_guarda_jogador = guarda_jogador
 	var res := Impacto.resolver(_cfg["impacto"], entrada, _rng)
 	ultimo_impacto = res
 	var rj: Dictionary = res["jogador"]

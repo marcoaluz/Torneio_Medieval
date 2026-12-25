@@ -1,6 +1,6 @@
 {
-	"versao": 4,
-	"_nota": "Chances em milesimos (1000 = 100%). Teto suave: ate joelho_pct do teto o valor passa inteiro; acima, cada ponto rende menos e nunca passa do teto (GDD: perto do teto cada ponto rende menos). habilidade_carga_ms: tempo de Corrida ate a habilidade ativa poder ser acionada (GDD: carrega durante a corrida). v2 (3.16): habilidade tem grupo (ofensiva = ativa, botao que carrega; defensiva = passiva, dispara no impacto), familia (investida, bloqueio ou golpe_pesado: o ciclo vale pela familia) e vence (a familia que ela anula). As de conjunto (olhar_da_vigia, carga_andante, ...) sao versoes melhores de uma familia. GDD: nenhuma chega a 100% (bloqueio no maximo 70%, ativas uma vez por justa). v3 (2026-10-17): a largada da passada de quem bate define a base por zona e o teto da chance de derrubar (derrubada.por_largada); os modificadores (forca menos equilibrio, velocidade, ritmo, poder da lanca, defesa da peca, habilidades, exposicao, reducao) somam por cima, sem mudar, e o teto suave usa o teto da largada. Sem largada vale ruim (nao largou). v4 (2026-12-24): derrubada.firmeza (o ritmo do galope de quem leva o golpe, acima ou abaixo de neutro_milesimos, vezes por_ritmo_milesimos, tira ou soma na chance de ele cair), derrubada.guardas (soma por zona mirada quando quem leva ergueu a guarda: escudo alto abre o peito e segura melhor o golpe nele) e derrubada_bonus_milesimos das ativas maior: com 80 e 40 a habilidade nao mudava o resultado (tools/simular_jogador.gd).",
+	"versao": 5,
+	"_nota": "Chances em milesimos (1000 = 100%). Teto suave: ate joelho_pct do teto o valor passa inteiro; acima, cada ponto rende menos e nunca passa do teto (GDD: perto do teto cada ponto rende menos). habilidade_carga_ms: tempo de Corrida ate a habilidade ativa poder ser acionada (GDD: carrega durante a corrida). v2 (3.16): habilidade tem grupo (ofensiva = ativa, botao que carrega; defensiva = passiva, dispara no impacto), familia (investida, bloqueio ou golpe_pesado: o ciclo vale pela familia) e vence (a familia que ela anula). As de conjunto (olhar_da_vigia, carga_andante, ...) sao versoes melhores de uma familia. GDD: nenhuma chega a 100% (bloqueio no maximo 70%, ativas uma vez por justa). v3 (2026-10-17): a largada da passada de quem bate define a base por zona e o teto da chance de derrubar (derrubada.por_largada); os modificadores (forca menos equilibrio, velocidade, ritmo, poder da lanca, defesa da peca, habilidades, exposicao, reducao) somam por cima, sem mudar, e o teto suave usa o teto da largada. Sem largada vale ruim (nao largou). v4 (2026-12-24): derrubada.firmeza (o ritmo do galope de quem leva o golpe, acima ou abaixo de neutro_milesimos, vezes por_ritmo_milesimos, tira ou soma na chance de ele cair), derrubada.guardas (soma por zona mirada quando quem leva ergueu a guarda: escudo alto abre o peito e segura melhor o golpe nele) e derrubada_bonus_milesimos das ativas maior: com 80 e 40 a habilidade nao mudava o resultado (tools/simular_jogador.gd). v5 (2026-12-25): firmar = o jogador, depois de soltar a lanca na Mira, toca para se segurar na sela no choque; dentro de janela_ms antes do fim da Mira tira reducao_milesimos.boa da chance de cair, dentro de perfeita_ms tira reducao_milesimos.perfeita; antes disso e cedo e nao vale (so a primeira tentativa da passada conta). Quem segura o dedo ate o fim da Mira nao pode firmar.",
 	"pontos": {
 		"capacete": 3,
 		"peito": 2,
@@ -14,6 +14,14 @@
 		"faltas_para_desclassificar": 2
 	},
 	"teto_suave_joelho_pct": 70,
+	"firmar": {
+		"janela_ms": 350,
+		"perfeita_ms": 120,
+		"reducao_milesimos": {
+			"perfeita": 150,
+			"boa": 75
+		}
+	},
 	"bloqueio": {
 		"zonas": [
 			"capacete",

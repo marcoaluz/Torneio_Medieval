@@ -35,6 +35,11 @@ extends Node
 ## começa da altura escolhida na Corrida, e o dedo que já estava arrastando a
 ## lança quando a Mira chega passa a segurar sem precisar tocar de novo.
 ## A ponta segue o dedo com uma inércia leve (mola), na Corrida e na Mira.
+## Guarda do jogador: o botão do escudo (InterfaceJusta) ergue ou baixa o
+## escudo na Corrida; a Mira usa a última escolha. A lança do rival na Corrida
+## mostra onde ele pretende bater (alta = capacete), e ele pode fintar no
+## começo da Mira. Firmar na sela: depois de soltar a lança na Mira, um toque
+## perto do choque (impacto.json > firmar) segura o cavaleiro na sela.
 ## A zona sob a ponta brilha de leve no próprio rival. A altura da lança antes
 ## da Mira não muda o resultado: o golpe sai do ponto que a Mira manda à regra.
 
@@ -64,6 +69,14 @@ signal impacto_resolvido(passada: int, jogador: Dictionary, rival: Dictionary, d
 signal habilidade_ativada(passada: int, lado: String, nome: String)
 ## Começo da Mira: onde o rival pôs o escudo ("alta" = no capacete, peito aberto; "" = no lugar).
 signal guarda_mostrada(passada: int, guarda: String)
+## O jogador ergueu ("alta") ou baixou ("") o escudo na Corrida.
+signal guarda_jogador_mudou(passada: int, guarda: String)
+## Começo da Corrida: onde o rival pretende bater ("capacete" ou "peito").
+signal intencao_rival_mostrada(passada: int, zona: String)
+## Começo da Mira: o rival trocou de alvo.
+signal rival_fintou(passada: int, zona: String)
+## O jogador tentou se firmar na sela: "perfeita", "boa" ou "cedo".
+signal firmou_na_sela(passada: int, qualidade: String)
 signal passada_terminou(passada: int, pontos_jogador: int, pontos_rival: int, derrubado: JustaFases.Lado)
 signal justa_terminou(vencedor: JustaFases.Lado, motivo: String, placar_jogador: int, placar_rival: int)
 
@@ -128,6 +141,9 @@ signal justa_terminou(vencedor: JustaFases.Lado, motivo: String, placar_jogador:
 ## Na Corrida, inclinação da lança (graus) por px de altura escolhida, até o
 ## rival chegar perto (aí ela aponta para o ponto de verdade).
 @export var lanca_corrida_graus_por_px := 0.22
+## Na Corrida, inclinação (graus) da lança do rival que mostra onde ele
+## pretende bater: negativo sobe (capacete). Perto, ela aponta para o alvo.
+@export var rival_intencao_graus := {"capacete": -11.0, "peito": 3.0}
 
 var justa: Justa
 ## Atributos de cada lado: {cavaleiro, cavalo, equipamento, habilidade}.
@@ -190,6 +206,7 @@ var _tempo_mira := 0.0
 var _tempo_desde_fim := 0.0
 var _preparou := false  ## gesto do rival já recolhido nesta Mira
 var _guarda := ""  ## guarda do rival nesta passada (evento guarda_rival)
+var _intencao := ""  ## onde o rival pretende bater nesta passada (evento intencao_rival)
 var _golpeou := false   ## estocada dos dois já disparada nesta Mira
 var _apresentou := false  ## a Apresentação já passou do rival para o jogador
 
@@ -431,6 +448,26 @@ func aplicar_ajuste(arquivo: String, dados: Dictionary) -> void:
 	alvo.clear()
 	alvo.merge(dados.duplicate(true))
 
+## Botão do escudo (Corrida): ergue ou baixa o escudo do jogador.
+func alternar_guarda() -> void:
+	if justa == null or justa.terminou() or fase() != JustaFases.Fase.CORRIDA:
+		return
+	var erguer := justa.guarda_jogador == ""
+	var ev := justa.definir_guarda(erguer)
+	if not ev.is_empty():
+		_gravar_mira_pendente()
+		entradas.append([justa.fases.tempo_total_ms, "guarda", 1 if erguer else 0, 0])
+	_despachar(ev)
+
+## Mira, depois de soltar: toque para se firmar na sela no choque.
+func firmar_na_sela() -> void:
+	if justa == null or justa.terminou():
+		return
+	var ev := justa.firmar()
+	if not ev.is_empty():
+		_entrada("firmar")
+	_despachar(ev)
+
 ## Botão de habilidade (Corrida): liga a habilidade ativa nesta passada.
 func ativar_habilidade() -> void:
 	if justa and not justa.terminou():
@@ -513,7 +550,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if fase() == JustaFases.Fase.MIRA:
 		if event is InputEventScreenTouch:
 			if event.pressed:
-				segurar_mira()
+				if justa.solto:
+					firmar_na_sela()
+				else:
+					segurar_mira()
 			else:
 				soltar_mira()
 			get_viewport().set_input_as_handled()
@@ -545,7 +585,10 @@ func _despachar(eventos: Array[Dictionary]) -> void:
 				_ao_entrar_na_fase(e["fase"])
 				fase_mudou.emit(e["fase"], e["anterior"], p)
 				match e["fase"]:
-					JustaFases.Fase.APRESENTACAO: apresentacao_comecou.emit(p)
+					JustaFases.Fase.APRESENTACAO:
+						_intencao = ""
+						arena.jogador.erguer_escudo(Vector2.ZERO)
+						apresentacao_comecou.emit(p)
 					JustaFases.Fase.LARGADA: largada_comecou.emit(p)
 					JustaFases.Fase.CORRIDA: corrida_comecou.emit(p)
 					JustaFases.Fase.MIRA:
@@ -554,6 +597,17 @@ func _despachar(eventos: Array[Dictionary]) -> void:
 					JustaFases.Fase.IMPACTO: impacto_comecou.emit(p)
 			"guarda_rival":
 				_guarda = e["guarda"]
+			"guarda_jogador":
+				arena.jogador.erguer_escudo(Vector2(Mira.deslocamento_da_guarda(_cfg["mira"], e["guarda"], "escudo")))
+				guarda_jogador_mudou.emit(p, e["guarda"])
+			"intencao_rival":
+				_intencao = e["zona"]
+				intencao_rival_mostrada.emit(p, e["zona"])
+			"finta_rival":
+				_intencao = e["zona"]
+				rival_fintou.emit(p, e["zona"])
+			"firmou":
+				firmou_na_sela.emit(p, e["qualidade"])
 			"bandeira":
 				arena.arauto.baixar()
 				bandeira_baixou.emit(p)
@@ -836,7 +890,11 @@ func _apontar_lancas() -> void:
 		var dy := (_base_mira.y - float(Mira.ponta_inicial(_cfg["mira"]).y)) / 10.0
 		var inclinada := deg_to_rad(dy * lanca_corrida_graus_por_px)
 		j.mira_lanca = lerpf(inclinada, j.angulo_para(lanca_no_mundo()), peso)
-	r.mira_lanca = r.angulo_para(j.ponto_alvo("Peito")) * peso
+	# A lança do rival mostra a intenção dele na Corrida (alta = capacete);
+	# perto, aponta para o alvo que ele escolheu.
+	var alvo := "Capacete" if _intencao == "capacete" else "Peito"
+	var mostra := deg_to_rad(float(rival_intencao_graus.get(_intencao, 0.0))) if f == JustaFases.Fase.CORRIDA else 0.0
+	r.mira_lanca = lerpf(mostra, r.angulo_para(j.ponto_alvo(alvo)), peso)
 
 func _golpear() -> void:
 	_golpeou = true

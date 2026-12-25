@@ -52,6 +52,10 @@ export function validar(cfg: Cfg): string {
       return `falta "derrubada.por_largada.${q}" (base_por_zona_milesimos e teto_milesimos)`;
     }
   }
+  const fm = cfg["firmar"] ?? {};
+  if (typeof fm !== "object" || (Object.keys(fm).length > 0 && !("janela_ms" in fm && "perfeita_ms" in fm && "reducao_milesimos" in fm))) {
+    return '"firmar" precisa de janela_ms, perfeita_ms e reducao_milesimos';
+  }
   const fz = cfg["derrubada"]["firmeza"] ?? {};
   if (typeof fz !== "object" || (Object.keys(fz).length > 0 && !("neutro_milesimos" in fz && "por_ritmo_milesimos" in fz))) {
     return '"derrubada.firmeza" precisa de neutro_milesimos e por_ritmo_milesimos';
@@ -218,6 +222,7 @@ function _golpe(cfg: Cfg, a: Dados, d: Dados, ha: string[], hd: string[], rng: A
     chance -= stat(equip_d, peca, "defesa") * Math.trunc(dr["defesa_peca_milesimos"]);
     chance -= firmeza(cfg, Math.trunc(d["ritmo_milesimos"] ?? 0));
     chance += Math.trunc(((dr["guardas"] ?? {})[String(d["guarda"] ?? "")] ?? {})[zona] ?? 0);
+    chance -= Math.max(Math.trunc(d["firmar_milesimos"] ?? 0), 0); // quem leva se firmou na sela na hora do choque
     chance += _soma(cfg, ha, "derrubada_bonus_milesimos");
     chance += _soma(cfg, hd, "exposicao_milesimos"); // o defensor arriscou (golpe do campeão)
     chance -= _soma(cfg, hd, "derrubada_reducao_milesimos"); // o defensor segura melhor (fantasma do corcel)
@@ -228,6 +233,20 @@ function _golpe(cfg: Cfg, a: Dados, d: Dados, ha: string[], hd: string[], rng: A
 
   _aplicar_dano(cfg, r, a, d, zf, ha);
   return r;
+}
+
+/** Qualidade do firmar na sela pelo tempo que faltava para o choque: "perfeita", "boa" ou "cedo". */
+export function qualidade_firmar(cfg: Cfg, antes_ms: number): string {
+  const f = cfg["firmar"];
+  if (typeof f !== "object" || f === null || Object.keys(f).length === 0 || antes_ms < 0) return "cedo";
+  if (antes_ms <= Math.trunc(f["perfeita_ms"])) return "perfeita";
+  if (antes_ms <= Math.trunc(f["janela_ms"])) return "boa";
+  return "cedo";
+}
+
+/** Milésimos que o firmar tira da chance de cair (0 sem firmar ou "cedo"). */
+export function reducao_firmar(cfg: Cfg, qualidade: string): number {
+  return Math.trunc(((cfg["firmar"] ?? {})["reducao_milesimos"] ?? {})[qualidade] ?? 0);
 }
 
 /** Quanto o compasso de quem leva o golpe tira da chance de ele cair (milésimos; negativo = cai mais fácil). */

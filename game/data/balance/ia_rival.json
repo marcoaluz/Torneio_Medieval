@@ -1,10 +1,23 @@
 {
-	"versao": 3,
-	"_nota": "Perfis da IA do rival. Tempos em ms, erros de mira em px do quadro do alvo, chances em milesimos. 'acelera': 'cedo' = toca todas as batidas ate metade_batidas e depois uma sim, uma nao; 'tarde' = o contrario. habilidade_batida: batida da corrida em que aciona a habilidade ativa (0 = nunca). deslocamento_mira_px: [x, y] somado ao centro da zona (o centro do peito fica atras do escudo pequeno do ombro; a parte livre e a frente do tronco). v2 (2026-10-17): a largada sai do perfil: largada_perfeita_milesimos e largada_boa_milesimos (o resto e ruim), com o instante sorteado dentro da faixa de galope.json > largada; a ruim atrasa ate largada_ruim_atraso_ms depois da faixa boa. Campeoes somam ajuste_campeao (antes do perfil_ajuste do proprio rival). Substitui reacao_media_ms/reacao_variacao_ms. A largada da a base e o teto da derrubada (impacto.json). v3 (2026-12-24): guarda_alta_milesimos = chance de cobrir o capacete com o escudo na passada (mira.json > guardas; o peito fica aberto); guarda_aprende_milesimos soma se o ultimo golpe do jogador foi no capacete e subtrai se foi no peito. Sem guarda_alta_milesimos, o rival nunca ergue o escudo.",
+	"versao": 4,
+	"_nota": "Perfis da IA do rival. Tempos em ms, erros de mira em px do quadro do alvo, chances em milesimos. 'acelera': 'cedo' = toca todas as batidas ate metade_batidas e depois uma sim, uma nao; 'tarde' = o contrario. habilidade_batida: batida da corrida em que aciona a habilidade ativa (0 = nunca). deslocamento_mira_px: [x, y] somado ao centro da zona (o centro do peito fica atras do escudo pequeno do ombro; a parte livre e a frente do tronco). v2 (2026-10-17): a largada sai do perfil: largada_perfeita_milesimos e largada_boa_milesimos (o resto e ruim), com o instante sorteado dentro da faixa de galope.json > largada; a ruim atrasa ate largada_ruim_atraso_ms depois da faixa boa. Campeoes somam ajuste_campeao (antes do perfil_ajuste do proprio rival). Substitui reacao_media_ms/reacao_variacao_ms. A largada da a base e o teto da derrubada (impacto.json). v3 (2026-12-24): guarda_alta_milesimos = chance de cobrir o capacete com o escudo na passada (mira.json > guardas; o peito fica aberto); guarda_aprende_milesimos soma se o ultimo golpe do jogador foi no capacete e subtrai se foi no peito. Sem guarda_alta_milesimos, o rival nunca ergue o escudo. v4 (2026-12-25): intencao de mira por passada. mira_variar_milesimos = chance de bater na outra zona (capacete ou peito) em vez da preferida; mira_le_guarda_milesimos tira da chance de capacete se o jogador ergueu o escudo na passada anterior; finta_milesimos = chance de trocar de alvo no comeco da Mira (a altura da lanca na Corrida mostra a intencao). deslocamento_por_zona_px = deslocamento quando bate fora da zona preferida. Sem mira_variar_milesimos o rival bate sempre na preferida.",
 	"perfis": {
 		"novato": {
 			"guarda_alta_milesimos": 200,
 			"guarda_aprende_milesimos": 0,
+			"mira_variar_milesimos": 300,
+			"mira_le_guarda_milesimos": 0,
+			"finta_milesimos": 0,
+			"deslocamento_por_zona_px": {
+				"peito": [
+					9,
+					0
+				],
+				"capacete": [
+					0,
+					0
+				]
+			},
 			"largada_perfeita_milesimos": 100,
 			"largada_boa_milesimos": 350,
 			"largada_ruim_atraso_ms": 250,
@@ -24,6 +37,19 @@
 		"equilibrado": {
 			"guarda_alta_milesimos": 450,
 			"guarda_aprende_milesimos": 350,
+			"mira_variar_milesimos": 250,
+			"mira_le_guarda_milesimos": 300,
+			"finta_milesimos": 150,
+			"deslocamento_por_zona_px": {
+				"peito": [
+					9,
+					0
+				],
+				"capacete": [
+					0,
+					0
+				]
+			},
 			"largada_perfeita_milesimos": 300,
 			"largada_boa_milesimos": 550,
 			"largada_ruim_atraso_ms": 200,
@@ -43,6 +69,19 @@
 		"agressivo": {
 			"guarda_alta_milesimos": 400,
 			"guarda_aprende_milesimos": 300,
+			"mira_variar_milesimos": 200,
+			"mira_le_guarda_milesimos": 250,
+			"finta_milesimos": 100,
+			"deslocamento_por_zona_px": {
+				"peito": [
+					9,
+					0
+				],
+				"capacete": [
+					0,
+					0
+				]
+			},
 			"largada_perfeita_milesimos": 450,
 			"largada_boa_milesimos": 400,
 			"largada_ruim_atraso_ms": 150,
@@ -61,9 +100,11 @@
 		}
 	},
 	"ajuste_campeao": {
-		"_nota": "Somado ao perfil de todo rival com campeao: true (pve.json), antes do perfil_ajuste dele: campeao larga perfeito mais vezes e aprende mais rapido onde o jogador mira.",
+		"_nota": "Somado ao perfil de todo rival com campeao: true (pve.json), antes do perfil_ajuste dele: campeao larga perfeito mais vezes e aprende mais rapido onde o jogador mira, le melhor o escudo do jogador e finta mais.",
 		"largada_perfeita_milesimos": 200,
 		"largada_boa_milesimos": -100,
-		"guarda_aprende_milesimos": 100
+		"guarda_aprende_milesimos": 100,
+		"mira_le_guarda_milesimos": 100,
+		"finta_milesimos": 80
 	}
 }

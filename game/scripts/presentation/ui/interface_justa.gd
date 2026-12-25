@@ -2,6 +2,8 @@ class_name InterfaceJusta
 extends Control
 ## Interface da justa (Pacote 1.7): plaquinhas no topo (jogador à esquerda,
 ## rival à direita), placar e "Passada 1/3" no centro, letreiro curto para
+## (também o botão do escudo acima do da habilidade, na Corrida, e o aro do
+## firmar na sela na Mira, depois de soltar a lança)
 ## largada/golpe/habilidade, barra de distância embaixo, compasso do galope no
 ## canto esquerdo, botão da habilidade no direito (trocam no modo canhoto) e o
 ## cartão do resultado no fim, com estrelas e prêmios.
@@ -42,6 +44,9 @@ var _aviso_largada: PanelContainer
 var _largada_titulo: Label
 var _largada_detalhe: Label
 var _raios: RaiosLuz
+## Botão do escudo (Corrida, acima do da habilidade) e aro do firmar (Mira).
+var _botao_escudo: Button
+var _aro: AroFirmar
 
 func _ready() -> void:
 	_vestir_arte()
@@ -51,6 +56,8 @@ func _ready() -> void:
 			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	letreiro.visible = false
 	_criar_aviso_largada()
+	_criar_botao_escudo()
+	_criar_aro_firmar()
 	resultado.visible = false
 	botao.visible = false
 	compasso.visible = false
@@ -59,7 +66,7 @@ func _ready() -> void:
 	# Modo canhoto (3.24): o botão da habilidade vai para a esquerda.
 	var ac := get_node_or_null("/root/Acessibilidade") as OpcoesAcessibilidade
 	if ac and ac.canhoto():
-		for c: Control in [botao, compasso, barra, _dica]:
+		for c: Control in [botao, _botao_escudo, compasso, barra, _dica]:
 			OpcoesAcessibilidade.espelhar(c)
 	if controlador:
 		controlador.apresentacao_comecou.connect(_ao_comecar_passada)
@@ -67,13 +74,18 @@ func _ready() -> void:
 		controlador.largada_avaliada.connect(_ao_avaliar_largada)
 		controlador.habilidade_ativada.connect(_ao_ativar_habilidade)
 		controlador.guarda_mostrada.connect(func(_p, g): if g != "": mostrar_letreiro(tr("GUARDA_" + g.to_upper())))
+		controlador.rival_fintou.connect(func(_p, _z): mostrar_letreiro(tr("FINTA_RIVAL")))
+		controlador.firmou_na_sela.connect(func(_p, q): mostrar_letreiro(tr("FIRMAR_" + q.to_upper())))
 		controlador.impacto_resolvido.connect(_ao_resolver_impacto)
 		controlador.justa_terminou.connect(_ao_terminar)
 		controlador.fase_mudou.connect(_ao_mudar_fase)
 
 ## A interface ocupa este ponto da tela (para o jogo não tratar o toque)?
 func contem_ponto(ponto_tela: Vector2) -> bool:
-	return botao.visible and botao.get_global_rect().has_point(ponto_tela)
+	for b: Control in [botao, _botao_escudo]:
+		if b and b.visible and b.get_global_rect().has_point(ponto_tela):
+			return true
+	return false
 
 func _process(delta: float) -> void:
 	if _tempo_letreiro > 0.0:
@@ -100,6 +112,8 @@ func _process(delta: float) -> void:
 	else:
 		passada.text = tr("JUSTA_PASSADA").format({"atual": j.fases.passada, "total": total})
 	_atualizar_botao(j)
+	_atualizar_escudo(j)
+	_atualizar_aro(j)
 	compasso.visible = j.fases.fase == JustaFases.Fase.CORRIDA
 	if compasso.visible:
 		var firmeza: Dictionary = j.configuracao()["impacto"]["derrubada"].get("firmeza", {})
@@ -117,6 +131,63 @@ func _atualizar_botao(j: Justa) -> void:
 	else:
 		botao.carga = j.carga_habilidade(true)
 		botao.disabled = not (j.fases.fase == JustaFases.Fase.CORRIDA and j.habilidade_carregada(true))
+
+## Botão do escudo: só na Corrida, se a mira tiver a guarda alta.
+func _atualizar_escudo(j: Justa) -> void:
+	_botao_escudo.visible = j.fases.fase == JustaFases.Fase.CORRIDA and controlador.modo != "exibicao" \
+		and j.configuracao()["mira"].get("guardas", {}).has("alta")
+	if _botao_escudo.visible:
+		_botao_escudo.text = tr("GUARDA_BAIXAR" if j.guarda_jogador == "alta" else "GUARDA_ERGUER")
+
+## Aro do firmar: depois de soltar a lança na Mira, até o toque ou o choque.
+func _atualizar_aro(j: Justa) -> void:
+	var f: Dictionary = j.configuracao()["impacto"].get("firmar", {})
+	_aro.visible = not f.is_empty() and j.fases.fase == JustaFases.Fase.MIRA and j.solto and j.firmou == "" \
+		and controlador.modo != "exibicao"
+	if _aro.visible:
+		var dur := j.fases.duracao_ms(JustaFases.Fase.MIRA)
+		_aro.acompanhar(dur - j.fases.tempo_na_fase_ms, maxi(dur - j.t_soltou_ms, 1), int(f["janela_ms"]), int(f["perfeita_ms"]))
+
+func _criar_botao_escudo() -> void:
+	_botao_escudo = Button.new()
+	_botao_escudo.name = "BotaoEscudo"
+	_botao_escudo.focus_mode = Control.FOCUS_NONE
+	_botao_escudo.theme_type_variation = &"BotaoOuro"
+	_botao_escudo.icon = ArteUi.textura("icone_escudo")
+	_botao_escudo.expand_icon = false
+	_botao_escudo.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	# Acima do botão da habilidade, do mesmo tamanho.
+	_botao_escudo.offset_left = botao.offset_left
+	_botao_escudo.offset_right = botao.offset_right
+	_botao_escudo.offset_bottom = botao.offset_top - 8.0
+	_botao_escudo.offset_top = botao.offset_top - 8.0 - (botao.offset_bottom - botao.offset_top)
+	_botao_escudo.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_botao_escudo.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_botao_escudo.visible = false
+	_botao_escudo.pressed.connect(func(): if controlador: controlador.alternar_guarda())
+	add_child(_botao_escudo)
+
+func _criar_aro_firmar() -> void:
+	_aro = AroFirmar.new()
+	_aro.name = "AroFirmar"
+	_aro.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_aro.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	_aro.offset_left = -60.0
+	_aro.offset_right = 60.0
+	_aro.offset_top = -190.0
+	_aro.offset_bottom = -70.0
+	_aro.visible = false
+	var rotulo := Label.new()
+	rotulo.text = tr("FIRMAR_DICA")
+	rotulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rotulo.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	rotulo.offset_left = -80.0
+	rotulo.offset_right = 80.0
+	rotulo.offset_top = -4.0
+	rotulo.offset_bottom = 20.0
+	rotulo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_aro.add_child(rotulo)
+	add_child(_aro)
 
 func _ao_apertar_botao() -> void:
 	if controlador:
@@ -258,6 +329,8 @@ func _ao_resolver_impacto(_p: int, jog: Dictionary, riv: Dictionary, _d: JustaFa
 		partes.append(tr("GOLPE_DERRUBOU"))
 	if riv["derrubou"]:
 		partes.append(tr("GOLPE_CAIU_SOLTO" if _solto_na_sela() else "GOLPE_CAIU"))
+	elif riv["zona"] != Mira.ERRO and controlador.justa and controlador.justa.firmou in ["perfeita", "boa"]:
+		partes.append(tr("FIRMAR_" + controlador.justa.firmou.to_upper()))
 	mostrar_letreiro("  ".join(partes))
 
 ## O compasso do jogador nesta passada ficou abaixo do que segura na sela?

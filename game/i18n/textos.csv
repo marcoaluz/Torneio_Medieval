@@ -29,6 +29,13 @@ GOLPE_DERRUBOU,Derrubou!,Unhorsed!
 GOLPE_CAIU,Você caiu!,You fell!
 GOLPE_CAIU_SOLTO,Você caiu! Fora do compasso,You fell! Off the beat
 GUARDA_ALTA,Escudo alto: peito aberto!,Shield up: chest open!
+GUARDA_ERGUER,Erguer escudo,Raise shield
+GUARDA_BAIXAR,Baixar escudo,Lower shield
+FINTA_RIVAL,O rival mudou o alvo!,The rival switched targets!
+FIRMAR_PERFEITA,Firme na sela!,Rock steady!
+FIRMAR_BOA,Segurou firme,Held on
+FIRMAR_CEDO,Cedo demais,Too early
+FIRMAR_DICA,Toque no choque,Tap at impact
 RESULTADO_VITORIA,Vitória!,Victory!
 RESULTADO_DERROTA,Derrota,Defeat
 RESULTADO_EMPATE,Empate,Draw
@@ -308,8 +315,8 @@ ARAUTO_EXIBICAO_MIRA,"O arauto: A mira! O cavaleiro arrasta a ponta da lança at
 ARAUTO_EXIBICAO_IMPACTO,"O arauto: O choque! Capacete vale 3, peito 2, escudo 1. Acertar o cavalo é falta. Derrubar vence na hora!","The herald: The clash! Helm is worth 3, chest 2, shield 1. Hitting the horse is a foul. An unhorsing wins at once!"
 DICA_APRESENTACAO,Toque para pular a apresentação.,Tap to skip the introduction.
 DICA_LARGADA,Espere a bandeira baixar e toque logo em seguida!,Wait for the flag to drop and tap right after!
-DICA_CORRIDA,Toque quando o anel encostar na ferradura. No compasso você corre mais e cai menos.,Tap when the ring closes on the horseshoe. On the beat you run faster and fall less.
-DICA_MIRA,"Segure, arraste a lança até o capacete e solte. Escudo alto? Mire no peito!","Hold, drag the lance to the helm and release. Shield raised? Aim for the chest!"
+DICA_CORRIDA,Toque quando o anel encostar na ferradura. Lança do rival no alto? Erga o escudo.,Tap when the ring closes on the horseshoe. Rival lance up high? Raise your shield.
+DICA_MIRA,"Segure, arraste a lança e solte. Escudo alto? Mire no peito! Depois toque no choque.","Hold, drag the lance and release. Shield up? Aim for the chest! Then tap at impact."
 DICA_IMPACTO,O choque! Veja onde a lança acertou.,The clash! See where your lance hit.
 RIVAL_TUTORIAL,Escudeiro Simão,Squire Simão
 BAU_TITULO,Seu primeiro baú,Your first chest

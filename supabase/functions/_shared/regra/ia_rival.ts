@@ -108,6 +108,41 @@ export class IaRival {
     return this._rng.chance_milesimos(Math.min(Math.max(chance, 0), 1000)) ? "alta" : "";
   }
 
+  /** Intenção de mira por passada (opcional: mira_variar_milesimos no perfil). */
+  tem_intencao(): boolean {
+    return "mira_variar_milesimos" in this.perfil;
+  }
+
+  /** Zona em que pretende bater nesta passada (um sorteio); o escudo alto do jogador na passada anterior puxa para o peito. */
+  escolher_intencao(ultima_guarda_jogador: string): string {
+    const variar = Math.trunc(this.perfil["mira_variar_milesimos"]);
+    let chance_capacete = this.perfil["zona_preferida"] === "capacete" ? 1000 - variar : variar;
+    if (ultima_guarda_jogador === "alta") chance_capacete -= Math.trunc(this.perfil["mira_le_guarda_milesimos"] ?? 0);
+    return this._rng.chance_milesimos(Math.min(Math.max(chance_capacete, 0), 1000)) ? "capacete" : "peito";
+  }
+
+  /** Começo da Mira: com finta_milesimos, pode trocar de alvo (um sorteio, só se o perfil tiver a chave). */
+  fintar(zona: string): string {
+    if (!("finta_milesimos" in this.perfil)) return zona;
+    if (this._rng.chance_milesimos(Math.min(Math.max(Math.trunc(this.perfil["finta_milesimos"]), 0), 1000))) {
+      return zona === "capacete" ? "peito" : "capacete";
+    }
+    return zona;
+  }
+
+  /** Ponto da mira numa zona escolhida (deslocamento_mira_px na preferida; deslocamento_por_zona_px nas outras). */
+  ponto_mira_na_zona(cfg_mira: Dados, zona: string): Ponto {
+    const desl: number[] = zona === this.perfil["zona_preferida"]
+      ? this.perfil["deslocamento_mira_px"]
+      : ((this.perfil["deslocamento_por_zona_px"] ?? {})[zona] ?? [0, 0]);
+    const c = centro_da_zona(cfg_mira, zona);
+    const centro = { x: c.x + Math.trunc(desl[0]) * 10, y: c.y + Math.trunc(desl[1]) * 10 };
+    const erro = Math.trunc(this.perfil["erro_mira_px"]) * 10;
+    const dx = this._variacao(erro);
+    const dy = this._variacao(erro);
+    return { x: centro.x + dx, y: centro.y + dy };
+  }
+
   /** Ponto da mira (décimos de px do quadro do alvo): centro da zona preferida + deslocamento + erro. */
   ponto_mira(cfg_mira: Dados): Ponto {
     const desl: number[] = this.perfil["deslocamento_mira_px"];

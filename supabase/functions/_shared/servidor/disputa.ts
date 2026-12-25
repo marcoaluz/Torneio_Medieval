@@ -15,10 +15,10 @@ import type { Dados, Resultado, Servico } from "./base.ts";
 import { registrar_justa } from "./jogador.ts";
 import { concluir_disputa, concluir_revanche, pode_disputar, pode_revanche, preparar_disputa, preparar_revanche, trofeus_de } from "./pve.ts";
 
-/** Entrada da justa: [t (ms desde o início), ação, x, y]. */
+/** Entrada da justa: [t (ms desde o início), ação, x, y]. "guarda" usa x = 1 (ergue) ou 0 (baixa). */
 export type Entrada = [number, string, number, number];
 
-const ACOES = ["tocar", "mirar", "soltar", "habilidade"];
+const ACOES = ["tocar", "mirar", "soltar", "habilidade", "guarda", "firmar"];
 /** Máximo de entradas aceitas (3 passadas + 1 extra: toques, mira e habilidade). */
 const MAX_ENTRADAS = 400;
 
@@ -117,6 +117,8 @@ export function refazer_justa(d: Dados, entradas: Entrada[]): { eventos: Evento[
       case "mirar": j.mirar({ x: e[2], y: e[3] }); break;
       case "soltar": eventos.push(...j.soltar()); break;
       case "habilidade": eventos.push(...j.ativar_habilidade()); break;
+      case "guarda": eventos.push(...j.definir_guarda(e[2] === 1)); break;
+      case "firmar": eventos.push(...j.firmar()); break;
     }
   }
   // Sem mais entradas: a justa segue sozinha até o fim (o jogador parou de tocar).
