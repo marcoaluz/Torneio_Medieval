@@ -18,7 +18,7 @@ import { concluir_disputa, concluir_revanche, pode_disputar, pode_revanche, prep
 /** Entrada da justa: [t (ms desde o início), ação, x, y]. "guarda" usa x = 1 (ergue) ou 0 (baixa). */
 export type Entrada = [number, string, number, number];
 
-const ACOES = ["tocar", "mirar", "soltar", "habilidade", "guarda", "firmar"];
+const ACOES = ["tocar", "mirar", "segurar", "soltar", "habilidade", "guarda", "firmar"];
 /** Máximo de entradas aceitas (3 passadas + 1 extra: toques, mira e habilidade). */
 const MAX_ENTRADAS = 400;
 
@@ -115,6 +115,7 @@ export function refazer_justa(d: Dados, entradas: Entrada[]): { eventos: Evento[
     switch (e[1]) {
       case "tocar": eventos.push(...j.tocar()); break;
       case "mirar": j.mirar({ x: e[2], y: e[3] }); break;
+      case "segurar": j.segurar(); break;
       case "soltar": eventos.push(...j.soltar()); break;
       case "habilidade": eventos.push(...j.ativar_habilidade()); break;
       case "guarda": eventos.push(...j.definir_guarda(e[2] === 1)); break;

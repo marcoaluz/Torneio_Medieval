@@ -16,6 +16,12 @@ extends RefCounted
 ##            depois de `impacto.habilidade_carga_ms` de Corrida (carrega)
 ##   Corrida: definir_guarda(alta) ergue ou baixa o escudo do jogador nesta
 ##            passada (mira.json > guardas; trava quando a Mira começa)
+##   Mira com balanço (mira.json > balanco): a ponta da lança balança sozinha,
+##         de cima a baixo sobre o rival, na velocidade que a largada e o
+##         compasso da Corrida deram. segurar() firma a mão (o balanço fica
+##         mais lento até segurar_max_ms; depois a mão cansa e acelera) e
+##         soltar() golpeia onde a ponta estiver. mirar(ponto) ainda vale (IA e
+##         testes): troca o balanço desta passada por um ponto fixo.
 ##   Mira: mirar(ponto) segura e move a ponta da lança; soltar() trava o golpe.
 ##         Depois de soltar, firmar() se segura na sela para o choque: dentro
 ##         de impacto.json > firmar > janela_ms antes do fim da Mira tira da
@@ -107,6 +113,12 @@ var guarda_jogador := ""
 var firmou := ""
 ## Zona em que o rival pretende bater nesta passada ("" = zona preferida fixa).
 var intencao_rival := ""
+## Balanço da mira nesta passada (mira.json > balanco).
+var balanco_ativo := false
+var balanco_velocidade_pct := 100  ## velocidade de base desta passada
+var segurado_ms := 0  ## quanto o jogador já segurou nesta Mira
+var _balanco_fase := 0  ## em centésimos de ms do ciclo
+var _semente := 0
 var ia: IaRival
 var ia_jogador: IaRival
 
@@ -174,6 +186,7 @@ func _init(cfg: Dictionary, lado_j: Dictionary, lado_r: Dictionary, semente: int
 	if not perfil_ia_jogador.is_empty():
 		ia_jogador = IaRival.new(perfil_ia_jogador, IaRival.semente_da_justa(semente ^ 0x2545F491))
 	_rng = Aleatorio.new(semente)
+	_semente = semente
 	precisao_jogador = Impacto.precisao_efetiva(lado_jogador)
 	precisao_rival = Impacto.precisao_efetiva(lado_rival)
 
@@ -342,6 +355,8 @@ func avancar(ms: int) -> Array[Dictionary]:
 				var ate_fase := fases.duracao_ms(fases.fase) - fases.tempo_na_fase_ms
 				var passo := mini(ms, ate_fase)
 				ms -= passo
+				if fases.fase == JustaFases.Fase.MIRA and balanco_ativo:
+					_avancar_balanco(passo)
 				eventos.append_array(_observar(fases.avancar(passo)))
 	return eventos
 
@@ -376,6 +391,64 @@ func tocar() -> Array[Dictionary]:
 			eventos.append(_evento_toque(r, jogador))
 	return eventos
 
+## Balanço: firma a mão (só na Mira com balanço, antes de soltar, uma vez).
+func segurar() -> void:
+	if fases.fase != JustaFases.Fase.MIRA or solto or segurando or not balanco_ativo:
+		return
+	segurando = true
+
+## Velocidade do balanço agora (% da de base): mais lenta segurando, mais
+## rápida com a mão cansada.
+func velocidade_balanco_pct() -> int:
+	var b: Dictionary = _cfg["mira"]["balanco"]
+	if not segurando:
+		return balanco_velocidade_pct
+	if segurado_ms < int(b["segurar_max_ms"]):
+		return balanco_velocidade_pct * int(b["segurar_pct"]) / 100
+	return balanco_velocidade_pct * int(b["cansado_pct"]) / 100
+
+## Ponto do balanço (décimos de px do quadro do rival) numa fase do ciclo.
+func _ponto_balanco() -> Vector2i:
+	var b: Dictionary = _cfg["mira"]["balanco"]
+	var ciclo := int(b["periodo_ms"]) * 100
+	var meio := maxi(ciclo / 2, 1)
+	var a := int(b["amplitude_px"])
+	var u := _balanco_fase if _balanco_fase < meio else ciclo - _balanco_fase
+	var y := (int(b["centro_y_px"]) - a) * 10 + u * (20 * a) / meio
+	return Vector2i(int(b["x_px"]) * 10, y)
+
+## Anda o balanço `dt` ms (o trecho segurado até o limite, depois o resto).
+func _avancar_balanco(dt: int) -> void:
+	if solto or not balanco_ativo:
+		return
+	var b: Dictionary = _cfg["mira"]["balanco"]
+	var ciclo := int(b["periodo_ms"]) * 100
+	while dt > 0:
+		var passo := dt
+		if segurando and segurado_ms < int(b["segurar_max_ms"]):
+			passo = mini(dt, int(b["segurar_max_ms"]) - segurado_ms)
+		_balanco_fase = (_balanco_fase + passo * velocidade_balanco_pct()) % ciclo
+		if segurando:
+			segurado_ms += passo
+		dt -= passo
+	ponta = _ponto_balanco()
+
+## Começo da Mira com balanço: fase inicial pela semente e pela passada (sem
+## sorteio) e velocidade pela largada e pelo compasso da Corrida.
+func _preparar_balanco() -> void:
+	var b: Variant = _cfg["mira"].get("balanco")
+	balanco_ativo = b is Dictionary and not b.is_empty()
+	segurado_ms = 0
+	if not balanco_ativo:
+		return
+	var ciclo := int(b["periodo_ms"]) * 100
+	_balanco_fase = posmod(posmod(_semente, 100003) * 37 + fases.passada * 7919, int(b["periodo_ms"])) * 100 % ciclo
+	var q := qualidade_largada if qualidade_largada != "" else "ruim"
+	var fator := int(b["largada_pct"].get(q, 100))
+	var red := int(b["ritmo_reducao_max_pct"]) * clampi(jogador.ritmo_milesimos(), 0, 1000) / 1000
+	balanco_velocidade_pct = maxi(fator * (100 - red) / 100, 1)
+	ponta = _ponto_balanco()
+
 ## Segura e move a ponta da lança (décimos de px do quadro do rival). Só na
 ## Mira e antes de soltar; o ponto é preso aos limites da mira. (A altura da
 ## lança na Corrida é da apresentação: ela só escolhe o ponto onde a Mira
@@ -383,6 +456,7 @@ func tocar() -> Array[Dictionary]:
 func mirar(ponto: Vector2i) -> void:
 	if fases.fase != JustaFases.Fase.MIRA or solto:
 		return
+	balanco_ativo = false  # ponto fixo nesta passada (IA, testes)
 	ponta = Mira.limitar(_cfg["mira"], ponto)
 	segurando = true
 
@@ -509,6 +583,7 @@ func _observar(eventos: Array[Dictionary]) -> Array[Dictionary]:
 				segurando = false
 				solto = false
 				t_soltou_ms = 0
+				_preparar_balanco()
 				rival_mirou = false
 				precisao_jogador = Impacto.precisao_efetiva(lado_jogador)
 				precisao_rival = Impacto.precisao_efetiva(lado_rival)

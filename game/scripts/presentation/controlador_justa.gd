@@ -26,6 +26,9 @@ extends Node
 ## soltar o dedo e o rival um pouco antes do choque; os dois estocam um
 ## instante antes do contato, para o congelamento do impacto pegar o golpe
 ## esticado. Tudo pelo relógio das fases da regra; nada disso muda resultado.
+## Mira com balanço (mira.json > balanco): a ponta balança sozinha sobre o
+## rival; encostar o dedo firma a mão (balança mais devagar, até cansar) e
+## soltar golpeia. O arrasto não mexe a lança. Sem balanço, vale o gesto antigo:
 ## Toque na tela inteira, com uma mão: pula a Apresentação, larga na
 ## Largada, galopa na Corrida. Na Corrida o dedo que tocou no compasso pode
 ## ficar na tela e arrastar para cima ou para baixo: sobe ou baixa a lança.
@@ -217,6 +220,13 @@ func _ready() -> void:
 ## Começa uma justa nova com os dados de game/data/balance/.
 ## `semente_fixa` < 0 sorteia uma.
 func iniciar(semente_fixa := -1) -> void:
+	if arena and arena.get_node_or_null("TrilhoBalanco") == null:
+		var trilho := TrilhoBalanco.new()
+		trilho.name = "TrilhoBalanco"
+		trilho.controlador = self
+		trilho.z_index = 50
+		trilho.visible = false
+		arena.add_child(trilho)
 	_cfg = Justa.carregar_configuracao()
 	var erro := Justa.validar(_cfg)
 	var padrao := Balanceamento.carregar("padrao")
@@ -375,10 +385,20 @@ func tocar() -> void:
 		_entrada("tocar")
 		_despachar(justa.tocar())
 
-## Mira: começa a segurar (toque na tela).
+## Mira: começa a segurar (toque na tela). Com o balanço, firma a mão.
 func segurar_mira() -> void:
-	if fase() == JustaFases.Fase.MIRA and not justa.solto:
-		_mirar(_ponto_mira())
+	if fase() != JustaFases.Fase.MIRA or justa.solto:
+		return
+	if justa.balanco_ativo:
+		if not justa.segurando:
+			_entrada("segurar")
+			justa.segurar()
+		return
+	_mirar(_ponto_mira())
+
+## A mira desta passada é o balanço (mira.json > balanco)?
+func _com_balanco() -> bool:
+	return justa != null and not _cfg.get("mira", {}).get("balanco", {}).is_empty()
 
 ## Mira: arrasto do dedo, em px da tela. Converte para o quadro do rival
 ## (desfaz zoom, escala e espelho) e move o alvo da ponta (a ponta segue).
@@ -393,7 +413,7 @@ func arrastar_mira(delta_tela: Vector2) -> void:
 ## Corrida: arrasto vertical do dedo sobe ou baixa a lança (a Mira começa
 ## dali). Não é toque: o galope só conta o encostar do dedo.
 func arrastar_lanca(delta_tela: Vector2) -> void:
-	if fase() != JustaFases.Fase.CORRIDA or is_zero_approx(delta_tela.y):
+	if fase() != JustaFases.Fase.CORRIDA or is_zero_approx(delta_tela.y) or _com_balanco():
 		return
 	_arrastou_lanca = true
 	var dy := delta_tela.y * sensibilidade_lanca_corrida / arena.rival.escala
@@ -510,7 +530,7 @@ func _process(delta: float) -> void:
 	_seguir_alvo(delta)
 	if fase() == JustaFases.Fase.MIRA:
 		_tempo_mira += delta
-		if justa.segurando:
+		if justa.segurando and not justa.balanco_ativo:
 			_mirar(_ponto_mira())
 	_despachar(justa.avancar(ms))
 	if fase() != JustaFases.Fase.MIRA:
@@ -682,7 +702,7 @@ func _ao_entrar_na_fase(nova: JustaFases.Fase) -> void:
 		JustaFases.Fase.MIRA:
 			# Começa da altura escolhida na Corrida (a ponta inicial, se não mexeu).
 			_tempo_mira = 0.0
-			if _dedo_na_tela and _arrastou_lanca:
+			if _dedo_na_tela and _arrastou_lanca and not _com_balanco():
 				segurar_mira()  # o dedo que arrastava a lança já segura
 		JustaFases.Fase.IMPACTO:
 			if not _golpeou:  # Mira curta demais para a antecedência

@@ -47,6 +47,7 @@ var _raios: RaiosLuz
 ## Botão do escudo (Corrida, acima do da habilidade) e aro do firmar (Mira).
 var _botao_escudo: Button
 var _aro: AroFirmar
+var _avisou_cansada := false  ## letreiro "Mão cansada!" já saiu nesta Mira
 
 func _ready() -> void:
 	_vestir_arte()
@@ -114,6 +115,7 @@ func _process(delta: float) -> void:
 	_atualizar_botao(j)
 	_atualizar_escudo(j)
 	_atualizar_aro(j)
+	_avisar_mao_cansada(j)
 	compasso.visible = j.fases.fase == JustaFases.Fase.CORRIDA
 	if compasso.visible:
 		var firmeza: Dictionary = j.configuracao()["impacto"]["derrubada"].get("firmeza", {})
@@ -138,6 +140,17 @@ func _atualizar_escudo(j: Justa) -> void:
 		and j.configuracao()["mira"].get("guardas", {}).has("alta")
 	if _botao_escudo.visible:
 		_botao_escudo.text = tr("GUARDA_BAIXAR" if j.guarda_jogador == "alta" else "GUARDA_ERGUER")
+
+## Balanço: segurou além do limite, a mão cansa (um letreiro por Mira).
+func _avisar_mao_cansada(j: Justa) -> void:
+	if j.fases.fase != JustaFases.Fase.MIRA:
+		_avisou_cansada = false
+		return
+	var b: Dictionary = j.configuracao()["mira"].get("balanco", {})
+	if not _avisou_cansada and j.balanco_ativo and j.segurando and not j.solto and not b.is_empty() \
+			and j.segurado_ms >= int(b["segurar_max_ms"]):
+		_avisou_cansada = true
+		mostrar_letreiro(tr("MAO_CANSADA"))
 
 ## Aro do firmar: depois de soltar a lança na Mira, até o toque ou o choque.
 func _atualizar_aro(j: Justa) -> void:

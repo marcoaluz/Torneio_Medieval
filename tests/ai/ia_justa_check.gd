@@ -167,6 +167,9 @@ func _repetir(j: Justa, entradas: Array) -> Array:
 		match e[1]:
 			"tocar": _anotar(r, j.tocar())
 			"mirar": j.mirar(Vector2i(int(e[2]), int(e[3])))
+			"segurar": j.segurar()
+			"guarda": _anotar(r, j.definir_guarda(int(e[2]) == 1))
+			"firmar": _anotar(r, j.firmar())
 			"soltar": _anotar(r, j.soltar())
 	return r["eventos"]
 

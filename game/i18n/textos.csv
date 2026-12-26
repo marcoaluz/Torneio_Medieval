@@ -36,6 +36,7 @@ FIRMAR_PERFEITA,Firme na sela!,Rock steady!
 FIRMAR_BOA,Segurou firme,Held on
 FIRMAR_CEDO,Cedo demais,Too early
 FIRMAR_DICA,Toque no choque,Tap at impact
+MAO_CANSADA,Mão cansada!,Hand tiring!
 RESULTADO_VITORIA,Vitória!,Victory!
 RESULTADO_DERROTA,Derrota,Defeat
 RESULTADO_EMPATE,Empate,Draw
@@ -311,12 +312,12 @@ EXIBICAO_FIM,Assim se justa!,That is how you joust!
 ARAUTO_EXIBICAO_APRESENTACAO,"O arauto: Damas e senhores, dois veteranos à liça! Observem e aprendam.","The herald: Ladies and lords, two veterans take the lists! Watch and learn."
 ARAUTO_EXIBICAO_LARGADA,O arauto: A bandeira vai baixar. Quem parte na hora certa ganha velocidade e precisão!,The herald: The flag is about to drop. Whoever starts on time gains speed and precision!
 ARAUTO_EXIBICAO_CORRIDA,"O arauto: Agora o galope! No compasso o cavalo corre mais e o cavaleiro fica firme na sela. Fora do tempo, os dois sofrem.","The herald: Now the gallop! On the beat the horse runs faster and the knight sits firm. Off the beat, both suffer."
-ARAUTO_EXIBICAO_MIRA,"O arauto: A mira! O cavaleiro arrasta a ponta da lança até o alvo. Se o rival ergue o escudo, o peito fica aberto!","The herald: The aim! The knight drags the lance tip onto the target. If the rival raises the shield, the chest is open!"
+ARAUTO_EXIBICAO_MIRA,"O arauto: A mira! A lança balança sobre o rival. Quem segura firma a mão, mas ela cansa. Solta na hora certa e acerta o capacete!","The herald: The aim! The lance sways over the rival. Holding steadies the hand, but it tires. Release at the right moment and strike the helm!"
 ARAUTO_EXIBICAO_IMPACTO,"O arauto: O choque! Capacete vale 3, peito 2, escudo 1. Acertar o cavalo é falta. Derrubar vence na hora!","The herald: The clash! Helm is worth 3, chest 2, shield 1. Hitting the horse is a foul. An unhorsing wins at once!"
 DICA_APRESENTACAO,Toque para pular a apresentação.,Tap to skip the introduction.
 DICA_LARGADA,Espere a bandeira baixar e toque logo em seguida!,Wait for the flag to drop and tap right after!
 DICA_CORRIDA,Toque quando o anel encostar na ferradura. Lança do rival no alto? Erga o escudo.,Tap when the ring closes on the horseshoe. Rival lance up high? Raise your shield.
-DICA_MIRA,"Segure, arraste a lança e solte. Escudo alto? Mire no peito! Depois toque no choque.","Hold, drag the lance and release. Shield up? Aim for the chest! Then tap at impact."
+DICA_MIRA,A lança balança: segure para firmar a mão e solte no capacete. Escudo alto? Solte no peito!,The lance sways: hold to steady your hand and release on the helm. Shield up? Release on the chest!
 DICA_IMPACTO,O choque! Veja onde a lança acertou.,The clash! See where your lance hit.
 RIVAL_TUTORIAL,Escudeiro Simão,Squire Simão
 BAU_TITULO,Seu primeiro baú,Your first chest

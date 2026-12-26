@@ -27,6 +27,15 @@ static func validar(cfg: Dictionary) -> String:
 	for chave in ["crescimento_por_ponto_milesimos", "crescimento_max_pct"]:
 		if not cfg["precisao"].has(chave):
 			return "falta \"precisao.%s\"" % chave
+	var b: Variant = cfg.get("balanco", {})
+	if not b is Dictionary:
+		return "\"balanco\" deve ser objeto"
+	if not b.is_empty():
+		for k in ["x_px", "centro_y_px", "amplitude_px", "periodo_ms", "largada_pct", "ritmo_reducao_max_pct", "segurar_pct", "segurar_max_ms", "cansado_pct"]:
+			if not b.has(k):
+				return "falta \"balanco.%s\"" % k
+		if int(b["periodo_ms"]) < 2:
+			return "\"balanco.periodo_ms\" deve ser pelo menos 2"
 	for nome: String in cfg.get("guardas", {}):
 		for z: String in cfg["guardas"][nome]:
 			if not cfg["guardas"][nome][z] is Array or cfg["guardas"][nome][z].size() != 2:

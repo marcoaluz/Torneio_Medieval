@@ -22,6 +22,7 @@ func _initialize() -> void:
 	var inicial := Vector2(Mira.ponta_inicial(c._cfg["mira"]))
 
 	c.iniciar(13)
+	c._cfg["mira"].erase("balanco")  # este teste confere o gesto antigo (arrastar a lança)
 	# Largada perfeita e Corrida até a metade, tocando no compasso.
 	_ate_corrida(c, passo)
 	_checa("chega na corrida", c.fase() == JustaFases.Fase.CORRIDA)

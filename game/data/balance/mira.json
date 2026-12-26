@@ -1,6 +1,6 @@
 {
-	"versao": 4,
-	"_nota": "Zonas em px do quadro 160x160 do cavaleiro (origem no chao entre as patas, x para a frente, y para cima negativo), retangulos [x, y, largura, altura]. Ordem de prioridade: a primeira zona que contem o ponto vence. Precisao aumenta so as zonas que pontuam; o cavalo (falta) nao cresce. Precisa bater com a arte (cavaleiro.tscn). v2 (3.16): o crescimento pela precisao tem teto suave (joelho_pct do maximo passa inteiro; acima, cada ponto rende menos). GDD: acerto ate o teto, perto dele cada ponto rende menos. v3 (2026-10-15): zonas medidas na arte do PixelLab (tools/gerar_personagem.py): escudo pequeno no ombro cobre a metade de tras do peito; a frente e a parte de baixo do tronco ficam expostas. v4 (2026-12-24): guardas = quanto cada guarda do rival (ia_rival.json) desloca as zonas, em px [x, y]; alta leva o escudo para o capacete e abre o peito. A arena move o desenho do escudo o mesmo tanto.",
+	"versao": 5,
+	"_nota": "Zonas em px do quadro 160x160 do cavaleiro (origem no chao entre as patas, x para a frente, y para cima negativo), retangulos [x, y, largura, altura]. Ordem de prioridade: a primeira zona que contem o ponto vence. Precisao aumenta so as zonas que pontuam; o cavalo (falta) nao cresce. Precisa bater com a arte (cavaleiro.tscn). v2 (3.16): o crescimento pela precisao tem teto suave (joelho_pct do maximo passa inteiro; acima, cada ponto rende menos). GDD: acerto ate o teto, perto dele cada ponto rende menos. v3 (2026-10-15): zonas medidas na arte do PixelLab (tools/gerar_personagem.py): escudo pequeno no ombro cobre a metade de tras do peito; a frente e a parte de baixo do tronco ficam expostas. v4 (2026-12-24): guardas = quanto cada guarda do rival (ia_rival.json) desloca as zonas, em px [x, y]; alta leva o escudo para o capacete e abre o peito. A arena move o desenho do escudo o mesmo tanto. v5 (2026-12-26): balanco = a ponta da lanca do jogador balanca sozinha de cima a baixo sobre o rival na Mira (onda triangular em x_px, de centro_y_px - amplitude_px a centro_y_px + amplitude_px, ciclo de periodo_ms). Velocidade: largada_pct pela largada da passada, menos ate ritmo_reducao_max_pct pelo compasso da Corrida. Segurar o dedo deixa em segurar_pct ate segurar_max_ms; depois a mao cansa (cansado_pct). Soltar golpeia onde a ponta estiver. x_px = frente do peito, fora do escudo no lugar; com o escudo alto do rival o capacete fica coberto.",
 	"zonas": [
 		{
 			"nome": "escudo",
@@ -70,6 +70,21 @@
 				-22
 			]
 		}
+	},
+	"balanco": {
+		"x_px": 20,
+		"centro_y_px": -116,
+		"amplitude_px": 40,
+		"periodo_ms": 900,
+		"largada_pct": {
+			"perfeita": 80,
+			"boa": 100,
+			"ruim": 130
+		},
+		"ritmo_reducao_max_pct": 30,
+		"segurar_pct": 40,
+		"segurar_max_ms": 700,
+		"cansado_pct": 150
 	},
 	"precisao": {
 		"crescimento_por_ponto_milesimos": 400,

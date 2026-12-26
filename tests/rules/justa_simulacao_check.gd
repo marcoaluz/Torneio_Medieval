@@ -197,6 +197,9 @@ func _repetir_com(j: Justa, entradas: Array, pedaco: int) -> Array:
 		match e[1]:
 			"tocar": _anotar(eventos, j.tocar(), res)
 			"mirar": j.mirar(Vector2i(int(e[2]), int(e[3])))
+			"segurar": j.segurar()
+			"guarda": _anotar(eventos, j.definir_guarda(int(e[2]) == 1), res)
+			"firmar": _anotar(eventos, j.firmar(), res)
 			"soltar": _anotar(eventos, j.soltar(), res)
 			"habilidade": _anotar(eventos, j.ativar_habilidade(), res)
 			"rival_mirar": j.rival_mirar(Vector2i(int(e[2]), int(e[3])))

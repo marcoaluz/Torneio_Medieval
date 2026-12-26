@@ -304,3 +304,12 @@ Formato: data · decisão · motivo.
 - **Firmar na sela** (`Justa.firmar`, entrada `firmar`; `impacto.json > firmar`, v5): depois de soltar a lança, um toque nos últimos 350 ms da Mira tira 75 milésimos da chance de cair, nos últimos 120 ms tira 150; antes é `cedo`. Uma tentativa por passada, sem sorteio. Motivo: dar decisão ao momento do choque e premiar quem solta a lança cedo.
 - **Medição** (robô que toca sempre no compasso, `supabase/tests/regra`): contra o agressivo, vencer foi de 71% (sem escudo, sem firmar) para 88% lendo a lança e para 96% lendo e firmando perfeito (antes de baixar firmar de 180 para 150). Erguer sempre ajuda contra quem prefere o capacete e atrapalha contra quem prefere o peito.
 - **Descartado:** firmar também para a IA do rival (fica para o PvP, se fizer falta); guarda trocável durante a Mira (tiraria o peso da finta).
+
+### 2026-12-26: Mira de balanço no lugar do arrasto
+- **Pedido do usuário:** refazer a mecânica da justa para ficar dinâmica e combinar com o jogo, com liberdade para mudar o que fosse preciso.
+- **Mira de balanço** (`mira.json > balanco`, v5; `Justa.segurar`, entrada `segurar`): a ponta balança numa onda triangular em `x_px`, de `centro_y_px - amplitude_px` a `centro_y_px + amplitude_px`, ciclo de `periodo_ms`. A largada (`largada_pct`) e o compasso da Corrida (`ritmo_reducao_max_pct`) dão a velocidade; segurar fica em `segurar_pct` até `segurar_max_ms`, depois `cansado_pct`. A fase inicial vem da semente e da passada, sem sorteio. Motivo: arrastar a ponta num alvo pequeno em 2 s era impreciso no celular e desligado das fases antes dela; agora a largada e o galope pesam na mira e a decisão é de tempo, com uma mão.
+- **Compatibilidade:** `mirar(ponto)` continua (IA do modo automático, testes, gravações antigas) e desliga o balanço naquela passada. Sem `balanco` nos dados, vale o gesto antigo (testes `guarda_check` e `lanca_corrida_check` tiram a chave para conferir o arrasto).
+- **Medição** (jogador simulado que solta X ms depois de ver a ponta na zona, contra o equilibrado): reagindo em 120 ms vence 61% a 79% (conforme a largada), em 280 ms 52% a 70%; quem demora passa a errar por cima.
+- **Tela:** trilho colorido ao lado do rival (`TrilhoBalanco`), letreiro "Mão cansada!" e dicas novas. O arrasto da lança na Corrida fica desligado com o balanço.
+- **Pendente:** o servidor ainda aceita `mirar` com ponto livre do cliente; com o balanço, dá para recusar `mirar` vindo do jogador humano (anticheat), depois de ajustar os robôs de teste do PvP.
+

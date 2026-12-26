@@ -27,6 +27,7 @@ func _initialize() -> void:
 		if vistas.size() == 2:
 			break
 		c.iniciar(s)
+		c._cfg["mira"].erase("balanco")  # este teste confere o gesto de arrastar a mira
 		_checa("semente %d: escudo no lugar no comeco" % s, escudo.position.is_equal_approx(lugar))
 		var n := 0
 		while c.fase() != JustaFases.Fase.MIRA and n < 900:

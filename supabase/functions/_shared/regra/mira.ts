@@ -35,6 +35,14 @@ export function validar(cfg: Cfg): string {
       if (!Array.isArray(r) || r.length !== 4) return `retângulo da zona ${z["nome"]} deve ter 4 números`;
     }
   }
+  const b = cfg["balanco"] ?? {};
+  if (typeof b !== "object" || b === null) return '"balanco" deve ser objeto';
+  if (Object.keys(b).length > 0) {
+    for (const k of ["x_px", "centro_y_px", "amplitude_px", "periodo_ms", "largada_pct", "ritmo_reducao_max_pct", "segurar_pct", "segurar_max_ms", "cansado_pct"]) {
+      if (!(k in b)) return `falta "balanco.${k}"`;
+    }
+    if (Math.trunc(b["periodo_ms"]) < 2) return '"balanco.periodo_ms" deve ser pelo menos 2';
+  }
   for (const chave of ["crescimento_por_ponto_milesimos", "crescimento_max_pct"]) {
     if (!(chave in cfg["precisao"])) return `falta "precisao.${chave}"`;
   }

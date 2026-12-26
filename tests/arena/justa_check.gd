@@ -190,6 +190,17 @@ static func robo_mira(c: ControladorJusta, alvo_quadro: Vector2) -> void:
 	if j.fases.fase != JustaFases.Fase.MIRA or j.solto:
 		return
 	var t := j.fases.tempo_na_fase_ms
+	if j.balanco_ativo:
+		# Balanço: segura a partir de 300 ms e solta quando a ponta passa na zona do alvo.
+		# Solta no terceiro quadro seguido com a ponta na zona (como quem vê e reage).
+		var alvo := j.zona_sob(Vector2i((alvo_quadro * 10.0).round()))
+		var na_zona: int = c.get_meta("robo_na_zona", 0) + 1 if j.segurando and j.zona_sob(j.ponta) == alvo else 0
+		c.set_meta("robo_na_zona", na_zona)
+		if t >= 300 and not j.segurando:
+			c.segurar_mira()
+		elif j.segurando and (na_zona >= 3 or t >= 1800):
+			c.soltar_mira()
+		return
 	if t >= 300 and not j.segurando:
 		c.segurar_mira()
 		var falta := alvo_quadro - Vector2(j.ponta) / 10.0

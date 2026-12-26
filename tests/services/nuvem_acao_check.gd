@@ -354,6 +354,9 @@ static func _refazer(d: Dictionary, entradas: Array) -> Dictionary:
 		match str(e[1]):
 			"tocar": eventos.append_array(j.tocar())
 			"mirar": j.mirar(Vector2i(int(e[2]), int(e[3])))
+			"segurar": j.segurar()
+			"guarda": eventos.append_array(j.definir_guarda(int(e[2]) == 1))
+			"firmar": eventos.append_array(j.firmar())
 			"soltar": eventos.append_array(j.soltar())
 			"habilidade": eventos.append_array(j.ativar_habilidade())
 	var guarda := 0

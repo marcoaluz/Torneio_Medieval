@@ -17,7 +17,7 @@ import * as Impacto from "./impacto.ts";
 import * as Mira from "./mira.ts";
 import type { Ponto } from "./mira.ts";
 import { IaRival, semente_da_justa } from "./ia_rival.ts";
-import { copiar, tem } from "./util.ts";
+import { clampi, copiar, div, tem } from "./util.ts";
 
 // deno-lint-ignore no-explicit-any
 type Dados = Record<string, any>;
@@ -109,6 +109,12 @@ export class Justa {
   firmou = "";
   /** Zona em que o rival pretende bater nesta passada ("" = zona preferida fixa). */
   intencao_rival = "";
+  /** Balanço da mira nesta passada (mira.json > balanco). */
+  balanco_ativo = false;
+  balanco_velocidade_pct = 100;
+  segurado_ms = 0;
+  private _balanco_fase = 0;
+  private _semente = 0;
   ia: IaRival | null = null;
   ia_jogador: IaRival | null = null;
 
@@ -140,6 +146,7 @@ export class Justa {
       this.ia_jogador = new IaRival(perfil_ia_jogador, semente_da_justa(semente ^ 0x2545F491));
     }
     this._rng = new Aleatorio(semente);
+    this._semente = semente;
     this.precisao_jogador = Impacto.precisao_efetiva(this.lado_jogador);
     this.precisao_rival = Impacto.precisao_efetiva(this.lado_rival);
   }
@@ -274,6 +281,7 @@ export class Justa {
         const ate_fase = this.fases.duracao_ms(this.fases.fase) - this.fases.tempo_na_fase_ms;
         const passo = Math.min(ms, ate_fase);
         ms -= passo;
+        if (this.fases.fase === Fase.MIRA && this.balanco_ativo) this._avancar_balanco(passo);
         eventos.push(...this._observar(this.fases.avancar(passo)));
       }
     }
@@ -318,8 +326,63 @@ export class Justa {
   }
 
   /** Segura e move a ponta da lança (décimos de px do quadro do rival). Só na Mira e antes de soltar. */
+  /** Balanço: firma a mão (só na Mira com balanço, antes de soltar, uma vez). */
+  segurar(): void {
+    if (this.fases.fase !== Fase.MIRA || this.solto || this.segurando || !this.balanco_ativo) return;
+    this.segurando = true;
+  }
+
+  /** Velocidade do balanço agora (% da de base): mais lenta segurando, mais rápida com a mão cansada. */
+  velocidade_balanco_pct(): number {
+    const b = this._cfg["mira"]["balanco"];
+    if (!this.segurando) return this.balanco_velocidade_pct;
+    if (this.segurado_ms < Math.trunc(b["segurar_max_ms"])) return div(this.balanco_velocidade_pct * Math.trunc(b["segurar_pct"]), 100);
+    return div(this.balanco_velocidade_pct * Math.trunc(b["cansado_pct"]), 100);
+  }
+
+  private _ponto_balanco(): Ponto {
+    const b = this._cfg["mira"]["balanco"];
+    const ciclo = Math.trunc(b["periodo_ms"]) * 100;
+    const meio = Math.max(div(ciclo, 2), 1);
+    const a = Math.trunc(b["amplitude_px"]);
+    const u = this._balanco_fase < meio ? this._balanco_fase : ciclo - this._balanco_fase;
+    return { x: Math.trunc(b["x_px"]) * 10, y: (Math.trunc(b["centro_y_px"]) - a) * 10 + div(u * (20 * a), meio) };
+  }
+
+  private _avancar_balanco(dt: number): void {
+    if (this.solto || !this.balanco_ativo) return;
+    const b = this._cfg["mira"]["balanco"];
+    const ciclo = Math.trunc(b["periodo_ms"]) * 100;
+    const max = Math.trunc(b["segurar_max_ms"]);
+    while (dt > 0) {
+      let passo = dt;
+      if (this.segurando && this.segurado_ms < max) passo = Math.min(dt, max - this.segurado_ms);
+      this._balanco_fase = (this._balanco_fase + passo * this.velocidade_balanco_pct()) % ciclo;
+      if (this.segurando) this.segurado_ms += passo;
+      dt -= passo;
+    }
+    this.ponta = this._ponto_balanco();
+  }
+
+  private _preparar_balanco(): void {
+    const b = this._cfg["mira"]["balanco"];
+    this.balanco_ativo = typeof b === "object" && b !== null && Object.keys(b).length > 0;
+    this.segurado_ms = 0;
+    if (!this.balanco_ativo) return;
+    const periodo = Math.trunc(b["periodo_ms"]);
+    const ciclo = periodo * 100;
+    const posmod = (x: number, m: number) => ((x % m) + m) % m;
+    this._balanco_fase = (posmod(posmod(this._semente, 100003) * 37 + this.fases.passada * 7919, periodo) * 100) % ciclo;
+    const q = this.qualidade_largada !== "" ? this.qualidade_largada : "ruim";
+    const fator = Math.trunc((b["largada_pct"] ?? {})[q] ?? 100);
+    const red = div(Math.trunc(b["ritmo_reducao_max_pct"]) * clampi(this.jogador.ritmo_milesimos(), 0, 1000), 1000);
+    this.balanco_velocidade_pct = Math.max(div(fator * (100 - red), 100), 1);
+    this.ponta = this._ponto_balanco();
+  }
+
   mirar(ponto: Ponto): void {
     if (this.fases.fase !== Fase.MIRA || this.solto) return;
+    this.balanco_ativo = false; // ponto fixo nesta passada (IA, testes)
     this.ponta = Mira.limitar(this._cfg["mira"], ponto);
     this.segurando = true;
   }
@@ -460,6 +523,7 @@ export class Justa {
           this.segurando = false;
           this.solto = false;
           this.t_soltou_ms = 0;
+          this._preparar_balanco();
           this.rival_mirou = false;
           this.precisao_jogador = Impacto.precisao_efetiva(this.lado_jogador);
           this.precisao_rival = Impacto.precisao_efetiva(this.lado_rival);
